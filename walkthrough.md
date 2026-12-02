@@ -318,3 +318,25 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 - Ketiga wave: `38/38 stacked, 0 conflict`.
 - Patch 19 tidak punya toggle; ia mengubah storage, query SQL, dan perilaku mark-all-as-read.
 - **Kompilasi dan pengukuran performa belum dijalankan.**
+
+## 2026-12-02 20:25 CET — Momogram: tiga fitur diport, patch 20–22
+
+### Pemeriksaan Momogram
+
+- Basis 13.2.2, struktur fork sendiri; 246 commit `feat:`, hanya 2 yang lolos `apply --check` ke BorneoGram.
+- Kesimpulan: Momogram donor ide, bukan donor patch.
+
+### Tindakan
+
+1. `20-group-thousands` — dari `0217a8a68`: `formatShortNumber` mengembalikan `formatNumber(number, ',')` saat toggle aktif, bukan pembulatan K/M.
+2. `21-hide-chatlist-fab` — dari `d8de1e078`: `updateFloatingButtonVisibility` memperlakukan FAB sebagai tersembunyi.
+3. `22-hide-message-side-buttons` — dari `582c27783`: `drawSideButton` keluar lebih awal kecuali state 4 dan 5.
+4. Menambah tiga `BooleanSetting` dan baris centang; total 19 setting dan 19 baris.
+5. `feature-client.md` §12 mencatat hasil pemeriksaan Momogram dan kandidat berikutnya.
+
+### Verifikasi
+
+- Wave BM: `22/22 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 22 = 41): `41/41 stacked, 0 conflict`.
+- Isi terapan dicek: gate di `LocaleController`, `DialogsActivity`, `ChatMessageCell`; 19 baris centang; 19 setting.
+- **Kompilasi belum dijalankan.** BorneoGram bersih.

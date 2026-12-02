@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Nineteen patches: sixteen switches under **Settings → BorneoGram**, plus one performance backport with no switch. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Twenty-two patches: nineteen switches under **Settings → BorneoGram**, plus one performance backport with no switch and two display tweaks from Momogram. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -25,8 +25,11 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 17 | `17-hide-iv-ai-summary.patch` | 1 | Drops Telegram's "Cocoon AI Summary" block in Instant View |
 | 18 | `18-split-sticker-permissions.patch` | 7 | Splits the group "Stickers & GIFs" restriction into stickers, GIFs, games and inline bots |
 | 19 | `19-large-account-performance.patch` | 7 | Storage/queue performance fixes for accounts in many chats (no toggle) |
+| 20 | `20-group-thousands.patch` | 3 | Full counts with thousands separators instead of K/M |
+| 21 | `21-hide-chatlist-fab.patch` | 2 | Hides the chat-list compose button |
+| 22 | `22-hide-message-side-buttons.patch` | 2 | Hides the media message side buttons |
 
-Verified: `19/19 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **38/38 patches stack with 0 conflict**. Ten patches (`01`, `02`, `04`, `11`–`18`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `22/22 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **41/41 patches stack with 0 conflict**. Fourteen patches (`01`, `02`, `04`, `11`–`22`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -46,6 +49,9 @@ Verified: `19/19 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, 
 | Disable AI text editor | `borneo_disable_ai_editor` | off | MG `cc89756b0` |
 | Disable AI summaries | `borneo_disable_ai_summary` | off | MG `cc89756b0`, Momogram `d79a61003` |
 | Split sticker permissions | `borneo_split_sticker_permissions` | off | MG `ab14b6c53` |
+| Full numbers, no K/M | `borneo_group_thousands` | off | Momogram `0217a8a68` |
+| Hide chat-list button | `borneo_hide_chatlist_fab` | off | Momogram `d8de1e078` |
+| Hide message side buttons | `borneo_hide_message_side_buttons` | off | Momogram `582c27783` |
 | Start new chats as secret | `borneo_prefer_secret_chats` | off | MG `4b6d6c5f6` |
 | Readable by screen readers | `borneo_secret_chat_accessibility` | off | MG `c04c0cc1a` |
 
@@ -68,6 +74,9 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 - **Disable AI text editor** — gates `showAiButton()` in `ChatActivityEnterView`, `ChatAttachAlert` and `CaptionPhotoViewer`.
 - **Disable AI summaries** — `TranslateController.isSummarizable()` returns false and both summary-request branches are skipped, so no summary is requested and the side button disappears. The Instant View half is `17`: `ArticleViewer` drops a blockquote whose text ends with `Cocoon AI Summary`, the same marker Momogram keys on, adapted to the 13.4 `TL_iv` block model.
 - **Split sticker permissions** — adds `ACTION_SEND_GIFS/GAMES/INLINE` to `ChatObject` and three `canSend*` helpers; the send path, `MentionsAdapter` inline gate and the rights editor follow the individual flags instead of the combined `send_stickers`. The four extra rights rows appear in `ChatRightsEditActivity` only while the switch is on; the combined row keeps its old behaviour when it is off.
+- **Full numbers** — `LocaleController.formatShortNumber` returns `formatNumber(number, ',')` instead of rounding to 1.2K/3.4M.
+- **Hide chat-list button** — `updateFloatingButtonVisibility` treats the FAB as hidden; the search and folder conditions are unchanged.
+- **Hide message side buttons** — `ChatMessageCell.drawSideButton` returns early except for draw states 4 and 5 (go-to-discussion and share), matching the Momogram commit.
 - **Readable by screen readers** — replaces the `currentEncryptedChat != null` gates with `hideMessagesFromAccessibility()`, plus an `onResume` hook. Enabling it means every accessibility service, not only the screen reader, can read decrypted text.
 
 ## Deliberate simplifications

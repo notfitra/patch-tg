@@ -1,0 +1,32 @@
+Subject: [PATCH] BorneoGram: hide the media message side buttons
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 0d35536..1c98e80 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -19004,7 +19004,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+     }
+ 
+     public void drawSideButton(Canvas canvas, boolean fromQuickShare) {
+-        if (hideSideButtonByQuickShare && !fromQuickShare || drawSideButton == 0) {
++        if (hideSideButtonByQuickShare && !fromQuickShare || drawSideButton == 0
++                || (org.telegram.utils.settings.BorneoSettings.hideMessageSideButtons.get() && drawSideButton != 4 && drawSideButton != 5)) {
+             return;
+         }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 46f9767..2219287 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -65,6 +65,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting splitStickerPermissions =
+             BooleanSetting.of("borneo_split_sticker_permissions", false);
+ 
++    /** Hides the round side buttons drawn over media messages (reply, share). */
++    public static final BooleanSetting hideMessageSideButtons =
++            BooleanSetting.of("borneo_hide_message_side_buttons", false);
++
+     /** Hides the floating compose button in the chat list. */
+     public static final BooleanSetting hideChatListFab =
+             BooleanSetting.of("borneo_hide_chatlist_fab", false);

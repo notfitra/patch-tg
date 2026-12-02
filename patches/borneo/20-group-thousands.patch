@@ -1,0 +1,72 @@
+Subject: [PATCH] BorneoGram: show full counts with thousands separators
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+index fae1442..0d8cd4a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+@@ -2890,6 +2890,12 @@ public class LocaleController {
+     }
+ 
+     public static String formatShortNumber(int number, int[] rounded) {
++        if (org.telegram.utils.settings.BorneoSettings.groupThousands.get()) {
++            if (rounded != null) {
++                rounded[0] = number;
++            }
++            return formatNumber(number, ',');
++        }
+         StringBuilder K = new StringBuilder();
+         int lastDec = 0;
+         int KCount = 0;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index 234f653..edad50e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -28,6 +28,9 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_DISABLE_AI_EDITOR = 14;
+     private static final int ID_DISABLE_AI_SUMMARY = 15;
+     private static final int ID_SPLIT_STICKER_PERMS = 16;
++    private static final int ID_GROUP_THOUSANDS = 17;
++    private static final int ID_HIDE_CHATLIST_FAB = 18;
++    private static final int ID_HIDE_SIDE_BUTTONS = 19;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -53,6 +56,12 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.disableAiSummary.get()));
+         items.add(UItem.asCheck(ID_SPLIT_STICKER_PERMS, "Split sticker permissions")
+                 .setChecked(BorneoSettings.splitStickerPermissions.get()));
++        items.add(UItem.asCheck(ID_GROUP_THOUSANDS, "Full numbers, no K/M")
++                .setChecked(BorneoSettings.groupThousands.get()));
++        items.add(UItem.asCheck(ID_HIDE_CHATLIST_FAB, "Hide chat-list button")
++                .setChecked(BorneoSettings.hideChatListFab.get()));
++        items.add(UItem.asCheck(ID_HIDE_SIDE_BUTTONS, "Hide message side buttons")
++                .setChecked(BorneoSettings.hideMessageSideButtons.get()));
+         items.add(UItem.asShadow("Hides the Premium, Business and Gift rows; shows the message length above the input; keeps the translate bar out of view. Purchased features and chat-menu translation keep working."));
+ 
+         items.add(UItem.asHeader("Privacy"));
+@@ -92,6 +101,9 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_DISABLE_AI_EDITOR: BorneoSettings.disableAiEditor.toggle(); break;
+             case ID_DISABLE_AI_SUMMARY: BorneoSettings.disableAiSummary.toggle(); break;
+             case ID_SPLIT_STICKER_PERMS: BorneoSettings.splitStickerPermissions.toggle(); break;
++            case ID_GROUP_THOUSANDS: BorneoSettings.groupThousands.toggle(); break;
++            case ID_HIDE_CHATLIST_FAB: BorneoSettings.hideChatListFab.toggle(); break;
++            case ID_HIDE_SIDE_BUTTONS: BorneoSettings.hideMessageSideButtons.toggle(); break;
+             case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
+             case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
+             case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index d1adeee..b31e160 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -65,6 +65,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting splitStickerPermissions =
+             BooleanSetting.of("borneo_split_sticker_permissions", false);
+ 
++    /** Shows counts in full with thousands separators instead of rounding to K/M. */
++    public static final BooleanSetting groupThousands =
++            BooleanSetting.of("borneo_group_thousands", false);
++
+     /** Hides the stories bar and the story ring throughout the app. */
+     public static final BooleanSetting hideStories =
+             BooleanSetting.of("borneo_hide_stories", false);

@@ -18,3 +18,6 @@
 17-hide-iv-ai-summary.patch
 18-split-sticker-permissions.patch
 19-large-account-performance.patch
+20-group-thousands.patch
+21-hide-chatlist-fab.patch
+22-hide-message-side-buttons.patch
