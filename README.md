@@ -12,7 +12,7 @@ Patch set and analysis for BorneoGram. Patch files here are prepared for review;
 - [`tools/inventory.py`](tools/inventory.py) — donor inventory (`apply --check` + donor-only symbol scan).
 - [`tools/check_batch.py`](tools/check_batch.py) — batch conflict test in a scratch copy; target stays read-only.
 
-All 72 patches across the three waves stack together with `0 conflict`.
+All 72 patches across the three waves stack together with `0 conflict`. Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
 
 ```sh
 cd /path/to/patch-tg
@@ -21,9 +21,62 @@ python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/me
 python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/borneo --list waves/wave-bm.txt
 ```
 
-Wave BM adds Settings → **BorneoGram** with twenty-two switches: hide Premium promo and character counter (on by default), plus hide translate bar, hide stories, disable motion photos, disable AI text editor, disable AI summaries, keep drafts local, confirm t.me links, open links in browser, disable global search, disable proximity sensor, strip tracking parameters, split sticker permissions, start new chats as secret, secret chats readable by screen readers, full numbers instead of K/M, hide the chat-list button, hide message side buttons, share without caption, ban from join requests, and allow eight accounts (all off by default). Values persist in the app's existing preferences.
+## Applying the patches
 
-Scope: patch preparation only. BorneoGram is kept read-only, and Android build, device tests, and heap profiling are left for the user's machine.
+Prerequisites: a **clean BorneoGram 13.4.0** checkout (`378037ad3`), git, JDK 17 and the Android SDK. The patches only apply to that tree — they carry exact context lines from it.
+
+```sh
+PATCH_ROOT=/path/to/patch-tg
+cd /path/to/BorneoGram
+git status --porcelain          # must print nothing
+```
+
+Each wave has a manifest in `waves/`; apply them **in order**, `wave-a` → `wave-m` → `wave-bm`:
+
+```sh
+apply_wave() {
+  dir=$1; list=$2
+  while IFS= read -r name; do
+    case "$name" in ''|'#'*) continue ;; esac
+    name=${name#inugram/}
+    git apply --whitespace=nowarn "$PATCH_ROOT/$dir/$name" || { echo "stopped at $dir/$name"; return 1; }
+  done < "$PATCH_ROOT/$list"
+}
+
+apply_wave patches/inugram     waves/wave-a.txt &&
+apply_wave patches/mercurygram waves/wave-m.txt &&
+apply_wave patches/borneo      waves/wave-bm.txt
+```
+
+To dry-run first, add `--check` instead of applying:
+
+```sh
+git apply --check "$PATCH_ROOT/patches/borneo/01-settings-prefs.patch"
+```
+
+Build and install:
+
+```sh
+./gradlew TMessagesProj_App:assembleAfatDebug
+adb install -r TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
+```
+
+Patch `25` edits `TMessagesProj/jni/Defines.h`, so the native libraries rebuild as part of the Gradle run — do not skip it by reusing an older build directory.
+
+After installing, open **Settings → BorneoGram** for the 41 app-wide switches (Interface, Chats, Privacy, Secret chats), and the chat's **⋮** menu for the two per-chat actions (*Always spoiler media*, *Delete after send*). The full switch table, with keys and defaults, is in [`patches/borneo/README.md`](patches/borneo/README.md).
+
+Revert everything (patches add new files, so `checkout` alone is not enough):
+
+```sh
+git checkout -- .
+git clean -fd TMessagesProj/src
+```
+
+Notes:
+
+- The settings screen is `BorneoSettingsActivity`; values are stored per account in the account's own preferences.
+- If an apply stops, the failing patch names the file and hunk. Compare against the tree version: `git -C /path/to/BorneoGram log -1` should be `378037ad3 update to 13.4.0 (7371)`.
+- `tools/check_batch.py` reproduces this stacking in a scratch copy without touching BorneoGram; see the commands above.
 
 ## Repositories
 

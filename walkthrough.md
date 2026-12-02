@@ -583,3 +583,20 @@ BorneoGram sudah punya `LocaleController.getFormatterDayWithSeconds()`, jadi cuk
 Diperiksa kelima commit folder Momogram (`98c458a1a`, `a96dc57e6`, `647612421`, `6f56cd601`, `0f34858a2`). Semuanya memakai infrastruktur Neko yang tidak ada di BorneoGram: `NekoConfig` (paket `tw/nekomimi` tidak ada sama sekali), `FolderIconHelper`, `chatListFontSizeFollowChat`, `showAddedToFoldersAtTitleType`, plus aset `filter_*.png` di lima kerapian. `DialogCell` BorneoGram juga tidak punya kode folder.
 
 Keputusan pemilik proyek: **tidak diambil** (opsi A). Alasan dicatat di `feature-client.md` §9.5. Tidak ada perubahan kode, wave tetap 72 patch.
+
+## 2026-12-03 00:50 CET — README: cara memakai patch
+
+Menambah bagian **Applying the patches** di `README.md`: prasyarat (BorneoGram 13.4.0 `378037ad3`, JDK 17, SDK), fungsi `apply_wave` yang membaca manifest `waves/`, urutan wave-a → wave-m → wave-bm, contoh `--check`, perintah build `TMessagesProj_App:assembleAfatDebug` + `adb install -r`, catatan bahwa patch `25` menyentuh `Defines.h` sehingga native ikut rebuild, lokasi switch dan dua aksi per chat, serta perintah revert.
+
+Juga: angka switch yang usang ("twenty-two") diganti 41 dan tabel lengkap diarahkan ke `patches/borneo/README.md`.
+
+### Verifikasi
+
+Snippet dijalankan apa adanya pada clone `--shared` dari `378037ad3`:
+
+- ketiga wave diterapkan tanpa berhenti; `git status` menunjukkan 60 entri berubah;
+- `BorneoSettingsActivity.java` dan `BorneoChatHelper.java` ada;
+- perintah revert (`git checkout -- .` + `git clean -fd TMessagesProj/src`) menghasilkan 0 entri;
+- clone uji dihapus sesudahnya; BorneoGram tetap bersih.
+
+Perintah Gradle dan `adb` belum diuji (tidak ada JDK/SDK di mesin ini).
