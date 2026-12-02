@@ -409,7 +409,7 @@ Ukuran di bawah adalah jumlah berkas yang disentuh commit aslinya; makin banyak,
 
 ## 11. Port manual dengan toggle di dalam app
 
-Wave BM kini berisi **25 patch** dan **22 toggle** di layar **BorneoGram** (Settings → BorneoGram). Sepuluh ditulis dari Mercurygram, empat memakai versi Inugram yang lebih murah, satu mengadaptasi ide Momogram, sisanya infrastruktur.
+Wave BM kini berisi **26 patch** dan **22 toggle** di layar **BorneoGram** (Settings → BorneoGram). Sepuluh ditulis dari Mercurygram, empat memakai versi Inugram yang lebih murah, satu mengadaptasi ide Momogram, sisanya infrastruktur.
 
 | Patch | Asal | Isi | Default |
 |---|---|---|---|
@@ -438,6 +438,7 @@ Wave BM kini berisi **25 patch** dan **22 toggle** di layar **BorneoGram** (Sett
 | `23-share-without-caption` | Momogram `53caa997e` | Entri "Send without caption" di share sheet | mati |
 | `24-ban-from-join-requests` | Momogram `7cf482b80` | Tombol Ban di daftar join request | mati |
 | `25-unlock-eight-accounts` | Inugram `multi-account`, MG `2bf58edb1` | Batas akun 8 dan gate Premium dilewati | mati |
+| `26-per-account-settings` | baru | Semua switch disimpan per akun | — |
 
 Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi atau perilaku tautan bersifat opt-in agar instalasi baru tetap seperti upstream sampai pengguna membuka layar itu.
 
@@ -453,22 +454,18 @@ Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi a
 ### 11.2 Verifikasi
 
 - `apply --check` kesepuluh patch berurutan: lolos.
-- Wave BM: `25/25 stacked, 0 conflict, 0 external refs`; enam belas patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
-- Ketiga wave (9 + 10 + 25 = 44 patch): `44/44 stacked, 0 conflict`.
+- Wave BM: `26/26 stacked, 0 conflict, 0 external refs`; tujuh belas patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
+- Ketiga wave (9 + 10 + 26 = 45 patch): `45/45 stacked, 0 conflict`.
 - Isi hasil terapan diperiksa di scratch: draft 1, open-links 4, accessibility 4 + helper, translate 2 + metode controller, secret compose 1, internal links 2 berkas, stories 3, motion photos 4, global search 1, proximity 1, URL cleaner 5 titik + kelas 323 baris, tombol AI 3 + cabang ringkasan 3, ringkasan Instant View 1, 15 baris centang, 15 setting.
 - **Kompilasi belum dijalankan**; tidak ada JDK/Gradle/SDK. Uji perangkat masih perlu untuk sinkronisasi draft dua perangkat, TalkBack pada secret chat, dan perilaku bar terjemahan.
 
-### 11.3 Cakupan: instalasi, bukan per akun
+### 11.3 Cakupan: per akun
 
-Semua switch disimpan lewat `BorneoSettings` → `BooleanSetting` → preferensi `mainconfig`, jadi **berlaku untuk seluruh instalasi**, bukan per akun seperti `MgAccountConfig` milik Mercurygram.
+Patch `26` memindahkan penyimpanan switch dari `mainconfig` ke preferensi akun (`userconfing` untuk akun 0, `userconfigN` untuk akun lain) lewat kelas `BorneoSetting`:
 
-Kalau ingin per akun, yang perlu diubah:
-
-1. `BorneoSettings` membaca preferensi akun (`userconfig`/`userconfig1..7`) dengan fallback ke nilai global.
-2. Getter menerima indeks akun, dan 22 titik panggil memakai `UserConfig.selectedAccount` atau akun pemilik layar.
-3. Layar BorneoGram menampilkan nilai akun yang sedang aktif, dan menulis ke preferensi akun itu.
-
-Itu refactor tersendiri; belum dikerjakan.
+- `get()` dan `toggle()` memakai `UserConfig.selectedAccount`, sehingga layar BorneoGram mengedit akun yang sedang aktif.
+- Controller latar meneruskan akunnya sendiri: `MediaDataController` (draft), `TranslateController` (ringkasan, termasuk `messageObject.currentAccount` pada metode statis), dan `SendMessagesHelper` (izin stiker).
+- Tidak ada migrasi nilai lama: instalasi baru mulai dari default tiap akun.
 
 ### 11.4 Yang belum diport dan alasannya
 

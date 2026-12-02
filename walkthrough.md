@@ -382,3 +382,24 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 ### Catatan
 
 - Ukuran array akun adalah compile-time, jadi menaikkan batas tidak bisa dimatikan saat runtime; yang bisa di-toggle adalah izin menambah akun keempat sampai kedelapan.
+
+## 2026-12-02 21:08 CET — switch jadi per akun (patch 26)
+
+### Tindakan
+
+1. Menambah `org.telegram.utils.settings.BorneoSetting`: boolean yang disimpan di preferensi akun (`userconfing` untuk akun 0, `userconfigN` untuk lainnya), dengan `get()`/`toggle()` memakai `UserConfig.selectedAccount` dan `get(account)`/`toggle(account)` untuk pemanggil latar.
+2. `BorneoSettings` ditulis ulang: 22 field bertipe `BorneoSetting`, kunci dan default tetap sama.
+3. Pemanggil latar meneruskan akunnya: `MediaDataController.keepDraftsLocal`, `TranslateController.disableAiSummary` (termasuk `messageObject.currentAccount` pada `isSummarizable` statis), `SendMessagesHelper.splitStickerPermissions`.
+4. Layar BorneoGram menampilkan keterangan "These switches apply to the account you are using."
+
+### Verifikasi
+
+- Wave BM: `26/26 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 26 = 45): `45/45 stacked, 0 conflict`.
+- Isi terapan: `BorneoSetting.java` ada, 22 field memakai kelas baru, 5+3+1 pemanggil latar memakai `get(currentAccount)`/`get(messageObject.currentAccount)`, keterangan akun ada di layar.
+- **Kompilasi belum dijalankan.** BorneoGram bersih.
+
+### Catatan
+
+- Tidak ada migrasi nilai lama dari `mainconfig`; tiap akun mulai dari default.
+- `BorneoUrlCleaner` dan `BorneoCharCounter` memakai akun terpilih, sesuai konteks UI-nya.

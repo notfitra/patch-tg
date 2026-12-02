@@ -24,3 +24,4 @@
 23-share-without-caption.patch
 24-ban-from-join-requests.patch
 25-unlock-eight-accounts.patch
+26-per-account-settings.patch

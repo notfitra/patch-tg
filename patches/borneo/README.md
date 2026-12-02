@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Twenty-five patches: twenty-two install-wide switches under **Settings → BorneoGram**, plus one performance backport with no switch. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Twenty-six patches: twenty-two switches under **Settings → BorneoGram**, per account, plus one performance backport with no switch. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -31,8 +31,9 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 23 | `23-share-without-caption.patch` | 3 | Adds "Send without caption" to the share sheet |
 | 24 | `24-ban-from-join-requests.patch` | 2 | Adds a Ban button to join requests |
 | 25 | `25-unlock-eight-accounts.patch` | 8 | Raises the account limit to eight and skips the Premium gate |
+| 26 | `26-per-account-settings.patch` | 6 | Stores every switch in the account's own preferences |
 
-Verified: `25/25 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **44/44 patches stack with 0 conflict**. Sixteen patches (`01`, `02`, `04`, `11`–`25`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `26/26 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **45/45 patches stack with 0 conflict**. Seventeen patches (`01`, `02`, `04`, `11`–`26`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -91,7 +92,7 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 ## Deliberate simplifications
 
 - **No string resources.** Title and labels are literals; adding them to `values/strings.xml` would conflict with translation updates.
-- **No per-account scope.** Install-wide switches, not per-account like `MgAccountConfig`.
+- **Per account, not per device.** `26` moves every switch into the account's own preferences (`userconfing` / `userconfigN`); the screen edits the account you are using. Background controllers pass their account explicitly.
 - **No new icon.** The Settings row reuses `R.drawable.settings_features`.
 - **Settings row id 40.** The list uses 1–27; 40 avoids collisions with future upstream ids.
 
