@@ -84,9 +84,16 @@ def main():
             alone = subprocess.run(["git", "-C", args.target, "apply", "--check", path],
                                    capture_output=True, text=True)
             if alone.returncode != 0:
-                conflicts.append({"patch": entry, "stage": "apply-check",
-                                  "detail": alone.stderr.strip()[:200]})
-                continue
+                # The patch may still be fine on top of the patches already
+                # stacked; that is what the caller cares about. Only a patch
+                # that also fails there is a real conflict.
+                on_stack = subprocess.run(["git", "apply", "--check", path],
+                                          cwd=args.work, capture_output=True, text=True)
+                if on_stack.returncode != 0:
+                    conflicts.append({"patch": entry, "stage": "apply-check",
+                                      "detail": alone.stderr.strip()[:200]})
+                    continue
+                dependent.append(entry)
         else:
             dependent.append(entry)
         app = subprocess.run(["git", "apply", "--whitespace=nowarn", path],

@@ -1,0 +1,97 @@
+Subject: [PATCH] BorneoGram: chat: delete-after-send store
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoDeleteAfterSend.java b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoDeleteAfterSend.java
+new file mode 100644
+index 000000000..b1e76d624
+--- /dev/null
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoDeleteAfterSend.java
+@@ -0,0 +1,88 @@
++package org.telegram.messenger.borneo;
++
++import android.content.Context;
++import android.content.SharedPreferences;
++
++import org.telegram.messenger.ApplicationLoader;
++import org.telegram.messenger.UserConfig;
++
++import java.util.HashSet;
++
++/** Chats where every message sent is deleted shortly after the server accepts it. */
++public final class BorneoDeleteAfterSend {
++
++    private static final String KEY = "borneo_delete_after_send";
++
++    private static final HashSet<Long>[] cache = new HashSet[UserConfig.MAX_ACCOUNT_COUNT];
++
++    private BorneoDeleteAfterSend() {
++    }
++
++    private static SharedPreferences prefs(int account) {
++        final Context context = ApplicationLoader.applicationContext;
++        if (context == null) {
++            return null;
++        }
++        return context.getSharedPreferences(account == 0 ? "userconfing" : "userconfig" + account, Context.MODE_PRIVATE);
++    }
++
++    private static synchronized HashSet<Long> load(int account) {
++        if (cache[account] != null) {
++            return cache[account];
++        }
++        final HashSet<Long> set = new HashSet<>();
++        final SharedPreferences preferences = prefs(account);
++        final String raw = preferences == null ? null : preferences.getString(KEY, null);
++        if (raw != null && !raw.isEmpty()) {
++            for (String part : raw.split(",")) {
++                try {
++                    set.add(Long.parseLong(part));
++                } catch (NumberFormatException ignore) {
++                }
++            }
++        }
++        cache[account] = set;
++        return set;
++    }
++
++    private static void save(int account, HashSet<Long> set) {
++        final SharedPreferences preferences = prefs(account);
++        if (preferences == null) {
++            return;
++        }
++        final StringBuilder sb = new StringBuilder();
++        for (Long id : set) {
++            if (sb.length() > 0) {
++                sb.append(',');
++            }
++            sb.append(id);
++        }
++        preferences.edit().putString(KEY, sb.toString()).apply();
++    }
++
++    public static boolean contains(int account, long dialogId) {
++        if (account < 0 || account >= cache.length) {
++            return false;
++        }
++        synchronized (BorneoDeleteAfterSend.class) {
++            return load(account).contains(dialogId);
++        }
++    }
++
++    /** @return the new state for this chat. */
++    public static boolean toggle(int account, long dialogId) {
++        synchronized (BorneoDeleteAfterSend.class) {
++            final HashSet<Long> set = load(account);
++            final boolean enabled;
++            if (set.contains(dialogId)) {
++                set.remove(dialogId);
++                enabled = false;
++            } else {
++                set.add(dialogId);
++                enabled = true;
++            }
++            save(account, set);
++            return enabled;
++        }
++    }
++}

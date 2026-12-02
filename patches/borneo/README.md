@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Forty-five patches: thirty-seven switches under **Settings → BorneoGram**, per account, one performance backport, and one per-chat action. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Forty-eight patches: thirty-seven switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -51,8 +51,11 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 43 | `43-no-join-discuss.patch` | 2 | Post in a discussion without joining, via `BorneoChatHelper` |
 | 44 | `44-settings-clicks.patch` | 1 | Wires the tap handlers for switches `23`–`36`, which `28` and `38` drew but never connected |
 | 45 | `45-block-widgets.patch` | 6 | Renders widget messages as a blocked notice |
+| 46 | `46-delete-after-send-store.patch` | 1 | `BorneoDeleteAfterSend` keeps the chosen chats in account preferences |
+| 47 | `47-delete-after-send-wiring.patch` | 2 | Deletes each sent message once the server accepts it |
+| 48 | `48-delete-after-send-menu.patch` | 1 | Adds **Delete after send** to the chat's ⋮ menu |
 
-Verified: `45/45 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **64/64 patches stack with 0 conflict**. Thirty-six patches (`01`, `02`, `04`, `11`–`45`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `48/48 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **67/67 patches stack with 0 conflict**. Thirty-nine patches (`01`, `02`, `04`, `11`–`48`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -133,6 +136,7 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 - **Hide message side buttons** — `ChatMessageCell.drawSideButton` returns early except for draw states 4 and 5 (go-to-discussion and share), matching the Momogram commit.
 - **Share without caption** — adds a third entry to the share sheet's send menu that forwards with `hideCaption=true`, mirroring `sendInternal(withSound, withCaption)`. Text and comment sending is unchanged.
 - **Ban from join requests** — adds a Ban button next to Approve/Dismiss in the join-request list. It sends `channels.editBanned` with the full restriction set, then hides the request and shows a bulletin. Only rendered while the switch is on, so the list is unchanged by default.
+- **Delete after send (per chat)** — adds **Delete after send** to the chat's ⋮ menu. While it is on, every message sent in that chat is deleted as soon as the server confirms it: `SendMessagesHelper` hands the sent `MessageObject`s back through `messageObjectsListener`, `ChatActivityEnterView` remembers the negative ids and calls `deleteMessages` on the `messageReceivedByServer2` callback, and drops them again on `messageSendError`. Toggle it off in the same menu.
 - **Always spoiler media (per chat)** — adds **Always spoiler media** to the chat's ⋮ menu. The dialog id goes into `BorneoSpoilerChats`, stored in the account's preferences, and `MessageObject.hasMediaSpoilers()` returns true for every message of that chat. Toggle it again to remove the chat. No global switch: the per-chat menu entry is the control.
 - **Allow eight accounts** — `UserConfig.MAX_ACCOUNT_COUNT` becomes 8 and `Defines.h`/`ConnectionsManager.cpp` get instances 5–7, all compile-time. The Premium gate is runtime: when the switch is off, `freeAccounts` still subtracts `MAX_ACCOUNT_COUNT - MAX_ACCOUNT_DEFAULT_COUNT`, so a free account keeps upstream's three; when on, the subtraction is skipped and all eight slots are usable. `MAX_ACCOUNT_DEFAULT_COUNT` stays 3 so the Premium upsell text is unchanged.
 - **Readable by screen readers** — replaces the `currentEncryptedChat != null` gates with `hideMessagesFromAccessibility()`, plus an `onResume` hook. Enabling it means every accessibility service, not only the screen reader, can read decrypted text.

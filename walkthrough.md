@@ -492,3 +492,26 @@ Saat memeriksa handler klik di `BorneoSettingsActivity` untuk menambah switch ba
 - Ketiga wave (9 + 10 + 45 = 64): `64/64 stacked, 0 conflict`.
 - Isi terapan: 37 `BorneoSetting`, 37 baris `asCheck`, 37 `case ID_*`, `blockWidgets` 2 titik di `MessageObject`, 1 di `ChatMessageCell`.
 - **Kompilasi belum dijalankan.** BorneoGram bersih.
+
+## 2026-12-02 23:15 CET — hapus setelah kirim (patch 46–48)
+
+### Desain
+
+Fitur Momogram `952f80085` mengirim lalu menghapus lewat menu "Delete after send" di popup kirim, dengan flag yang hanya menyala saat aksi itu dipilih. Di BorneoGram bentuk itu tidak pas karena `sendMessage()` tanpa argumen tidak ada di 13.4.0; jalan kirimnya `sendMessageInternal(...)`.
+
+Jadi dipakai pola yang sama seperti spoiler per chat: aksi menu ⋮ per chat yang persisten.
+
+1. `46`: `BorneoDeleteAfterSend`, daftar id dialog di preferensi akun.
+2. `47`: `SendMessagesHelper.SendMessageParams` mendapat `messageObjectsListener` (`Consumer<ArrayList<MessageObject>>`) yang dipanggil setelah `updateInterfaceWithMessages`. `ChatActivityEnterView` memasang listener itu hanya bila chat ada di daftar, menyimpan id negatif di `deleteAfterSendPending`, menghapus pesan pada callback `messageReceivedByServer2`, dan membuang id itu pada `messageSendError`.
+3. `48`: item **Delete after send** di menu ⋮ chat (id 1202) dengan bulletin.
+
+### Perbaikan alat
+
+`check_batch.py` menandai konflik bila sebuah patch gagal `apply --check` terhadap target murni, walau patch itu memang bergantung pada patch sebelumnya. Patch `48` mengubah baris yang dibuat `27`, jadi selalu dilaporkan konflik. Alat sekarang mencoba `apply --check` pada tumpukan berjalan lebih dulu; hanya bila di sana juga gagal barulah dihitung konflik. Status "depend on earlier patches" bertambah untuk kasus ini.
+
+### Verifikasi
+
+- Wave BM: `48/48 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 48 = 67): `67/67 stacked, 0 conflict`.
+- Isi terapan: `BorneoDeleteAfterSend` ada, `messageObjectsListener` 3 titik di `SendMessagesHelper`, `deleteAfterSendPending` 4 titik di `ChatActivityEnterView`, `chat_menu_delete_after_send` 3 titik di `ChatActivity`.
+- **Kompilasi belum dijalankan.** BorneoGram bersih.

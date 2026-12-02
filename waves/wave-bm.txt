@@ -44,3 +44,6 @@
 43-no-join-discuss.patch
 44-settings-clicks.patch
 45-block-widgets.patch
+46-delete-after-send-store.patch
+47-delete-after-send-wiring.patch
+48-delete-after-send-menu.patch
