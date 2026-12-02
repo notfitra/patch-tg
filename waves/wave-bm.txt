@@ -17,3 +17,4 @@
 16-disable-ai-features.patch
 17-hide-iv-ai-summary.patch
 18-split-sticker-permissions.patch
+19-large-account-performance.patch

@@ -1,3 +1,0 @@
-# Optional, not part of Wave BM: Mercurygram a22e41fe9 rewritten for BorneoGram packages.
-# No toggle: it is a performance/storage fix. Verify with a build and a large account.
-../optional/large-account-performance.patch

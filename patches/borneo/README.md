@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Eighteen patches that add a **BorneoGram** entry to Settings with sixteen switches. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Nineteen patches: sixteen switches under **Settings → BorneoGram**, plus one performance backport with no switch. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -24,8 +24,9 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 16 | `16-disable-ai-features.patch` | 6 | Hides the AI text editor and stops AI summaries |
 | 17 | `17-hide-iv-ai-summary.patch` | 1 | Drops Telegram's "Cocoon AI Summary" block in Instant View |
 | 18 | `18-split-sticker-permissions.patch` | 7 | Splits the group "Stickers & GIFs" restriction into stickers, GIFs, games and inline bots |
+| 19 | `19-large-account-performance.patch` | 7 | Storage/queue performance fixes for accounts in many chats (no toggle) |
 
-Verified: `18/18 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **37/37 patches stack with 0 conflict**. Ten patches (`01`, `02`, `04`, `11`–`18`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `19/19 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **38/38 patches stack with 0 conflict**. Ten patches (`01`, `02`, `04`, `11`–`18`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -75,6 +76,10 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 - **No per-account scope.** Install-wide switches, not per-account like `MgAccountConfig`.
 - **No new icon.** The Settings row reuses `R.drawable.settings_features`.
 - **Settings row id 40.** The list uses 1–27; 40 avoids collisions with future upstream ids.
+
+## Patch 19 has no switch
+
+`19-large-account-performance` is a backport of Mercurygram `a22e41fe9`: deletion transactions, the `reply_to_message_id` query plan, badge recount from memory, one delete-task loop per account, stalled-download timeout, and mark-all-as-read sending only unread requests. It changes behaviour and SQL, so it needs a build and a large account to judge. Details: `PERFORMANCE.md`.
 
 ## Not ported here
 

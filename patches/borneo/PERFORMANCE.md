@@ -1,6 +1,6 @@
-# Optional: large-account performance backport
+# Large-account performance backport (Wave BM #19)
 
-Not part of Wave BM, and it has no toggle. One patch, derived from Mercurygram `a22e41fe9` ("fix upstream slowdowns on large accounts") after the Mercurygram clone was refreshed; the commit was rewritten upstream and its SHA changed from `fc6f8d4ee`.
+Part of Wave BM, with no toggle. One patch, derived from Mercurygram `a22e41fe9` ("fix upstream slowdowns on large accounts") after the Mercurygram clone was refreshed; the commit was rewritten upstream and its SHA changed from `fc6f8d4ee`.
 
 ## Why it is separate
 
@@ -22,13 +22,13 @@ It is a performance and storage fix, not a user-facing switch. It changes:
 ## Verification
 
 - Applies cleanly to BorneoGram 13.4.0 on its own: `git apply --check` passes.
-- Stacks after all 18 Wave BM patches: **38/38 stacked, 0 conflict**, measured in a scratch copy.
+- Stacks as the last Wave BM patch: **19/19**, and **38/38** with Waves A and M, measured in a scratch copy.
 - **Compilation not verified**, no device testing, no performance measurement. The SQL plan change and the mark-all-as-read behaviour need a build plus a real large account to judge.
 
 ## Apply
 
 ```sh
-git -C /path/to/BorneoGram apply patches/borneo/optional/large-account-performance.patch
+git -C /path/to/BorneoGram apply patches/borneo/19-large-account-performance.patch
 ```
 
 Keep it out if you only want toggles; apply it after Wave BM if you want the performance work. Its `DialogsActivity` hunks touch the same file as `11-hide-stories.patch`, so order matters: Wave BM first, then this.

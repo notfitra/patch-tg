@@ -303,3 +303,18 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 
 - Patch ini bukan toggle dan mengubah perilaku "mark all as read" serta query SQL; perlu build dan akun besar untuk menilai.
 - Urutan: Wave BM dulu, baru patch ini, karena keduanya menyentuh `DialogsActivity`.
+
+## 2026-12-02 20:05 CET — patch performa masuk Wave BM sebagai #19
+
+### Tindakan
+
+1. `patches/borneo/optional/large-account-performance.patch` dipindah menjadi `patches/borneo/19-large-account-performance.patch`; direktori `optional/` dihapus dan catatannya menjadi `patches/borneo/PERFORMANCE.md`.
+2. `waves/wave-bm.txt` kini berisi 19 patch; `waves/wave-bm-perf.txt` dihapus.
+3. README Wave BM, README root, dan `feature-client.md` §11 diperbarui: 19 patch, 38 total.
+
+### Verifikasi
+
+- Wave BM: `19/19 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave: `38/38 stacked, 0 conflict`.
+- Patch 19 tidak punya toggle; ia mengubah storage, query SQL, dan perilaku mark-all-as-read.
+- **Kompilasi dan pengukuran performa belum dijalankan.**
