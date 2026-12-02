@@ -1,0 +1,124 @@
+Subject: [PATCH] BorneoGram: chat: post in a discussion without joining
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoChatHelper.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoChatHelper.java
+new file mode 100644
+index 000000000..ec8ee2539
+--- /dev/null
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoChatHelper.java
+@@ -0,0 +1,39 @@
++package org.telegram.ui;
++
++import org.telegram.messenger.ChatObject;
++import org.telegram.tgnet.TLRPC;
++import org.telegram.utils.settings.BorneoSettings;
++
++/**
++ * BorneoGram-side replacement for Inugram's Kotlin {@code ChatHelper}, limited to
++ * the pieces the ported patches call.
++ */
++public final class BorneoChatHelper {
++
++    private BorneoChatHelper() {
++    }
++
++    /**
++     * Whether the account can write in this chat as if it were a member.
++     *
++     * <p>Upstream hides the input for any chat the account has not joined. With the
++     * switch on, a public supergroup that accepts messages through its discussion
++     * (a megagroup with a public link and no join-to-send gate) counts as joined, so
++     * the input stays available.
++     */
++    public static boolean isEffectivelyInChat(int account, TLRPC.Chat chat) {
++        if (chat == null) {
++            return false;
++        }
++        if (!ChatObject.isNotInChat(chat)) {
++            return true;
++        }
++        if (!BorneoSettings.noJoinDiscuss.get(account)) {
++            return false;
++        }
++        if (chat.join_to_send) {
++            return false;
++        }
++        return chat.megagroup && chat.has_link;
++    }
++}
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 6118d2852..f4bd919dc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -5216,7 +5216,7 @@ public class ChatActivity extends BaseFragment implements
+                         if (
+                             bottomChannelButtonsLayout != null && bottomChannelButtonsLayout.getVisibility() == View.VISIBLE && !(bottomOverlayChatWaitsReply && allowReplyOnOpenTopic || message.wasJustSent) ||
+                             currentChat != null && (
+-                                ChatObject.isNotInChat(currentChat) && !isThreadChat() ||
++                                !BorneoChatHelper.isEffectivelyInChat(currentAccount, currentChat) && !isThreadChat() ||
+                                 ChatObject.isChannel(currentChat) && !ChatObject.canPost(currentChat) && !currentChat.megagroup ||
+                                 !ChatObject.canSendMessages(currentChat)
+                             )
+@@ -20503,7 +20503,7 @@ public class ChatActivity extends BaseFragment implements
+                 if (actionsButtonsLayout != null) {
+                     boolean allowChatActions = true;
+                     if (bottomChannelButtonsLayout != null && bottomChannelButtonsLayout.getVisibility() == View.VISIBLE && !bottomOverlayChatWaitsReply ||
+-                            currentChat != null && (ChatObject.isNotInChat(currentChat) && !isThreadChat() || ChatObject.isChannel(currentChat) && !ChatObject.canPost(currentChat) && !currentChat.megagroup || !ChatObject.canSendMessages(currentChat))) {
++                            currentChat != null && (!BorneoChatHelper.isEffectivelyInChat(currentAccount, currentChat) && !isThreadChat() || ChatObject.isChannel(currentChat) && !ChatObject.canPost(currentChat) && !currentChat.megagroup || !ChatObject.canSendMessages(currentChat))) {
+                         allowChatActions = false;
+                     }
+ 
+@@ -29262,7 +29262,7 @@ public class ChatActivity extends BaseFragment implements
+             long requestedTime = MessagesController.getNotificationsSettings(currentAccount).getLong("dialog_join_requested_time_" + dialog_id, -1);
+             boolean shouldApply = false;
+             if (ChatObject.isChannel(currentChat) && !(currentChat instanceof TLRPC.TL_channelForbidden)) {
+-                if (ChatObject.isNotInChat(currentChat) && !(isNewsChannel() && currentChat.in_news) && !UserObject.isBotForum(currentUser) && (ChatObject.isForum(currentChat) || !isThreadChat() || currentChat.join_to_send)) {
++                if (!BorneoChatHelper.isEffectivelyInChat(currentAccount, currentChat) && !(isNewsChannel() && currentChat.in_news) && !UserObject.isBotForum(currentUser) && (ChatObject.isForum(currentChat) || !isThreadChat() || currentChat.join_to_send)) {
+                     if (getMessagesController().isJoiningChannel(currentChat.id)) {
+                         showBottomOverlayProgress(true, false);
+                     } else {
+@@ -29489,7 +29489,7 @@ public class ChatActivity extends BaseFragment implements
+                 bottomChannelButtonsLayout.setVisibility(View.VISIBLE);
+                 chatActivityEnterView.setVisibility(View.INVISIBLE);
+             } else if (chatMode == MODE_PINNED ||
+-                    currentChat != null && (!ChatObject.isMonoForum(currentChat) || !isSubscriberSuggestions) && ((ChatObject.isNotInChat(currentChat) && !UserObject.isBotForum(currentUser) || !ChatObject.canWriteToChat(currentChat)) && (currentChat.join_to_send || !isThreadChat() || ChatObject.isForum(currentChat)) || forumTopic != null && forumTopic.closed && !ChatObject.canManageTopic(currentAccount, currentChat, forumTopic) || shouldDisplaySwipeToLeftToReplyInForum()) ||
++                    currentChat != null && (!ChatObject.isMonoForum(currentChat) || !isSubscriberSuggestions) && ((!BorneoChatHelper.isEffectivelyInChat(currentAccount, currentChat) && !UserObject.isBotForum(currentUser) || !ChatObject.canWriteToChat(currentChat)) && (currentChat.join_to_send || !isThreadChat() || ChatObject.isForum(currentChat)) || forumTopic != null && forumTopic.closed && !ChatObject.canManageTopic(currentAccount, currentChat, forumTopic) || shouldDisplaySwipeToLeftToReplyInForum()) ||
+                     currentUser != null && (UserObject.isDeleted(currentUser) || userBlocked || UserObject.isReplyUser(currentUser))) {
+                 if (chatActivityEnterView.isEditingMessage()) {
+                     chatActivityEnterView.setVisibility(View.VISIBLE);
+@@ -32504,7 +32504,7 @@ public class ChatActivity extends BaseFragment implements
+             allowChatActions = false;
+         }
+ 
+-        if (currentChat != null && (ChatObject.isNotInChat(currentChat) && !ChatObject.isMonoForum(currentChat) && !isThreadChat())) {
++        if (currentChat != null && (!BorneoChatHelper.isEffectivelyInChat(currentAccount, currentChat) && !ChatObject.isMonoForum(currentChat) && !isThreadChat())) {
+             allowChatActions = false;
+         }
+ 
+@@ -35257,7 +35257,7 @@ public class ChatActivity extends BaseFragment implements
+                 break;
+             }
+             case OPTION_REPLY: {
+-                if (selectedObject != null && currentChat != null && (ChatObject.isNotInChat(currentChat) && !ChatObject.isMonoForum(currentChat) && !isThreadChat() || ChatObject.isChannel(currentChat) && !ChatObject.canPost(currentChat) && !currentChat.megagroup || !ChatObject.canSendMessages(currentChat))) {
++                if (selectedObject != null && currentChat != null && (!BorneoChatHelper.isEffectivelyInChat(currentAccount, currentChat) && !ChatObject.isMonoForum(currentChat) && !isThreadChat() || ChatObject.isChannel(currentChat) && !ChatObject.canPost(currentChat) && !currentChat.megagroup || !ChatObject.canSendMessages(currentChat))) {
+                     if (selectedObject.messageOwner != null && selectedObject.messageOwner.noforwards) {
+                         return;
+                     }
+@@ -46697,7 +46697,7 @@ public class ChatActivity extends BaseFragment implements
+             final boolean suggestUpdate = (currentChat != null && currentChat.broadcast_messages_allowed && currentChat.linked_monoforum_id != 0)
+                 != (bottomChannelButtonsLayout != null && bottomChannelButtonsLayout.isButtonVisible(ChatActivityChannelButtonsLayout.BUTTON_DIRECT));
+ 
+-            if (giftUpdate || suggestUpdate) {
++            if (giftUpdate || suggestUpdate || BorneoChatHelper.isEffectivelyInChat(currentAccount, currentChat)) {
+                 updateBottomOverlay(true);
+             }
+         }
+@@ -47250,7 +47250,7 @@ public class ChatActivity extends BaseFragment implements
+             allowChatActions = false;
+         }
+ 
+-        if (currentChat != null && (ChatObject.isNotInChat(currentChat) && !ChatObject.isMonoForum(currentChat) && !isThreadChat())) {
++        if (currentChat != null && (!BorneoChatHelper.isEffectivelyInChat(currentAccount, currentChat) && !ChatObject.isMonoForum(currentChat) && !isThreadChat())) {
+             allowChatActions = false;
+         }
+ 

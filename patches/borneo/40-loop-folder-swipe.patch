@@ -1,0 +1,30 @@
+Subject: [PATCH] BorneoGram: chat list: folder swipe wraps around
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index c2d407533..d139b55a9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -810,6 +810,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+ 
+         private boolean prepareForMoving(MotionEvent ev, boolean forward) {
+             int id = filterTabsView.getNextPageId(forward);
++            if (id < 0 && BorneoSettings.loopFolders.get(currentAccount) && filterTabsView.getTabsCount() >= 2) {
++                FilterTabsView.Tab tab = filterTabsView.getTab(forward ? 0 : filterTabsView.getTabsCount() - 1);
++                if (tab != null) {
++                    id = tab.id;
++                }
++            }
+             if (id < 0) {
+                 return false;
+             }
+@@ -13587,6 +13593,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         final boolean isFirstTab = filterTabsView == null || filterTabsView.getTabsCount() < 2 || filterTabsView.getCurrentTabId() == filterTabsView.getFirstTabId();
+         final boolean isLastTab = filterTabsView == null || filterTabsView.getTabsCount() < 2 || filterTabsView.getCurrentTabId() == filterTabsView.getLastTabId();
+         final int chatSwipeAction = SharedConfig.getChatSwipeAction(currentAccount);
++        if (BorneoSettings.loopFolders.get(currentAccount) && filterTabsView != null && filterTabsView.getTabsCount() >= 2) {
++            return false;
++        }
+         if (forward) {
+             return isLastTab && !isFirstTab;
+         } else {

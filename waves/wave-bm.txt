@@ -36,3 +36,9 @@
 35-hq-sticker-previews.patch
 36-user-deeplink.patch
 37-select-failed-messages.patch
+38-more-settings.patch
+39-save-to-downloads.patch
+40-loop-folder-swipe.patch
+41-switch-account-menu.patch
+42-hide-bottom-tabs.patch
+43-no-join-discuss.patch

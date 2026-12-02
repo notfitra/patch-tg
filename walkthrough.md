@@ -445,3 +445,27 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 - Ketiga wave (9 + 10 + 37 = 56): `56/56 stacked, 0 conflict`.
 - Isi terapan: 31 `BorneoSetting`, 31 baris `asCheck`, guard di `ChatActivity` (13), `MessageObject` (3), `GroupCreateActivity` (3), `StickerEmojiCell` (2), `LaunchActivity` (2).
 - **Kompilasi belum dijalankan.** BorneoGram bersih.
+
+## 2026-12-02 22:35 CET — Momogram murah + rescuing no-join-discuss (patch 38–43)
+
+### Tindakan
+
+1. `38-more-settings`: lima kunci baru (`saveToDownloads`, `loopFolders`, `switchAccountMenu`, `hideBottomTabs`, `noJoinDiscuss`).
+2. Port dari Momogram:
+   - `39` selalu simpan ke Downloads (`a8f2f64b0`) — dua titik di `AndroidUtilities`, tiga di `MediaController`.
+   - `40` geser folder berputar (`00c9c4652`) — `prepareForMoving` dan cek izin swipe.
+   - `41` pindah akun dari menu daftar chat (`5f8da0a37`) — `maybeAddAccountsToMenu` + `ItemOptions.addProfile`, subtitle diisi nomor telepon agar tidak perlu mengubah `ItemOptions`.
+   - `42` sembunyikan tab bawah (`9a537bd2b`) — tinggi fade view 0 dan wrapper tab `GONE`.
+3. Investigasi `ChatHelper`: kelas itu adalah **Kotlin** di Inugram (`src/fork/helpers/chat/ChatHelper.kt`) dan tidak ada padanannya di BorneoGram. Hanya `isEffectivelyInChat` yang dibutuhkan `no-join-discuss`, jadi dibuat `org.telegram.ui.BorneoChatHelper` (Java, 39 baris) berisi aturan: sudah anggota → true; switch mati → false; `join_to_send` → false; selain itu `megagroup && has_link`.
+4. `43-no-join-discuss`: patch Inugram diterapkan apa adanya, lalu delapan pemanggilan `ChatHelper.isEffectivelyInChat(x)` ditulis ulang menjadi `BorneoChatHelper.isEffectivelyInChat(currentAccount, x)`.
+
+### Kendala yang ditemukan
+
+- Patch `41` gagal `apply-check` karena `DialogsActivity.java` tidak diakhiri newline; hunk di EOF butuh penanda `\ No newline at end of file`. Setelah penanda ditambahkan, lolos.
+
+### Verifikasi
+
+- Wave BM: `43/43 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 43 = 62): `62/62 stacked, 0 conflict`.
+- Isi terapan: 36 `BorneoSetting`, 36 baris `asCheck`, `BorneoChatHelper` ada dengan 8 pemanggilan, guard `saveToDownloads` 2+3, `loopFolders` 2, `maybeAddAccountsToMenu` 2, `hideBottomTabs` 2.
+- **Kompilasi belum dijalankan.** BorneoGram bersih.

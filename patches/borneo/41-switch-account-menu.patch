@@ -1,0 +1,45 @@
+Subject: [PATCH] BorneoGram: chat list: switch account from the menu
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index d139b55a9..6f71b05ea 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -13607,6 +13607,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         ItemOptions io = ItemOptions.makeOptions(this, optionsItem);
+         io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
+         io.setDimAlpha(0x08);
++        maybeAddAccountsToMenu(io);
+ 
+         final Activity activity = getParentActivity();
+         final LaunchActivity launchActivity;
+@@ -14707,4 +14708,28 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         keys.add(Theme.key_actionBarDefaultSubmenuItem);
+         keys.add(Theme.key_actionBarDefaultSubmenuBackground);
+     }
++
++    private void maybeAddAccountsToMenu(ItemOptions io) {
++        if (!BorneoSettings.switchAccountMenu.get(currentAccount)) {
++            return;
++        }
++        final ArrayList<Integer> accountNumbers = new ArrayList<>();
++        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
++            if (UserConfig.getInstance(a).isClientActivated() && currentAccount != a) {
++                accountNumbers.add(a);
++            }
++        }
++        Collections.sort(accountNumbers, (o1, o2) -> Long.compare(UserConfig.getInstance(o1).loginTime, UserConfig.getInstance(o2).loginTime));
++        for (final int a : accountNumbers) {
++            final TLRPC.User user = UserConfig.getInstance(a).getCurrentUser();
++            if (user == null) {
++                continue;
++            }
++            io.addProfile(user, user.phone != null ? user.phone : "", () -> {
++                if (LaunchActivity.instance != null) {
++                    LaunchActivity.instance.switchToAccount(a, true);
++                }
++            });
++        }
++    }
+ }
+\ No newline at end of file

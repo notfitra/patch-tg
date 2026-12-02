@@ -1,0 +1,52 @@
+Subject: [PATCH] BorneoGram: media: always save to Downloads
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+index f4fbc194a..022a05168 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+@@ -3764,7 +3764,7 @@ public class AndroidUtilities {
+         }
+         File storageDir = null;
+         if (Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {
+-            storageDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Telegram");
++            storageDir = new File(Environment.getExternalStoragePublicDirectory(BorneoSettings.saveToDownloads.get() ? Environment.DIRECTORY_DOWNLOADS : Environment.DIRECTORY_PICTURES), "Telegram");
+             if (!storageDir.mkdirs()) {
+                 if (!storageDir.exists()) {
+                     if (BuildVars.LOGS_ENABLED) {
+@@ -3873,7 +3873,7 @@ public class AndroidUtilities {
+         try {
+             File publicDir = FileLoader.getDirectory(FileLoader.MEDIA_DIR_IMAGE_PUBLIC);
+             if (secretChat || publicDir == null) {
+-                File storageDir = ApplicationLoader.applicationContext.getExternalFilesDir(Environment.DIRECTORY_PICTURES);
++                File storageDir = ApplicationLoader.applicationContext.getExternalFilesDir(BorneoSettings.saveToDownloads.get() ? Environment.DIRECTORY_DOWNLOADS : Environment.DIRECTORY_PICTURES);
+                 return new File(storageDir, generateFileName(0, ext));
+             } else {
+                 return new File(publicDir, generateFileName(0, ext));
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index fc861c7af..39bb9e75e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -5718,7 +5718,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                         }
+                     } else {
+                         File dir;
+-                        if (isMusic) {
++                        if (isMusic && !BorneoSettings.saveToDownloads.get(currentAccount)) {
+                             dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC);
+                         } else {
+                             dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+@@ -6119,11 +6119,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                     } else {
+                         File destFile;
+                         if (type == 0) {
+-                            destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Telegram");
++                            destFile = new File(Environment.getExternalStoragePublicDirectory(BorneoSettings.saveToDownloads.get(currentAccount) ? Environment.DIRECTORY_DOWNLOADS : Environment.DIRECTORY_PICTURES), "Telegram");
+                             destFile.mkdirs();
+                             destFile = new File(destFile, AndroidUtilities.generateFileName(0, FileLoader.getFileExtension(sourceFile)));
+                         } else if (type == 1) {
+-                            destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Telegram");
++                            destFile = new File(Environment.getExternalStoragePublicDirectory(BorneoSettings.saveToDownloads.get(currentAccount) ? Environment.DIRECTORY_DOWNLOADS : Environment.DIRECTORY_MOVIES), "Telegram");
+                             destFile.mkdirs();
+                             destFile = new File(destFile, AndroidUtilities.generateFileName(1, FileLoader.getFileExtension(sourceFile)));
+                         } else {

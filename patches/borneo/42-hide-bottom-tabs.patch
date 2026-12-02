@@ -1,0 +1,26 @@
+Subject: [PATCH] BorneoGram: main screen: hide the bottom tabs
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+index 81f55642f..0c7da9cd8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+@@ -431,6 +431,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+         tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+         tabsViewWrapper.setClipToPadding(false);
+         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
++        if (BorneoSettings.hideBottomTabs.get(currentAccount)) {
++            tabsViewWrapper.setVisibility(View.GONE);
++        }
+ 
+         updateLayoutWrapper = new UpdateLayoutWrapper(context);
+         contentView.addView(updateLayoutWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
+@@ -972,7 +975,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+ 
+         ViewGroup.MarginLayoutParams lp;
+         {
+-            final int height = navigationBarHeight + updateLayoutHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
++            final int height = navigationBarHeight + updateLayoutHeight + dp(BorneoSettings.hideBottomTabs.get(currentAccount) ? 0 : DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
+             lp = (ViewGroup.MarginLayoutParams) fadeView.getLayoutParams();
+             if (lp.height != height) {
+                 lp.height = height;

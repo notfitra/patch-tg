@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Thirty-seven patches: thirty-one switches under **Settings → BorneoGram**, per account, one performance backport, and one per-chat action. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Forty-three patches: thirty-six switches under **Settings → BorneoGram**, per account, one performance backport, and one per-chat action. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -43,8 +43,14 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 35 | `35-hq-sticker-previews.patch` | 1 | Full-quality sticker previews over Wi-Fi or from cache |
 | 36 | `36-user-deeplink.patch` | 1 | `tg:user` links open the profile |
 | 37 | `37-select-failed-messages.patch` | 3 | Failed messages can be selected, saved and deleted |
+| 38 | `38-more-settings.patch` | 2 | Adds five more `Chats` switches |
+| 39 | `39-save-to-downloads.patch` | 2 | Media saves to Downloads instead of Pictures/Movies/Music |
+| 40 | `40-loop-folder-swipe.patch` | 1 | Folder swipe wraps at the ends |
+| 41 | `41-switch-account-menu.patch` | 1 | Other accounts listed in the chat-list menu |
+| 42 | `42-hide-bottom-tabs.patch` | 1 | Bottom navigation bar hidden |
+| 43 | `43-no-join-discuss.patch` | 2 | Post in a discussion without joining, via `BorneoChatHelper` |
 
-Verified: `37/37 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **56/56 patches stack with 0 conflict**. Twenty-eight patches (`01`, `02`, `04`, `11`–`37`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `43/43 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **62/62 patches stack with 0 conflict**. Thirty-four patches (`01`, `02`, `04`, `11`–`43`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -88,12 +94,17 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 | High-quality sticker previews | `borneo_hq_stickers` | on | [Inugram `feature/hq-sticker-previews`](https://github.com/teidesu/inugram/blob/main/patches/feature/hq-sticker-previews.patch) |
 | Open `tg:user` links as profiles | `borneo_user_deeplink` | on | [Inugram `feature/user-deeplink`](https://github.com/teidesu/inugram/blob/main/patches/feature/user-deeplink.patch) |
 | Select failed messages | `borneo_select_failed` | on | [Inugram `feature/select-failed-messages`](https://github.com/teidesu/inugram/blob/main/patches/feature/select-failed-messages.patch) |
+| Save to Downloads | `borneo_save_to_downloads` | off | [Momogram `a8f2f64b0`](https://github.com/im030/Momogram/commit/a8f2f64b0) |
+| Loop folder swipe | `borneo_loop_folders` | off | [Momogram `00c9c4652`](https://github.com/im030/Momogram/commit/00c9c4652) |
+| Switch account from chat menu | `borneo_switch_account_menu` | off | [Momogram `5f8da0a37`](https://github.com/im030/Momogram/commit/5f8da0a37) |
+| Hide bottom tabs | `borneo_hide_bottom_tabs` | off | [Momogram `9a537bd2b`](https://github.com/im030/Momogram/commit/9a537bd2b) |
+| Post in discussion without joining | `borneo_no_join_discuss` | off | [Inugram `feature/no-join-discuss`](https://github.com/teidesu/inugram/blob/main/patches/feature/no-join-discuss.patch) |
 
 ### Not ported from this batch
 
 | Patch | Why |
 |---|---|
-| `no-join-discuss` | It inserts calls to `ChatHelper.isEffectivelyInChat`, and BorneoGram 13.4.0 has no `ChatHelper` class at all (its helpers are `ChatObject` and `MessagesController`). The helper needs designing for 13.4.0 first. |
+| `no-join-discuss` | **Rescued in `43`.** Inugram's Kotlin `ChatHelper` is gone; `BorneoChatHelper.isEffectivelyInChat` now carries the one method this patch needs. |
 | `long-tap-mention-name` | Same missing class: `ChatHelper.maybeHandleMentionLongTap`. |
 | `double-tap-delay` | It only makes `DOUBLE_TAP_TIMEOUT` mutable; nothing sets the value, so it compiles and changes nothing. A delay needs a numeric setting, not a boolean. |
 
