@@ -1,6 +1,6 @@
 # Large-account performance backport (Wave BM #19)
 
-Part of Wave BM, with no toggle. One patch, derived from Mercurygram `a22e41fe9` ("fix upstream slowdowns on large accounts") after the Mercurygram clone was refreshed; the commit was rewritten upstream and its SHA changed from `fc6f8d4ee`.
+Part of Wave BM, with no toggle. One patch, derived from [Mercurygram a22e41fe9](https://github.com/Mercurygram/Mercurygram/commit/a22e41fe9) ("fix upstream slowdowns on large accounts") after the Mercurygram clone was refreshed; the commit was rewritten upstream and its SHA changed from `fc6f8d4ee`.
 
 ## Why it is separate
 
@@ -15,7 +15,7 @@ It is a performance and storage fix, not a user-facing switch. It changes:
 ## What differs from the Mercurygram commit
 
 - Package and class names: `it.belloworld.mercurygram.MgDownloadStall` → `org.telegram.messenger.borneo.BorneoDownloadStall`, same for `MgUnreadCounterChats`, so the patch adds no `it.belloworld` tree to BorneoGram.
-- `README.md` hunk dropped (it describes Mercurygram's own docs).
+- [`README.md`](README.md) hunk dropped (it describes Mercurygram's own docs).
 - Kotlin instrumented test `MgDownloadStallTest.kt` dropped: BorneoGram's `TMessagesProj_AppTests` layout was not verified for it.
 - A private field keeps its original name `mgStall`; cosmetic only.
 
@@ -31,4 +31,4 @@ It is a performance and storage fix, not a user-facing switch. It changes:
 git -C /path/to/BorneoGram apply patches/borneo/19-large-account-performance.patch
 ```
 
-Keep it out if you only want toggles; apply it after Wave BM if you want the performance work. Its `DialogsActivity` hunks touch the same file as `11-hide-stories.patch`, so order matters: Wave BM first, then this.
+Keep it out if you only want toggles; apply it after Wave BM if you want the performance work. Its `DialogsActivity` hunks touch the same file as [`11-hide-stories.patch`](11-hide-stories.patch), so order matters: Wave BM first, then this.

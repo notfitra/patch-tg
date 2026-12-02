@@ -41,9 +41,9 @@ Setiap tugas punya id, dependensi, berkas yang boleh ditulis (semua di dalam `pa
 |---|---|---|---|---|
 | T1 | Baseline inventaris: skrip yang mengulang `apply --check` + klasifikasi simbol eksternal, hasil disimpan sebagai JSON | — | `patch-tg/tools/inventory.py`, `patch-tg/tools/inventory.json` | Skrip jalan dan mencetak `475 total, 376 apply, 142 external, 234 clean` |
 | T2 | Harness batch: skrip yang menyalin berkas terdampak ke scratch, menerapkan patch berurutan, dan melaporkan konflik | T1 | `patch-tg/tools/check_batch.py` | Skrip dijalankan pada Wave A dan mencetak `9/9 stacked, 0 conflict, 0 external refs` |
-| T3 | **Wave A — stabilitas lifecycle**: 2 patch cleanup Runnable/adapter sudah disalin; manifest `waves/wave-a.txt` menambahkan 7 patch leak lain yang lolos stack | T2 | `patch-tg/patches/inugram/*`, `patch-tg/patches/inugram/README.md`, `patch-tg/waves/wave-a.txt` | `check_batch.py --list waves/wave-a.txt` mencetak `9/9 stacked, 0 conflict, 0 external refs`; berkas patch wave A disalin ke `patches/inugram/` sebelum diserahkan untuk build |
-| T4 | **Wave B — bugfix tanpa preferensi**: pilih 12–15 patch bersih (≤25 baris, satu berkas) yang berdampak jelas, kelompokkan per berkas | T3 | `patch-tg/patches/inugram/wave-b/`, entri backlog di `feature-client.md` | `check_batch.py --list waves/wave-b.txt` mencetak `N/N stacked, 0 conflict, 0 external refs`; setiap patch punya satu baris uraian di backlog |
-| T5 | **Helper preferensi Borneo**: satu patch kecil yang menambahkan pembacaan boolean lokal agar fitur ber-`InuConfig` bisa diport tanpa membawa `InuConfig` | T3 | `patch-tg/patches/borneo/pref-helper.patch`, catatan di `patches/borneo/README.md` | Patch lolos `apply --check`; pemindaian simbol pada patch itu mencetak `0` referensi `desu.inugram`/`InuConfig` |
+| T3 | **Wave A — stabilitas lifecycle**: 2 patch cleanup Runnable/adapter sudah disalin; manifest [`waves/wave-a.txt`](waves/wave-a.txt) menambahkan 7 patch leak lain yang lolos stack | T2 | `patch-tg/patches/inugram/*`, `patch-tg/patches/inugram/README.md`, `patch-tg/waves/wave-a.txt` | `check_batch.py --list waves/wave-a.txt` mencetak `9/9 stacked, 0 conflict, 0 external refs`; berkas patch wave A disalin ke [`patches/inugram/`](patches/inugram/) sebelum diserahkan untuk build |
+| T4 | **Wave B — bugfix tanpa preferensi**: pilih 12–15 patch bersih (≤25 baris, satu berkas) yang berdampak jelas, kelompokkan per berkas | T3 | `patch-tg/patches/inugram/wave-b/`, entri backlog di [`feature-client.md`](feature-client.md) | `check_batch.py --list waves/wave-b.txt` mencetak `N/N stacked, 0 conflict, 0 external refs`; setiap patch punya satu baris uraian di backlog |
+| T5 | **Helper preferensi Borneo**: satu patch kecil yang menambahkan pembacaan boolean lokal agar fitur ber-`InuConfig` bisa diport tanpa membawa `InuConfig` | T3 | `patch-tg/patches/borneo/pref-helper.patch`, catatan di [`patches/borneo/README.md`](patches/borneo/README.md) | Patch lolos `apply --check`; pemindaian simbol pada patch itu mencetak `0` referensi `desu.inugram`/`InuConfig` |
 | T6 | **Wave C — fitur kecil**: `show-seconds`, `disable-rounding`, `default-delete-for-both`, ditulis ulang memakai helper dari T5 | T5 | `patch-tg/patches/inugram/wave-c/` | Ketiganya lolos `apply --check` dan stack berurutan; masing-masing default mati sehingga perilaku bawaan tidak berubah |
 | T7 | **Gerbang penutup**: laporan build pengguna dicatat; temuan regresi menjadi tugas perbaikan baru dengan id sendiri, lalu gerbang dijalankan ulang | T4, T6 | `patch-tg/walkthrough.md` | Entri walkthrough memuat perintah build, varian, hasil, dan crash/leak yang teramati; maksimal dua putaran perbaikan sebelum temuan terbuka dilaporkan |
 
@@ -56,7 +56,7 @@ Status pelaksanaan saat ini: T1 selesai (skrip + laporan), T2 selesai (harness d
 1. Setiap patch bisa diperiksa sendiri (`git apply --check`) dan sebagai batch (`check-batch.sh`).
 2. Tidak ada patch yang menambahkan referensi ke simbol yang tidak ada di BorneoGram; pemindaian simbol harus mencetak nol.
 3. Tidak ada perubahan pada direktori BorneoGram; `git status --porcelain` tetap kosong setelah setiap sesi.
-4. Setiap patch punya satu baris uraian di `feature-client.md` (apa yang berubah, berkas, risiko, status) dan satu entri di `walkthrough.md`.
+4. Setiap patch punya satu baris uraian di [`feature-client.md`](feature-client.md) (apa yang berubah, berkas, risiko, status) dan satu entri di [`walkthrough.md`](walkthrough.md).
 5. Fitur yang mengubah perilaku default selalu datang dengan preferensi nonaktif secara bawaan.
 6. Build pengguna adalah bukti kelulusan; tanpa itu, status tetap "siap diperiksa", bukan "terverifikasi".
 
@@ -72,7 +72,7 @@ Hal yang tidak bisa dibuktikan oleh pemeriksaan yang direncanakan di atas, diuru
 
 ## 7. Peran berkas
 
-- `feature-client.md` — uraian fitur dan backlog patch: apa yang diusulkan, dari mana, menyentuh berkas apa, status.
-- `walkthrough.md` — riwayat aktivitas append-only: apa yang diperiksa, perintahnya, hasilnya, dan yang masih terbuka.
-- `plan.md` — dokumen ini: urutan kerja dan kriteria penerimaan.
-- `patches/` — artefak patch, dikelompokkan per sumber dan wave.
+- [`feature-client.md`](feature-client.md) — uraian fitur dan backlog patch: apa yang diusulkan, dari mana, menyentuh berkas apa, status.
+- [`walkthrough.md`](walkthrough.md) — riwayat aktivitas append-only: apa yang diperiksa, perintahnya, hasilnya, dan yang masih terbuka.
+- [`plan.md`](plan.md) — dokumen ini: urutan kerja dan kriteria penerimaan.
+- [`patches/`](patches/) — artefak patch, dikelompokkan per sumber dan wave.

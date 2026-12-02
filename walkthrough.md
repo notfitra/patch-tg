@@ -4,9 +4,9 @@ This file is an append-only activity record for the patch preparation in this di
 
 ## Initial history entry (recorded from this conversation)
 
-- Analyzed the locally available feature documentation for Mercurygram, Momogram, and Inugram to create `feature-client.md` as a feature-selection catalog. BorneoGram was treated as a read-only base and was not modified.
+- Analyzed the locally available feature documentation for Mercurygram, Momogram, and Inugram to create [`feature-client.md`](feature-client.md) as a feature-selection catalog. BorneoGram was treated as a read-only base and was not modified.
 - Compared suitability for starting patch work. Inugram was selected first because its pinned base commit matches the local BorneoGram HEAD; this is a compatibility advantage, not proof that Inugram is leak-free or more stable at runtime.
-- No `walkthrough.md` existed when this log was initialized, so this entry preserves the earlier activity from the conversation rather than replacing a prior log.
+- No [`walkthrough.md`](walkthrough.md) existed when this log was initialized, so this entry preserves the earlier activity from the conversation rather than replacing a prior log.
 
 ## 2026-12-02 03:43 CET — first patch-preparation batch
 
@@ -20,10 +20,10 @@ This file is an append-only activity record for the patch preparation in this di
 ### Actions
 
 1. Inspected the donor diffs and BorneoGram's corresponding lifecycle code read-only.
-2. Copied the two selected Inugram diffs, byte-for-byte, into `patches/inugram/`:
-   - `chat-hint-runnable-leak.patch` — keeps stable Runnable identities for three delayed chat hints and cancels them on chat-fragment teardown.
-   - `chat-attach-alert-adapter-leak.patch` — calls `onDestroy()` on `ChatAttachAlert`'s mention adapter during teardown.
-3. Added `patches/inugram/README.md` with provenance, scope, check-only commands, and verification limitations.
+2. Copied the two selected Inugram diffs, byte-for-byte, into [`patches/inugram/`](patches/inugram/):
+   - [`chat-hint-runnable-leak.patch`](patches/inugram/chat-hint-runnable-leak.patch) — keeps stable Runnable identities for three delayed chat hints and cancels them on chat-fragment teardown.
+   - [`chat-attach-alert-adapter-leak.patch`](patches/inugram/chat-attach-alert-adapter-leak.patch) — calls `onDestroy()` on `ChatAttachAlert`'s mention adapter during teardown.
+3. Added [`patches/inugram/README.md`](patches/inugram/README.md) with provenance, scope, check-only commands, and verification limitations.
 4. Deferred the small UI feature phase until after the lifecycle patches are reviewed. No feature preference/default was selected or added in this batch, avoiding an unrequested behavior change. Candidate selection remains a next step.
 5. Did not run an Android build, install, or device test, as requested.
 
@@ -31,8 +31,8 @@ This file is an append-only activity record for the patch preparation in this di
 
 - `git apply --check` passed individually for both patch files against the local BorneoGram checkout. This confirms textual applicability only; neither patch was applied.
 - SHA-256 matched exactly between each Inugram source patch and its copy in `patch-tg`:
-  - `chat-hint-runnable-leak.patch`: `d0af5a46cbabbe1ae4590739bcf732a5861bb40af06d762f24c745b2e3ccdc45`
-  - `chat-attach-alert-adapter-leak.patch`: `c2afcb6a6f400a1872ad9fe509d5cb07d539300208b6ffa341a88c746e54a128`
+  - [`chat-hint-runnable-leak.patch`](patches/inugram/chat-hint-runnable-leak.patch): `d0af5a46cbabbe1ae4590739bcf732a5861bb40af06d762f24c745b2e3ccdc45`
+  - [`chat-attach-alert-adapter-leak.patch`](patches/inugram/chat-attach-alert-adapter-leak.patch): `c2afcb6a6f400a1872ad9fe509d5cb07d539300208b6ffa341a88c746e54a128`
 - Android compilation, runtime behavior, and heap/leak behavior remain unverified. Build is intentionally left for the user's computer.
 - At the time of this batch, BorneoGram's working tree was clean before the checks. Final status verification is recorded below after the artifact checks.
 
@@ -47,19 +47,19 @@ This file is an append-only activity record for the patch preparation in this di
 
 ### Permintaan
 
-Menyusun rencana pembuatan patch di `patch-tg` (uraian di `feature-client.md`, riwayat di `walkthrough.md`), dengan target patch untuk BorneoGram tanpa menyentuh kodenya.
+Menyusun rencana pembuatan patch di `patch-tg` (uraian di [`feature-client.md`](feature-client.md), riwayat di [`walkthrough.md`](walkthrough.md)), dengan target patch untuk BorneoGram tanpa menyentuh kodenya.
 
 ### Tindakan
 
-1. Menulis `plan.md`: tujuan/non-tujuan, fakta terukur, batasan, tabel tugas T1–T7 (id, dependensi, write scope, done check), kriteria penerimaan, dan Review Focus.
-2. Menulis `tools/inventory.py` (klasifikasi patch: apply-check + simbol khusus donor) dan `tools/check_batch.py` (uji komposisi berurutan di salinan scratch, target hanya dibaca).
-3. Menulis `waves/wave-a.txt`: 9 patch lifecycle untuk Wave A.
-4. Menambahkan bagian 8 "Backlog patch" pada `feature-client.md` sebagai uraian per kandidat.
+1. Menulis [`plan.md`](plan.md): tujuan/non-tujuan, fakta terukur, batasan, tabel tugas T1–T7 (id, dependensi, write scope, done check), kriteria penerimaan, dan Review Focus.
+2. Menulis [`tools/inventory.py`](tools/inventory.py) (klasifikasi patch: apply-check + simbol khusus donor) dan [`tools/check_batch.py`](tools/check_batch.py) (uji komposisi berurutan di salinan scratch, target hanya dibaca).
+3. Menulis [`waves/wave-a.txt`](waves/wave-a.txt): 9 patch lifecycle untuk Wave A.
+4. Menambahkan bagian 8 "Backlog patch" pada [`feature-client.md`](feature-client.md) sebagai uraian per kandidat.
 5. Tidak menyalin 7 patch Wave A yang belum ada, tidak membuat helper preferensi, dan tidak menulis patch fitur. Ketiganya tetap tugas T3/T5/T6 yang menunggu keputusan.
 
 ### Verifikasi
 
-- `inventory.py` mencetak: `475 total, 376 apply, 99 fail, 142 external, 234 clean` (bugfix 218/266, debloat 36/38, feature 101/141, hooks 12/14, misc 9/16). Laporan: `tools/inventory.json`.
+- `inventory.py` mencetak: `475 total, 376 apply, 99 fail, 142 external, 234 clean` (bugfix 218/266, debloat 36/38, feature 101/141, hooks 12/14, misc 9/16). Laporan: [`tools/inventory.json`](tools/inventory.json).
 - `check_batch.py --list waves/wave-a.txt` mencetak: `9/9 stacked, 0 conflict, 0 external refs`, exit 0.
 - Sebelumnya, 234 patch bersih juga diuji berurutan: `234/234` tanpa konflik. Ini fakta kelayakan mekanis, bukan bukti kompilasi.
 - BorneoGram tidak ditulis sama sekali; pemeriksaan `git status --porcelain --untracked-files=all`, `git diff --exit-code`, dan `git diff --cached --exit-code` kosong.
@@ -67,7 +67,7 @@ Menyusun rencana pembuatan patch di `patch-tg` (uraian di `feature-client.md`, r
 
 ### Terbuka
 
-- `plan.md` berstatus draft; menunggu persetujuan sebelum T3–T7 dikerjakan.
+- [`plan.md`](plan.md) berstatus draft; menunggu persetujuan sebelum T3–T7 dikerjakan.
 - 142 patch ber-`InuConfig` membutuhkan adaptasi (T5) sebelum bisa dipakai.
 - `feature/id-in-profile.patch` gagal apply-check; perlu penulisan ulang, bukan penyalinan.
 
@@ -75,16 +75,16 @@ Menyusun rencana pembuatan patch di `patch-tg` (uraian di `feature-client.md`, r
 
 ### Tindakan
 
-1. Menyalin 7 patch lifecycle sisanya dari `inugram/patches/bugfix/` ke `patches/inugram/`; kesembilan berkas kini byte-identik dengan donor (SHA-256 dicek per berkas).
-2. `waves/wave-a.txt` diubah memakai path terpaket (`inugram/...`) dan urutan terapkan dicatat di dalamnya.
-3. `tools/check_batch.py` diperbaiki: entri manifest dicari lebih dulu di `patches/` lokal, lalu di donor; `--donor` kini opsional. Diuji ulang, bukan diasumsikan.
-4. `patches/inugram/README.md` ditulis ulang: tabel 9 patch, provenance, batasan verifikasi, dan perintah apply.
-5. `feature-client.md` bagian 8.1 diperbarui: deskripsi tiap patch disesuaikan dengan isi diff sebenarnya dan status menjadi `siap build`.
-6. `plan.md`: status pelaksanaan T1–T3 dicatat; T4–T7 belum dimulai.
+1. Menyalin 7 patch lifecycle sisanya dari `inugram/patches/bugfix/` ke [`patches/inugram/`](patches/inugram/); kesembilan berkas kini byte-identik dengan donor (SHA-256 dicek per berkas).
+2. [`waves/wave-a.txt`](waves/wave-a.txt) diubah memakai path terpaket (`inugram/...`) dan urutan terapkan dicatat di dalamnya.
+3. [`tools/check_batch.py`](tools/check_batch.py) diperbaiki: entri manifest dicari lebih dulu di [`patches/`](patches/) lokal, lalu di donor; `--donor` kini opsional. Diuji ulang, bukan diasumsikan.
+4. [`patches/inugram/README.md`](patches/inugram/README.md) ditulis ulang: tabel 9 patch, provenance, batasan verifikasi, dan perintah apply.
+5. [`feature-client.md`](feature-client.md) bagian 8.1 diperbarui: deskripsi tiap patch disesuaikan dengan isi diff sebenarnya dan status menjadi `siap build`.
+6. [`plan.md`](plan.md): status pelaksanaan T1–T3 dicatat; T4–T7 belum dimulai.
 
 ### Verifikasi
 
-- `check_batch.py --target /home/fitra/BorneoGram --list waves/wave-a.txt` → `9/9 stacked, 0 conflict, 0 external refs`, exit 0, memakai berkas dari `patches/inugram/`.
+- `check_batch.py --target /home/fitra/BorneoGram --list waves/wave-a.txt` → `9/9 stacked, 0 conflict, 0 external refs`, exit 0, memakai berkas dari [`patches/inugram/`](patches/inugram/).
 - `git apply --check` per patch untuk kesembilan berkas: semuanya OK.
 - SHA-256 ringkas: `article-sheet-observers-leak 74e8c8c8e28954c5`, `chat-avatar-leak cb53a08b92af2cdb`, `chat-reply-line-leak e893588bdc71792a`, `launch-activity-leaks a8851236a88d9b86`, `photo-viewer-leaks 7c60fcab9c589691`, `reaction-overlay-fragment-leak afcb3d34b25470ae`, `story-viewer-leaks 38817ce25593969c`; dua patch sebelumnya tidak berubah (`d0af5a46...`, `c2afcb6a...`).
 - BorneoGram tetap bersih: `git status --porcelain --untracked-files=all`, `git diff --exit-code`, `git diff --cached --exit-code` kosong.
@@ -97,10 +97,10 @@ Menyusun rencana pembuatan patch di `patch-tg` (uraian di `feature-client.md`, r
 
 ### Tindakan
 
-1. Menambahkan `feature-client.md` bagian 9 (rekomendasi lanjutan dari Inugram) dan bagian 10 (Mercurygram).
-2. Membuat `waves/wave-b-candidate.txt` (12 fitur Inugram Tier A) dan `waves/wave-m-candidate.txt` (10 commit Mercurygram).
+1. Menambahkan [`feature-client.md`](feature-client.md) bagian 9 (rekomendasi lanjutan dari Inugram) dan bagian 10 (Mercurygram).
+2. Membuat [`waves/wave-b-candidate.txt`](waves/wave-b-candidate.txt) (12 fitur Inugram Tier A) dan `waves/wave-m-candidate.txt` (10 commit Mercurygram).
 3. Menyiapkan `candidates/mercurygram/` berisi 10 patch hasil `format-patch` plus README provenance. Statusnya kandidat, bukan paket disetujui.
-4. `tools/check_batch.py` ditambah opsi `--patch-dir`; juga diperbaiki agar path patch selalu absolut (sebelumnya gagal bila `--patch-dir` relatif).
+4. [`tools/check_batch.py`](tools/check_batch.py) ditambah opsi `--patch-dir`; juga diperbaiki agar path patch selalu absolut (sebelumnya gagal bila `--patch-dir` relatif).
 5. UnifiedPush dan seluruh transport notifikasi dikeluarkan eksplisit dari backlog sesuai keputusan pengguna; notifikasi tetap jalur resmi client.
 
 ### Verifikasi
@@ -115,18 +115,18 @@ Menyusun rencana pembuatan patch di `patch-tg` (uraian di `feature-client.md`, r
 
 - `feature/id-in-profile.patch` (Inugram) gagal apply; padanannya di Mercurygram (`618f4f497`) lolos dan dipakai sebagai kandidat pengganti.
 - `mg-all-recent-stickers` bertumpang tindih dengan `all-recent-stickers` Inugram; hanya satu yang boleh dipakai.
-- Kandidat Mercurygram belum disalin ke `patches/`; itu menunggu keputusan setelah Wave A dibuild.
+- Kandidat Mercurygram belum disalin ke [`patches/`](patches/); itu menunggu keputusan setelah Wave A dibuild.
 
 ## 2026-12-02 17:12 CET — Wave M dipaketkan, dua port manual ditulis
 
 ### Tindakan
 
-1. Memindahkan 10 patch Mercurygram dari `candidates/mercurygram/` ke `patches/mercurygram/`; hash tiap berkas cocok, direktori `candidates/` dihapus. Manifest menjadi `waves/wave-m.txt`.
-2. Menulis dua patch baru di `patches/borneo/`, bukan menyalin commit:
-   - `hide-premium-promo.patch` (dari MG `8cc7236d1`): menambah `org/telegram/messenger/borneo/BorneoConfig.java` dengan `hidePremiumPromo = true`, lalu memasang guard di 6 kondisi pada `DialogsActivity`, `ProfileActivity`, `SettingsActivity`. Layar pengaturan MG dan `MgAccountConfig` tidak dibawa.
-   - `char-counter.patch` (dari MG `276ca0acb`): menambah `org/telegram/ui/Components/BorneoCharCounter.java` (`enabled = true`) dan satu panggilan di `ChatActivityEnterView.afterTextChanged`, memakai `codePointCount` yang sudah dihitung di sana.
-3. `tools/check_batch.py` diperbaiki agar berkas yang dibuat oleh patch tidak dianggap hilang di target (sebelumnya keluar dengan "target file missing").
-4. Menambah `patches/borneo/README.md`, memperbarui `README.md` root, `plan.md`, `feature-client.md` bagian 11, dan README Mercurygram.
+1. Memindahkan 10 patch Mercurygram dari `candidates/mercurygram/` ke [`patches/mercurygram/`](patches/mercurygram/); hash tiap berkas cocok, direktori `candidates/` dihapus. Manifest menjadi [`waves/wave-m.txt`](waves/wave-m.txt).
+2. Menulis dua patch baru di [`patches/borneo/`](patches/borneo/), bukan menyalin commit:
+   - `hide-premium-promo.patch` (dari [MG 8cc7236d1](https://github.com/Mercurygram/Mercurygram/commit/8cc7236d1)): menambah `org/telegram/messenger/borneo/BorneoConfig.java` dengan `hidePremiumPromo = true`, lalu memasang guard di 6 kondisi pada `DialogsActivity`, `ProfileActivity`, `SettingsActivity`. Layar pengaturan MG dan `MgAccountConfig` tidak dibawa.
+   - `char-counter.patch` (dari [MG 276ca0acb](https://github.com/Mercurygram/Mercurygram/commit/276ca0acb)): menambah `org/telegram/ui/Components/BorneoCharCounter.java` (`enabled = true`) dan satu panggilan di `ChatActivityEnterView.afterTextChanged`, memakai `codePointCount` yang sudah dihitung di sana.
+3. [`tools/check_batch.py`](tools/check_batch.py) diperbaiki agar berkas yang dibuat oleh patch tidak dianggap hilang di target (sebelumnya keluar dengan "target file missing").
+4. Menambah [`patches/borneo/README.md`](patches/borneo/README.md), memperbarui [`README.md`](README.md) root, [`plan.md`](plan.md), [`feature-client.md`](feature-client.md) bagian 11, dan README Mercurygram.
 
 ### Verifikasi
 
@@ -151,13 +151,13 @@ Membuat versi toggle untuk setiap fitur yang dipatch, dengan menu **BorneoGram**
 
 ### Tindakan
 
-1. Menulis ulang Wave BM menjadi empat patch berurutan di `patches/borneo/`:
-   - `01-settings-prefs.patch` — `org.telegram.utils.settings.BorneoSettings` dengan dua `BooleanSetting` (`borneo_hide_premium_promo`, `borneo_char_counter`), default `true`. Memakai mekanisme `BooleanSetting` yang sudah ada, sehingga tersimpan di preferensi `mainconfig`.
-   - `02-settings-screen.patch` — `org.telegram.ui.BorneoSettingsActivity extends UniversalFragment` (pola `HeaderSettingsActivity`) dengan dua baris `UItem.asCheck`, plus baris **BorneoGram** (id 40) di `SettingsActivity` dan `case 40` untuk membukanya.
-   - `03-hide-premium-promo.patch` — guard di 6 kondisi memakai `BorneoSettings.hidePremiumPromo.get()`.
-   - `04-char-counter.patch` — `BorneoCharCounter` membaca `BorneoSettings.showCharCounter.get()`; hook di `ChatActivityEnterView` tidak berubah.
+1. Menulis ulang Wave BM menjadi empat patch berurutan di [`patches/borneo/`](patches/borneo/):
+   - [`01-settings-prefs.patch`](patches/borneo/01-settings-prefs.patch) — `org.telegram.utils.settings.BorneoSettings` dengan dua `BooleanSetting` (`borneo_hide_premium_promo`, `borneo_char_counter`), default `true`. Memakai mekanisme `BooleanSetting` yang sudah ada, sehingga tersimpan di preferensi `mainconfig`.
+   - [`02-settings-screen.patch`](patches/borneo/02-settings-screen.patch) — `org.telegram.ui.BorneoSettingsActivity extends UniversalFragment` (pola `HeaderSettingsActivity`) dengan dua baris `UItem.asCheck`, plus baris **BorneoGram** (id 40) di `SettingsActivity` dan `case 40` untuk membukanya.
+   - [`03-hide-premium-promo.patch`](patches/borneo/03-hide-premium-promo.patch) — guard di 6 kondisi memakai `BorneoSettings.hidePremiumPromo.get()`.
+   - [`04-char-counter.patch`](patches/borneo/04-char-counter.patch) — `BorneoCharCounter` membaca `BorneoSettings.showCharCounter.get()`; hook di `ChatActivityEnterView` tidak berubah.
 2. Menghapus dua patch lama (`hide-premium-promo.patch`, `char-counter.patch`) yang memakai flag statis; keduanya belum pernah diterapkan sehingga aman diganti.
-3. Memperbarui `waves/wave-bm.txt`, README root, `patches/borneo/README.md`, dan `feature-client.md` bagian 11.
+3. Memperbarui [`waves/wave-bm.txt`](waves/wave-bm.txt), README root, [`patches/borneo/README.md`](patches/borneo/README.md), dan [`feature-client.md`](feature-client.md) bagian 11.
 
 ### Verifikasi
 
@@ -169,7 +169,7 @@ Membuat versi toggle untuk setiap fitur yang dipatch, dengan menu **BorneoGram**
 
 ### Catatan
 
-- Default tetap aktif; opt-in cukup mengubah argumen default di `01-settings-prefs.patch`.
+- Default tetap aktif; opt-in cukup mengubah argumen default di [`01-settings-prefs.patch`](patches/borneo/01-settings-prefs.patch).
 - Label layar sengaja literal (tanpa string resource) agar patch tidak berkonflik dengan pembaruan terjemahan.
 - Refresh daftar Settings setelah toggle, dan perilaku penghitung saat bertabrakan dengan `captionLimitView`, masih perlu uji perangkat.
 
@@ -181,15 +181,15 @@ Menerapkan tier Murah (1 berkas), Murah–sedang (2 berkas), dan Sedang; paket 6
 
 ### Tindakan
 
-1. `01-settings-prefs.patch` diperluas dari 2 menjadi 8 `BooleanSetting`.
-2. `02-settings-screen.patch` ditulis ulang: layar BorneoGram dengan tiga seksi (Interface, Privacy, Secret chats) dan 8 baris centang.
+1. [`01-settings-prefs.patch`](patches/borneo/01-settings-prefs.patch) diperluas dari 2 menjadi 8 `BooleanSetting`.
+2. [`02-settings-screen.patch`](patches/borneo/02-settings-screen.patch) ditulis ulang: layar BorneoGram dengan tiga seksi (Interface, Privacy, Secret chats) dan 8 baris centang.
 3. Enam patch fitur baru, semuanya dengan toggle:
-   - `05-keep-drafts-local.patch` — Inugram `debloat/cloud-drafts` (1 baris) dipasangi `keepDraftsLocal`.
-   - `06-open-links-in-browser.patch` — MG `14bb29ec2`; tiga titik masuk `ChatActivity` mengirim `tryTelegraph=false`, guard pada cached-page intercept.
-   - `07-secret-chat-accessibility.patch` — MG `c04c0cc1a`; helper `hideMessagesFromAccessibility()` + hook `onResume`.
-   - `08-new-chats-as-secret.patch` — MG `4b6d6c5f6`; `createSecretChat` pada bundle `ContactsActivity`.
-   - `09-confirm-internal-links.patch` — Inugram `feature/confirm-internal-links`; `shouldShowUrlInAlert` + `showOpenUrlAlert`.
-   - `10-hide-translate-bar.patch` — MG `f5716f321`; `TranslateController.isTranslateBarHidden()` + dua titik di `ChatActivity`.
+   - [`05-keep-drafts-local.patch`](patches/borneo/05-keep-drafts-local.patch) — [Inugram `debloat/cloud-drafts`](https://github.com/teidesu/inugram/blob/main/patches/debloat/cloud-drafts.patch) (1 baris) dipasangi `keepDraftsLocal`.
+   - [`06-open-links-in-browser.patch`](patches/borneo/06-open-links-in-browser.patch) — [MG 14bb29ec2](https://github.com/Mercurygram/Mercurygram/commit/14bb29ec2); tiga titik masuk `ChatActivity` mengirim `tryTelegraph=false`, guard pada cached-page intercept.
+   - [`07-secret-chat-accessibility.patch`](patches/borneo/07-secret-chat-accessibility.patch) — [MG c04c0cc1a](https://github.com/Mercurygram/Mercurygram/commit/c04c0cc1a); helper `hideMessagesFromAccessibility()` + hook `onResume`.
+   - [`08-new-chats-as-secret.patch`](patches/borneo/08-new-chats-as-secret.patch) — [MG 4b6d6c5f6](https://github.com/Mercurygram/Mercurygram/commit/4b6d6c5f6); `createSecretChat` pada bundle `ContactsActivity`.
+   - [`09-confirm-internal-links.patch`](patches/borneo/09-confirm-internal-links.patch) — [Inugram `feature/confirm-internal-links`](https://github.com/teidesu/inugram/blob/main/patches/feature/confirm-internal-links.patch); `shouldShowUrlInAlert` + `showOpenUrlAlert`.
+   - [`10-hide-translate-bar.patch`](patches/borneo/10-hide-translate-bar.patch) — [MG f5716f321](https://github.com/Mercurygram/Mercurygram/commit/f5716f321); `TranslateController.isTranslateBarHidden()` + dua titik di `ChatActivity`.
 4. Patch lama 03/04 diregenerasi dalam urutan commit yang sama; nama berkas kini bernomor agar urutan apply eksplisit.
 
 ### Verifikasi
@@ -201,7 +201,7 @@ Menerapkan tier Murah (1 berkas), Murah–sedang (2 berkas), dan Sedang; paket 6
 
 ### Catatan
 
-- Tier 2-berkas yang tersisa (stories, Live Photos, global search, font sistem, tab All Chats, folder awal) dan tier Sedang (proximity, tracking URL, link preview, izin stiker, AI) belum dipaketkan; rinciannya di `feature-client.md` §11.3.
+- Tier 2-berkas yang tersisa (stories, Live Photos, global search, font sistem, tab All Chats, folder awal) dan tier Sedang (proximity, tracking URL, link preview, izin stiker, AI) belum dipaketkan; rinciannya di [`feature-client.md`](feature-client.md) §11.3.
 - Default: dua fitur unggulan aktif, enam lainnya opt-in.
 
 ## 2026-12-02 19:01 CET — Wave BM 14 patch, 12 toggle
@@ -209,13 +209,13 @@ Menerapkan tier Murah (1 berkas), Murah–sedang (2 berkas), dan Sedang; paket 6
 ### Tindakan
 
 1. Menambah empat fitur bertoggle:
-   - `11-hide-stories.patch` — Inugram `debloat/hide-stories`; mematikan `onlySelfStories`, memaksa bar stories tersembunyi, dan `StoriesController.hasStories()` mengembalikan false.
-   - `12-disable-motion-photos.patch` — Inugram `debloat/motion-photos`; `MediaController.PhotoEntry.isLivePhoto()`/`isLivePhotoLoaded()` dan `MessageObject.isLivePhoto()`/`isDocument()`.
-   - `13-disable-global-search.patch` — MG `ef763496e`; `setAllowGlobalResults(false)` agar pencarian hanya lokal.
-   - `14-disable-proximity-sensor.patch` — MG `5ac8a6f85`; `startRaiseToEarSensors()` keluar lebih awal.
+   - [`11-hide-stories.patch`](patches/borneo/11-hide-stories.patch) — [Inugram `debloat/hide-stories`](https://github.com/teidesu/inugram/blob/main/patches/debloat/hide-stories.patch); mematikan `onlySelfStories`, memaksa bar stories tersembunyi, dan `StoriesController.hasStories()` mengembalikan false.
+   - [`12-disable-motion-photos.patch`](patches/borneo/12-disable-motion-photos.patch) — [Inugram `debloat/motion-photos`](https://github.com/teidesu/inugram/blob/main/patches/debloat/motion-photos.patch); `MediaController.PhotoEntry.isLivePhoto()`/`isLivePhotoLoaded()` dan `MessageObject.isLivePhoto()`/`isDocument()`.
+   - [`13-disable-global-search.patch`](patches/borneo/13-disable-global-search.patch) — [MG ef763496e](https://github.com/Mercurygram/Mercurygram/commit/ef763496e); `setAllowGlobalResults(false)` agar pencarian hanya lokal.
+   - [`14-disable-proximity-sensor.patch`](patches/borneo/14-disable-proximity-sensor.patch) — [MG 5ac8a6f85](https://github.com/Mercurygram/Mercurygram/commit/5ac8a6f85); `startRaiseToEarSensors()` keluar lebih awal.
 2. Menambah empat `BooleanSetting` dan empat baris centang; total 12 setting dan 12 baris.
-3. Memperbaiki `tools/check_batch.py`: patch yang mengedit berkas hasil patch sebelumnya tidak lagi dianggap konflik saat dicek sendiri terhadap target; hasilnya dilaporkan sebagai "depend on earlier patches" dan diverifikasi lewat urutan stack.
-4. Menulis ulang `patches/borneo/README.md` (14 patch, tabel switch, alasan tujuh fitur belum diport), serta memperbarui `feature-client.md` §11, README root, dan `plan.md`.
+3. Memperbaiki [`tools/check_batch.py`](tools/check_batch.py): patch yang mengedit berkas hasil patch sebelumnya tidak lagi dianggap konflik saat dicek sendiri terhadap target; hasilnya dilaporkan sebagai "depend on earlier patches" dan diverifikasi lewat urutan stack.
+4. Menulis ulang [`patches/borneo/README.md`](patches/borneo/README.md) (14 patch, tabel switch, alasan tujuh fitur belum diport), serta memperbarui [`feature-client.md`](feature-client.md) §11, README root, dan [`plan.md`](plan.md).
 
 ### Verifikasi
 
@@ -236,9 +236,9 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 
 ### Tindakan
 
-1. `15-strip-tracking.patch` — `MgUrlCleaner` disalin menjadi `org/telegram/messenger/borneo/BorneoUrlCleaner` (323 baris), `enabled()` diganti `BorneoSettings.stripTrackingParams`. Dipasang di lima titik: dua `addToClipboard`, `Browser.openUrl`, paste `EditTextCaption`, dan teks share `LaunchActivity`.
-2. `16-disable-ai-features.patch` — gerbang `showAiButton()` di `ChatActivityEnterView`, `ChatAttachAlert`, `CaptionPhotoViewer`, plus tiga cabang ringkasan di `TranslateController` (`isSummarizable`, permintaan on-screen, terjemahan ringkasan).
-3. `17-hide-iv-ai-summary.patch` — diadaptasi dari Momogram `d79a61003` ke model blok `TL_iv` 13.4.0: helper `isCocoonSummary()` menelusuri `RichText.texts` dan mencari teks berakhiran `Cocoon AI Summary`; blok itu dilewati saat toggle aktif.
+1. [`15-strip-tracking.patch`](patches/borneo/15-strip-tracking.patch) — `MgUrlCleaner` disalin menjadi `org/telegram/messenger/borneo/BorneoUrlCleaner` (323 baris), `enabled()` diganti `BorneoSettings.stripTrackingParams`. Dipasang di lima titik: dua `addToClipboard`, `Browser.openUrl`, paste `EditTextCaption`, dan teks share `LaunchActivity`.
+2. [`16-disable-ai-features.patch`](patches/borneo/16-disable-ai-features.patch) — gerbang `showAiButton()` di `ChatActivityEnterView`, `ChatAttachAlert`, `CaptionPhotoViewer`, plus tiga cabang ringkasan di `TranslateController` (`isSummarizable`, permintaan on-screen, terjemahan ringkasan).
+3. [`17-hide-iv-ai-summary.patch`](patches/borneo/17-hide-iv-ai-summary.patch) — diadaptasi dari [Momogram d79a61003](https://github.com/im030/Momogram/commit/d79a61003) ke model blok `TL_iv` 13.4.0: helper `isCocoonSummary()` menelusuri `RichText.texts` dan mencari teks berakhiran `Cocoon AI Summary`; blok itu dilewati saat toggle aktif.
 4. Menambah enam `BooleanSetting` dan baris centang; total 15 setting dan 15 baris.
 
 ### Tidak dikerjakan, dengan alasan
@@ -257,7 +257,7 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 
 ### Tindakan
 
-1. `18-split-sticker-permissions.patch` (tujuh berkas):
+1. [`18-split-sticker-permissions.patch`](patches/borneo/18-split-sticker-permissions.patch) (tujuh berkas):
    - `ChatObject`: `ACTION_SEND_GIFS/GAMES/INLINE`, pemetaan hak, serta `canSendGifs/canSendGames/canSendInline`.
    - `SendMessagesHelper`: pengecekan jalur kirim memakai izin terpisah; penghapusan atribut animasi memakai `canSendGifs`.
    - `MentionsAdapter`: gate inline memakai `canSendInline`.
@@ -287,7 +287,7 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 
 ### Tindakan
 
-1. Menguji `a22e41fe9` terhadap BorneoGram per berkas: semua berkas kode lolos `apply --check`, hanya `README.md` yang gagal.
+1. Menguji `a22e41fe9` terhadap BorneoGram per berkas: semua berkas kode lolos `apply --check`, hanya [`README.md`](README.md) yang gagal.
 2. Memaketkannya sebagai patch opsional `patches/borneo/optional/large-account-performance.patch` dengan nama paket diganti ke `org.telegram.messenger.borneo` (`BorneoDownloadStall`, `BorneoUnreadCounterChats`), README dan tes Kotlin dibuang.
 3. Menambah `patches/borneo/optional/README.md` dan `waves/wave-bm-perf.txt`.
 
@@ -308,9 +308,9 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 
 ### Tindakan
 
-1. `patches/borneo/optional/large-account-performance.patch` dipindah menjadi `patches/borneo/19-large-account-performance.patch`; direktori `optional/` dihapus dan catatannya menjadi `patches/borneo/PERFORMANCE.md`.
-2. `waves/wave-bm.txt` kini berisi 19 patch; `waves/wave-bm-perf.txt` dihapus.
-3. README Wave BM, README root, dan `feature-client.md` §11 diperbarui: 19 patch, 38 total.
+1. `patches/borneo/optional/large-account-performance.patch` dipindah menjadi [`patches/borneo/19-large-account-performance.patch`](patches/borneo/19-large-account-performance.patch); direktori `optional/` dihapus dan catatannya menjadi [`patches/borneo/PERFORMANCE.md`](patches/borneo/PERFORMANCE.md).
+2. [`waves/wave-bm.txt`](waves/wave-bm.txt) kini berisi 19 patch; `waves/wave-bm-perf.txt` dihapus.
+3. README Wave BM, README root, dan [`feature-client.md`](feature-client.md) §11 diperbarui: 19 patch, 38 total.
 
 ### Verifikasi
 
@@ -332,7 +332,7 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 2. `21-hide-chatlist-fab` — dari `d8de1e078`: `updateFloatingButtonVisibility` memperlakukan FAB sebagai tersembunyi.
 3. `22-hide-message-side-buttons` — dari `582c27783`: `drawSideButton` keluar lebih awal kecuali state 4 dan 5.
 4. Menambah tiga `BooleanSetting` dan baris centang; total 19 setting dan 19 baris.
-5. `feature-client.md` §12 mencatat hasil pemeriksaan Momogram dan kandidat berikutnya.
+5. [`feature-client.md`](feature-client.md) §12 mencatat hasil pemeriksaan Momogram dan kandidat berikutnya.
 
 ### Verifikasi
 
@@ -345,8 +345,8 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 
 ### Tindakan
 
-1. `23-share-without-caption.patch` — `ShareAlert`: entri ketiga di menu kirim, aktif hanya saat toggle menyala; `sendInternal(withSound, withCaption)` meneruskan `hideCaption=true` ke `SendMessagesHelper.sendMessage`.
-2. `24-ban-from-join-requests.patch` — `MemberRequestCell`: tombol Ban di samping Approve/Dismiss; `MemberRequestsDelegate`: `onBanClicked` mengirim `channels.editBanned` dengan set larangan penuh, lalu menyembunyikan request dan menampilkan bulletin. Tombol hanya dibuat saat toggle menyala.
+1. [`23-share-without-caption.patch`](patches/borneo/23-share-without-caption.patch) — `ShareAlert`: entri ketiga di menu kirim, aktif hanya saat toggle menyala; `sendInternal(withSound, withCaption)` meneruskan `hideCaption=true` ke `SendMessagesHelper.sendMessage`.
+2. [`24-ban-from-join-requests.patch`](patches/borneo/24-ban-from-join-requests.patch) — `MemberRequestCell`: tombol Ban di samping Approve/Dismiss; `MemberRequestsDelegate`: `onBanClicked` mengirim `channels.editBanned` dengan set larangan penuh, lalu menyembunyikan request dan menampilkan bulletin. Tombol hanya dibuat saat toggle menyala.
 3. Dua `BooleanSetting` dan baris centang baru; total 21 setting dan 21 baris.
 
 ### Verifikasi
@@ -365,12 +365,12 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 
 ### Tindakan
 
-1. `25-unlock-eight-accounts.patch` (delapan berkas):
+1. [`25-unlock-eight-accounts.patch`](patches/borneo/25-unlock-eight-accounts.patch) (delapan berkas):
    - `UserConfig.MAX_ACCOUNT_COUNT` 4 → 8; `MAX_ACCOUNT_DEFAULT_COUNT` tetap 3.
    - `jni/tgnet/Defines.h` 5 → 8; `ConnectionsManager.cpp` menambah instance 5–7.
    - Gate Premium pada `MainTabsActivity`, `UserInfoActivity`, `LogoutActivity` dilewati saat `unlockEightAccounts` menyala.
    - Satu `BooleanSetting` dan baris centang; total 22 setting dan 22 baris.
-2. `feature-client.md` §11.3 baru: mencatat bahwa seluruh switch bersifat instalasi, bukan per akun, dan langkah konversinya.
+2. [`feature-client.md`](feature-client.md) §11.3 baru: mencatat bahwa seluruh switch bersifat instalasi, bukan per akun, dan langkah konversinya.
 
 ### Verifikasi
 

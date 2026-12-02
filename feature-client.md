@@ -56,7 +56,7 @@ README memuat daftar bugfix yang panjang. Tema yang terlihat mencakup notifikasi
 
 ## 3. Momogram
 
-Sumber ringkasan utama: bagian “New Features” di `README.md`; README menyatakan daftar tambahan dapat berkembang lewat release.
+Sumber ringkasan utama: bagian “New Features” di [`README.md`](README.md); README menyatakan daftar tambahan dapat berkembang lewat release.
 
 ### 3.1 General
 - Penyedia terjemahan tambahan: Firefox local translate, instance DeepLX kustom, Lingva.
@@ -226,11 +226,11 @@ Bukan rekomendasi final; urutkan setelah cek basis kode BorneoGram:
 
 ## 8. Backlog patch (uraian per kandidat)
 
-Kolom "Status" hanya menyatakan tahap berkas patch, bukan hasil build: `terpasang-di-patch-tg` = berkas sudah disalin ke `patch-tg/patches/`, `manifest` = tercantum di `waves/` tetapi berkas belum disalin, `diusulkan` = kandidat, `tertunda` = butuh adaptasi.
+Kolom "Status" hanya menyatakan tahap berkas patch, bukan hasil build: `terpasang-di-patch-tg` = berkas sudah disalin ke `patch-tg/patches/`, `manifest` = tercantum di [`waves/`](waves/) tetapi berkas belum disalin, `diusulkan` = kandidat, `tertunda` = butuh adaptasi.
 
 ### 8.1 Wave A — stabilitas lifecycle (sumber: Inugram)
 
-Semua sembilan patch sudah disalin ke `patches/inugram/`, diurutkan di `waves/wave-a.txt`, dan diuji: `9/9 stacked, 0 conflict, 0 external refs`.
+Semua sembilan patch sudah disalin ke [`patches/inugram/`](patches/inugram/), diurutkan di [`waves/wave-a.txt`](waves/wave-a.txt), dan diuji: `9/9 stacked, 0 conflict, 0 external refs`.
 
 | Patch | Berkas | Ukuran | Yang diubah | Risiko | Status |
 |---|---|---|---|---|---|
@@ -256,7 +256,7 @@ Semua sembilan patch sudah disalin ke `patches/inugram/`, diurutkan di `waves/wa
 
 ### 8.3 Kandidat Wave B — bugfix tanpa preferensi
 
-Dasbor lengkap ada di `tools/inventory.json` (234 patch bersih). Pemilihan akhir dilakukan pada T4 dengan kriteria: ≤25 baris, satu berkas, dampak terlihat, tanpa simbol khusus Inugram, dan tidak menyentuh MTProto/database/native.
+Dasbor lengkap ada di [`tools/inventory.json`](tools/inventory.json) (234 patch bersih). Pemilihan akhir dilakukan pada T4 dengan kriteria: ≤25 baris, satu berkas, dampak terlihat, tanpa simbol khusus Inugram, dan tidak menyentuh MTProto/database/native.
 
 ### 8.4 Catatan kelayakan
 
@@ -264,7 +264,7 @@ Dasbor lengkap ada di `tools/inventory.json` (234 patch bersih). Pemilihan akhir
 
 ## 9. Rekomendasi fitur berikutnya (setelah Wave A)
 
-Dasar: `tools/inventory.json` (475 patch, 376 apply, 234 bersih) dan uji komposisi lokal. Status di sini adalah usulan, bukan pekerjaan yang sudah dilakukan.
+Dasar: [`tools/inventory.json`](tools/inventory.json) (475 patch, 376 apply, 234 bersih) dan uji komposisi lokal. Status di sini adalah usulan, bukan pekerjaan yang sudah dilakukan.
 
 ### 9.1 Keputusan yang sudah ditetapkan
 
@@ -337,11 +337,11 @@ Prioritas praktis: ambil pembersih tracking URL dan laporan ID profil lebih dulu
 
 Notifikasi tetap memakai jalur resmi client (FCM/GMS upstream). Karena itu, dari Mercurygram **tidak** diambil:
 
-- UnifiedPush beserta distributor, `WebPushDecryptor`, gateway (`48ba25847`), dan pengaturan push.
-- `8eef21a27` push watchdog, `a462ad279` prompt izin notifikasi, `d62fc935f` foreground push service on Oreo+.
+- UnifiedPush beserta distributor, `WebPushDecryptor`, gateway ([`48ba25847`](https://github.com/Mercurygram/Mercurygram/commit/48ba25847)), dan pengaturan push.
+- [`8eef21a27`](https://github.com/Mercurygram/Mercurygram/commit/8eef21a27) push watchdog, [`a462ad279`](https://github.com/Mercurygram/Mercurygram/commit/a462ad279) prompt izin notifikasi, [`d62fc935f`](https://github.com/Mercurygram/Mercurygram/commit/d62fc935f) foreground push service on Oreo+.
 - `TMessagesProj_PluginTor` dan toggle Tor.
-- `14bf5b2a0` encrypted vault untuk catatan pribadi (kripto + storage baru).
-- `78d7d57e8` perbaikan IPv6 proxy (native `ConnectionSocket.cpp`, jalur koneksi).
+- [`14bf5b2a0`](https://github.com/Mercurygram/Mercurygram/commit/14bf5b2a0) encrypted vault untuk catatan pribadi (kripto + storage baru).
+- [`78d7d57e8`](https://github.com/Mercurygram/Mercurygram/commit/78d7d57e8) perbaikan IPv6 proxy (native `ConnectionSocket.cpp`, jalur koneksi).
 
 ### 10.2 Hasil uji portabilitas
 
@@ -355,16 +355,16 @@ Berkas ada di `candidates/mercurygram/`, manifest `waves/wave-m-candidate.txt`.
 
 | Patch | Commit | Baris | Apa yang didapat |
 |---|---|---|---|
-| `mg-profile-id` | `618f4f497` | 40 | Baris ID di profil; tekan untuk menyalin dialog ID |
-| `mg-profile-photos-all` | `1817d4a9e` | 36 | Muat semua foto profil, bukan hanya 80 pertama |
-| `mg-secret-delete-for-everyone` | `931c06a7f` | 33 | Hapus-untuk-semua di secret chat benar-benar sampai ke lawan bicara |
-| `mg-admin-menu-item` | `79bf04f17` | 15 | Menu "Administrators" di info grup/channel |
-| `mg-inline-code-copy` | `d4b19e0cb` | 11 | `code` inline selalu bisa diketuk untuk disalin |
-| `mg-dice-cache-fix` | `5de7feced` | 9 | Cache stiker dadu: `WHERE emoji` + pembacaan lintas thread |
-| `mg-hide-stories-non-contacts` | `a97eca680` | 5 | Cerita dari non-kontak/non-anggota bisa disembunyikan |
-| `mg-all-recent-stickers` | `4ae755578` | 4 | Semua stiker terpakai tampil di picker, bukan 20 terakhir |
-| `mg-geo-intent-share` | `9843c49d7` | 59 | Berbagi lokasi lewat intent `geo:` masuk sebagai venue/lokasi |
-| `mg-proguard-theme-colors` | `173ca8d46` | 3 | Aturan ProGuard agar warna tema tidak rusak di build release |
+| `mg-profile-id` | [`618f4f497`](https://github.com/Mercurygram/Mercurygram/commit/618f4f497) | 40 | Baris ID di profil; tekan untuk menyalin dialog ID |
+| `mg-profile-photos-all` | [`1817d4a9e`](https://github.com/Mercurygram/Mercurygram/commit/1817d4a9e) | 36 | Muat semua foto profil, bukan hanya 80 pertama |
+| `mg-secret-delete-for-everyone` | [`931c06a7f`](https://github.com/Mercurygram/Mercurygram/commit/931c06a7f) | 33 | Hapus-untuk-semua di secret chat benar-benar sampai ke lawan bicara |
+| `mg-admin-menu-item` | [`79bf04f17`](https://github.com/Mercurygram/Mercurygram/commit/79bf04f17) | 15 | Menu "Administrators" di info grup/channel |
+| `mg-inline-code-copy` | [`d4b19e0cb`](https://github.com/Mercurygram/Mercurygram/commit/d4b19e0cb) | 11 | `code` inline selalu bisa diketuk untuk disalin |
+| `mg-dice-cache-fix` | [`5de7feced`](https://github.com/Mercurygram/Mercurygram/commit/5de7feced) | 9 | Cache stiker dadu: `WHERE emoji` + pembacaan lintas thread |
+| `mg-hide-stories-non-contacts` | [`a97eca680`](https://github.com/Mercurygram/Mercurygram/commit/a97eca680) | 5 | Cerita dari non-kontak/non-anggota bisa disembunyikan |
+| `mg-all-recent-stickers` | [`4ae755578`](https://github.com/Mercurygram/Mercurygram/commit/4ae755578) | 4 | Semua stiker terpakai tampil di picker, bukan 20 terakhir |
+| `mg-geo-intent-share` | [`9843c49d7`](https://github.com/Mercurygram/Mercurygram/commit/9843c49d7) | 59 | Berbagi lokasi lewat intent `geo:` masuk sebagai venue/lokasi |
+| `mg-proguard-theme-colors` | [`173ca8d46`](https://github.com/Mercurygram/Mercurygram/commit/173ca8d46) | 3 | Aturan ProGuard agar warna tema tidak rusak di build release |
 
 Catatan pemilihan:
 
@@ -379,25 +379,25 @@ Ukuran di bawah adalah jumlah berkas yang disentuh commit aslinya; makin banyak,
 
 | Fitur | Commit | Berkas | Catatan |
 |---|---|---|---|
-| Pembersih parameter tracking URL | `be0bb65e7` | 19 | Logika inti 324 baris di `MgUrlCleaner`; perlu audit semua titik buka/salin/tempel/bagikan |
-| Konfirmasi tautan Telegram | `1454a4424` | 15 | Butuh preferensi + dialog; padanan Inugram ada tapi versi berbeda |
-| Draft tetap di perangkat | `ee31ae35a` | 14 | Padanan Inugram `debloat/cloud-drafts` (2 baris, butuh pref) lebih murah |
-| Buka tautan di browser, bukan Instant View | `14bb29ec2` | 14 | Perlu preferensi dan penghormatan tombol Instant View eksplisit |
-| Sembunyikan promo Premium | `8cc7236d1` | 16 | Banyak titik UI; rawan konflik dengan upstream |
-| Penghitung karakter | `276ca0acb` | 15 | Kecil di UI, besar di plumbing |
-| Lompat ke pesan pertama | `f966ab757` | 12 | Inugram `jump-to-beginning` (9 baris) apply bersih sehingga lebih murah |
-| Salin nama chat | `0e376dc97` | 2 | Inugram `profile-copy-name` sudah apply bersih; pakai yang itu |
-| Mercurygram folders + sinkron Saved Messages | `0dcde971e`, `a05befc8f` | 19 + 16 | Fitur besar: model folder lokal, pin, JSON sync |
-| Pin lebih banyak chat | `246923687` | 7 | Bergantung pada folder MG |
-| Login QR | `b0a2bc4bb` | 14 | Jalur auth; perlu uji regresi login |
-| Reorder akun | `189fc5596` | 14 | Menyentuh `UserConfig` dan state akun |
-| Emoji sistem | `514ae0fe1` | 16 | Renderer emoji; perlu fallback per-glyph |
-| Menu Mention di toolbar | `3e35dc12a` | 14 | Formatting UI |
-| Pisah izin "Stickers & GIFs" | `ab14b6c53` | 18 | Menyentuh hak akses chat |
-| Batas akun 8 / premium | `2bf58edb1` | 10 | Sebagian native (`ConnectionsManager.cpp`, `Defines.h`) |
-| Reduce network tracking | `ade5e7541` | — | Jalur MTProto; risiko tinggi |
+| Pembersih parameter tracking URL | [`be0bb65e7`](https://github.com/Mercurygram/Mercurygram/commit/be0bb65e7) | 19 | Logika inti 324 baris di `MgUrlCleaner`; perlu audit semua titik buka/salin/tempel/bagikan |
+| Konfirmasi tautan Telegram | [`1454a4424`](https://github.com/Mercurygram/Mercurygram/commit/1454a4424) | 15 | Butuh preferensi + dialog; padanan Inugram ada tapi versi berbeda |
+| Draft tetap di perangkat | [`ee31ae35a`](https://github.com/Mercurygram/Mercurygram/commit/ee31ae35a) | 14 | Padanan [Inugram `debloat/cloud-drafts`](https://github.com/teidesu/inugram/blob/main/patches/debloat/cloud-drafts.patch) (2 baris, butuh pref) lebih murah |
+| Buka tautan di browser, bukan Instant View | [`14bb29ec2`](https://github.com/Mercurygram/Mercurygram/commit/14bb29ec2) | 14 | Perlu preferensi dan penghormatan tombol Instant View eksplisit |
+| Sembunyikan promo Premium | [`8cc7236d1`](https://github.com/Mercurygram/Mercurygram/commit/8cc7236d1) | 16 | Banyak titik UI; rawan konflik dengan upstream |
+| Penghitung karakter | [`276ca0acb`](https://github.com/Mercurygram/Mercurygram/commit/276ca0acb) | 15 | Kecil di UI, besar di plumbing |
+| Lompat ke pesan pertama | [`f966ab757`](https://github.com/Mercurygram/Mercurygram/commit/f966ab757) | 12 | Inugram `jump-to-beginning` (9 baris) apply bersih sehingga lebih murah |
+| Salin nama chat | [`0e376dc97`](https://github.com/Mercurygram/Mercurygram/commit/0e376dc97) | 2 | Inugram `profile-copy-name` sudah apply bersih; pakai yang itu |
+| Mercurygram folders + sinkron Saved Messages | [`0dcde971e`](https://github.com/Mercurygram/Mercurygram/commit/0dcde971e), [`a05befc8f`](https://github.com/Mercurygram/Mercurygram/commit/a05befc8f) | 19 + 16 | Fitur besar: model folder lokal, pin, JSON sync |
+| Pin lebih banyak chat | [`246923687`](https://github.com/Mercurygram/Mercurygram/commit/246923687) | 7 | Bergantung pada folder MG |
+| Login QR | [`b0a2bc4bb`](https://github.com/Mercurygram/Mercurygram/commit/b0a2bc4bb) | 14 | Jalur auth; perlu uji regresi login |
+| Reorder akun | [`189fc5596`](https://github.com/Mercurygram/Mercurygram/commit/189fc5596) | 14 | Menyentuh `UserConfig` dan state akun |
+| Emoji sistem | [`514ae0fe1`](https://github.com/Mercurygram/Mercurygram/commit/514ae0fe1) | 16 | Renderer emoji; perlu fallback per-glyph |
+| Menu Mention di toolbar | [`3e35dc12a`](https://github.com/Mercurygram/Mercurygram/commit/3e35dc12a) | 14 | Formatting UI |
+| Pisah izin "Stickers & GIFs" | [`ab14b6c53`](https://github.com/Mercurygram/Mercurygram/commit/ab14b6c53) | 18 | Menyentuh hak akses chat |
+| Batas akun 8 / premium | [`2bf58edb1`](https://github.com/Mercurygram/Mercurygram/commit/2bf58edb1) | 10 | Sebagian native (`ConnectionsManager.cpp`, `Defines.h`) |
+| Reduce network tracking | [`ade5e7541`](https://github.com/Mercurygram/Mercurygram/commit/ade5e7541) | — | Jalur MTProto; risiko tinggi |
 | Terjemahan privat & transkripsi Whisper | `—` | — | Dependency besar (whisper.cpp/model, engine eksternal) |
-| Provider peta privat | `b43ebea8d` | 15 | Tile provider + layar pengaturan |
+| Provider peta privat | [`b43ebea8d`](https://github.com/Mercurygram/Mercurygram/commit/b43ebea8d) | 15 | Tile provider + layar pengaturan |
 
 ### 10.5 Urutan yang saya sarankan
 
@@ -415,29 +415,29 @@ Wave BM kini berisi **26 patch** dan **22 toggle** di layar **BorneoGram** (Sett
 |---|---|---|---|
 | `01-settings-prefs` | baru | `BorneoSettings`, delapan `BooleanSetting` | — |
 | `02-settings-screen` | baru | Layar BorneoGram + baris Settings (id 40) | — |
-| `03-hide-premium-promo` | MG `8cc7236d1` | Sembunyikan baris Premium/Business/Gift | aktif |
-| `04-char-counter` | MG `276ca0acb` | Penghitung karakter di kolom pesan | aktif |
-| `05-keep-drafts-local` | Inugram `debloat/cloud-drafts` | Draft tidak diunggah ke server | mati |
-| `06-open-links-in-browser` | MG `14bb29ec2` | Tautan dibuka di browser, bukan Instant View | mati |
-| `07-secret-chat-accessibility` | MG `c04c0cc1a` | Secret chat terbaca accessibility service | mati |
-| `08-new-chats-as-secret` | MG `4b6d6c5f6` | Tombol tulis memulai secret chat | mati |
-| `09-confirm-internal-links` | Inugram `feature/confirm-internal-links` | Konfirmasi tautan `t.me`/`tg://` | mati |
-| `10-hide-translate-bar` | MG `f5716f321` | Bar terjemahan tidak tampil | mati |
-| `11-hide-stories` | Inugram `debloat/hide-stories` | Bar stories dan story ring hilang | mati |
-| `12-disable-motion-photos` | Inugram `debloat/motion-photos` | Live photo diperlakukan sebagai foto diam | mati |
-| `13-disable-global-search` | MG `ef763496e` | Pencarian hanya lokal, tanpa lookup server | mati |
-| `14-disable-proximity-sensor` | MG `5ac8a6f85` | Sensor proximity tidak didaftarkan untuk raise-to-ear | mati |
-| `15-strip-tracking` | MG `be0bb65e7` | Parameter tracking dibuang saat salin, tempel, buka, dan bagikan | mati |
-| `16-disable-ai-features` | MG `cc89756b0` | Tombol AI editor disembunyikan; ringkasan AI tidak diminta | mati |
-| `17-hide-iv-ai-summary` | Momogram `d79a61003` | Blok "Cocoon AI Summary" di Instant View dibuang | mati |
-| `18-split-sticker-permissions` | MG `ab14b6c53` | Izin stiker dipisah: stiker, GIF, games, inline bot | mati |
-| `19-large-account-performance` | MG `a22e41fe9` | Perbaikan storage/antrean untuk akun dengan ratusan chat | tanpa toggle |
-| `20-group-thousands` | Momogram `0217a8a68` | Angka penuh dengan pemisah ribuan, bukan K/M | mati |
-| `21-hide-chatlist-fab` | Momogram `d8de1e078` | Tombol tulis di chat list disembunyikan | mati |
-| `22-hide-message-side-buttons` | Momogram `582c27783` | Tombol samping pada media disembunyikan | mati |
-| `23-share-without-caption` | Momogram `53caa997e` | Entri "Send without caption" di share sheet | mati |
-| `24-ban-from-join-requests` | Momogram `7cf482b80` | Tombol Ban di daftar join request | mati |
-| `25-unlock-eight-accounts` | Inugram `multi-account`, MG `2bf58edb1` | Batas akun 8 dan gate Premium dilewati | mati |
+| `03-hide-premium-promo` | [MG 8cc7236d1](https://github.com/Mercurygram/Mercurygram/commit/8cc7236d1) | Sembunyikan baris Premium/Business/Gift | aktif |
+| `04-char-counter` | [MG 276ca0acb](https://github.com/Mercurygram/Mercurygram/commit/276ca0acb) | Penghitung karakter di kolom pesan | aktif |
+| `05-keep-drafts-local` | [Inugram `debloat/cloud-drafts`](https://github.com/teidesu/inugram/blob/main/patches/debloat/cloud-drafts.patch) | Draft tidak diunggah ke server | mati |
+| `06-open-links-in-browser` | [MG 14bb29ec2](https://github.com/Mercurygram/Mercurygram/commit/14bb29ec2) | Tautan dibuka di browser, bukan Instant View | mati |
+| `07-secret-chat-accessibility` | [MG c04c0cc1a](https://github.com/Mercurygram/Mercurygram/commit/c04c0cc1a) | Secret chat terbaca accessibility service | mati |
+| `08-new-chats-as-secret` | [MG 4b6d6c5f6](https://github.com/Mercurygram/Mercurygram/commit/4b6d6c5f6) | Tombol tulis memulai secret chat | mati |
+| `09-confirm-internal-links` | [Inugram `feature/confirm-internal-links`](https://github.com/teidesu/inugram/blob/main/patches/feature/confirm-internal-links.patch) | Konfirmasi tautan `t.me`/`tg://` | mati |
+| `10-hide-translate-bar` | [MG f5716f321](https://github.com/Mercurygram/Mercurygram/commit/f5716f321) | Bar terjemahan tidak tampil | mati |
+| `11-hide-stories` | [Inugram `debloat/hide-stories`](https://github.com/teidesu/inugram/blob/main/patches/debloat/hide-stories.patch) | Bar stories dan story ring hilang | mati |
+| `12-disable-motion-photos` | [Inugram `debloat/motion-photos`](https://github.com/teidesu/inugram/blob/main/patches/debloat/motion-photos.patch) | Live photo diperlakukan sebagai foto diam | mati |
+| `13-disable-global-search` | [MG ef763496e](https://github.com/Mercurygram/Mercurygram/commit/ef763496e) | Pencarian hanya lokal, tanpa lookup server | mati |
+| `14-disable-proximity-sensor` | [MG 5ac8a6f85](https://github.com/Mercurygram/Mercurygram/commit/5ac8a6f85) | Sensor proximity tidak didaftarkan untuk raise-to-ear | mati |
+| `15-strip-tracking` | [MG be0bb65e7](https://github.com/Mercurygram/Mercurygram/commit/be0bb65e7) | Parameter tracking dibuang saat salin, tempel, buka, dan bagikan | mati |
+| `16-disable-ai-features` | [MG cc89756b0](https://github.com/Mercurygram/Mercurygram/commit/cc89756b0) | Tombol AI editor disembunyikan; ringkasan AI tidak diminta | mati |
+| `17-hide-iv-ai-summary` | [Momogram d79a61003](https://github.com/im030/Momogram/commit/d79a61003) | Blok "Cocoon AI Summary" di Instant View dibuang | mati |
+| `18-split-sticker-permissions` | [MG ab14b6c53](https://github.com/Mercurygram/Mercurygram/commit/ab14b6c53) | Izin stiker dipisah: stiker, GIF, games, inline bot | mati |
+| `19-large-account-performance` | [MG a22e41fe9](https://github.com/Mercurygram/Mercurygram/commit/a22e41fe9) | Perbaikan storage/antrean untuk akun dengan ratusan chat | tanpa toggle |
+| `20-group-thousands` | [Momogram 0217a8a68](https://github.com/im030/Momogram/commit/0217a8a68) | Angka penuh dengan pemisah ribuan, bukan K/M | mati |
+| `21-hide-chatlist-fab` | [Momogram d8de1e078](https://github.com/im030/Momogram/commit/d8de1e078) | Tombol tulis di chat list disembunyikan | mati |
+| `22-hide-message-side-buttons` | [Momogram 582c27783](https://github.com/im030/Momogram/commit/582c27783) | Tombol samping pada media disembunyikan | mati |
+| `23-share-without-caption` | [Momogram 53caa997e](https://github.com/im030/Momogram/commit/53caa997e) | Entri "Send without caption" di share sheet | mati |
+| `24-ban-from-join-requests` | [Momogram 7cf482b80](https://github.com/im030/Momogram/commit/7cf482b80) | Tombol Ban di daftar join request | mati |
+| `25-unlock-eight-accounts` | Inugram `multi-account`, [MG 2bf58edb1](https://github.com/Mercurygram/Mercurygram/commit/2bf58edb1) | Batas akun 8 dan gate Premium dilewati | mati |
 | `26-per-account-settings` | baru | Semua switch disimpan per akun | — |
 
 Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi atau perilaku tautan bersifat opt-in agar instalasi baru tetap seperti upstream sampai pengguna membuka layar itu.
@@ -469,34 +469,34 @@ Patch `26` memindahkan penyimpanan switch dari `mainconfig` ke preferensi akun (
 
 ### 11.4 Yang belum diport dan alasannya
 
-- **Tab All Chats** (MG `f6060dba9`) — dicoba lalu dihentikan: 13.4.0 tidak punya `FilterTabsView.showAllChatsTab` maupun `selectTabWithStableId`, dan cabang tanpa folder mereset `viewPages[0].selectedType` ke `filterTabsView.getDefaultTabId()` yang mengandaikan tab default ada. Menyembunyikannya harus mengubah paging folder, id tab, dan fallback itu sekaligus, lalu diverifikasi di perangkat.
-- **Folder awal saat buka app** (MG `9d284c46f`) — juga dibangun di tab bar pra-13.4; butuh lookup stable id, penyimpanan id folder, dan hook peluncuran.
-- **Font sistem** (MG `77a5b5b37`) — butuh `MgSystemFont`, pemetaan asset path ke typeface sistem.
-- **Matikan link preview** (MG `c007ceff1`) — enam berkas di jalur kirim.
+- **Tab All Chats** ([MG f6060dba9](https://github.com/Mercurygram/Mercurygram/commit/f6060dba9)) — dicoba lalu dihentikan: 13.4.0 tidak punya `FilterTabsView.showAllChatsTab` maupun `selectTabWithStableId`, dan cabang tanpa folder mereset `viewPages[0].selectedType` ke `filterTabsView.getDefaultTabId()` yang mengandaikan tab default ada. Menyembunyikannya harus mengubah paging folder, id tab, dan fallback itu sekaligus, lalu diverifikasi di perangkat.
+- **Folder awal saat buka app** ([MG 9d284c46f](https://github.com/Mercurygram/Mercurygram/commit/9d284c46f)) — juga dibangun di tab bar pra-13.4; butuh lookup stable id, penyimpanan id folder, dan hook peluncuran.
+- **Font sistem** ([MG 77a5b5b37](https://github.com/Mercurygram/Mercurygram/commit/77a5b5b37)) — butuh `MgSystemFont`, pemetaan asset path ke typeface sistem.
+- **Matikan link preview** ([MG c007ceff1](https://github.com/Mercurygram/Mercurygram/commit/c007ceff1)) — enam berkas di jalur kirim.
 - **Layar izin default** — `ChatUsersActivity` masih memakai toggle gabungan "Stickers & GIFs"; baru editor hak akses per-pengguna yang dipisah. Memisahkan layar default adalah increment berikutnya.
-- **Emoji sistem** (MG `514ae0fe1`) — 222 baris di pipeline emoji, terpisah dari toggle.
+- **Emoji sistem** ([MG 514ae0fe1](https://github.com/Mercurygram/Mercurygram/commit/514ae0fe1)) — 222 baris di pipeline emoji, terpisah dari toggle.
 
 ## 12. Momogram — hasil pemeriksaan
 
-Basis Momogram **13.2.2** dengan struktur fork sendiri (`moe.hx030.momogram`, `MomoConfig`). Dari 246 commit `feat:` di repo itu, **hanya 2 yang lolos `apply --check`** terhadap BorneoGram: `762d12171` (sembunyikan tombol samping ringkasan, 2 baris) dan `7cf482b80` (tombol ban di daftar join request, 67 baris).
+Basis Momogram **13.2.2** dengan struktur fork sendiri (`moe.hx030.momogram`, `MomoConfig`). Dari 246 commit `feat:` di repo itu, **hanya 2 yang lolos `apply --check`** terhadap BorneoGram: [`762d12171`](https://github.com/im030/Momogram/commit/762d12171) (sembunyikan tombol samping ringkasan, 2 baris) dan [`7cf482b80`](https://github.com/im030/Momogram/commit/7cf482b80) (tombol ban di daftar join request, 67 baris).
 
 Artinya Momogram adalah donor **ide**, bukan donor patch. Yang sudah diambil dan ditulis ulang:
 
 | Fitur | Commit | Berkas inti | Status |
 |---|---|---|---|
-| Sembunyikan blok "Cocoon AI Summary" di Instant View | `d79a61003` | 1 | jadi, patch 17 |
-| Angka penuh dengan pemisah ribuan | `0217a8a68` | 1 | jadi, patch 20 |
-| Sembunyikan tombol tulis chat list | `d8de1e078` | 1 | jadi, patch 21 |
-| Sembunyikan tombol samping media | `582c27783` | 1 | jadi, patch 22 |
+| Sembunyikan blok "Cocoon AI Summary" di Instant View | [`d79a61003`](https://github.com/Mercurygram/Mercurygram/commit/d79a61003) | 1 | jadi, patch 17 |
+| Angka penuh dengan pemisah ribuan | [`0217a8a68`](https://github.com/Mercurygram/Mercurygram/commit/0217a8a68) | 1 | jadi, patch 20 |
+| Sembunyikan tombol tulis chat list | [`d8de1e078`](https://github.com/Mercurygram/Mercurygram/commit/d8de1e078) | 1 | jadi, patch 21 |
+| Sembunyikan tombol samping media | [`582c27783`](https://github.com/Mercurygram/Mercurygram/commit/582c27783) | 1 | jadi, patch 22 |
 
-Sudah diambil: `53caa997e` (patch 23) dan `7cf482b80` (patch 24).
+Sudah diambil: [`53caa997e`](https://github.com/im030/Momogram/commit/53caa997e) (patch 23) dan [`7cf482b80`](https://github.com/im030/Momogram/commit/7cf482b80) (patch 24).
 
 Kandidat berikutnya, diurutkan biaya (berkas inti `org/telegram`):
 
-- **1 berkas** — `53caa997e` buang caption dari share alert (25 baris); `880cdd022` sembunyikan tombol AI editor (sudah tercakup patch 16).
-- **2 berkas** — `00c9c4652` geser folder berulang (13); `5f8da0a37` pindah akun dari menu chat list (51); `9a537bd2b` sembunyikan tab bawah + menu (72); `7cf482b80` tombol ban di join request (67, **apply bersih**); `a8f2f64b0` selalu simpan ke Downloads (74).
-- **3+ berkas** — `952f80085` hapus setelah kirim (78); `ce772e7b2` auto-ban dari join message (213); `4accddf7f` blokir pesan widget (71); `ecbf2814a` salin file ref (188).
+- **1 berkas** — [`53caa997e`](https://github.com/im030/Momogram/commit/53caa997e) buang caption dari share alert (25 baris); [`880cdd022`](https://github.com/im030/Momogram/commit/880cdd022) sembunyikan tombol AI editor (sudah tercakup patch 16).
+- **2 berkas** — [`00c9c4652`](https://github.com/im030/Momogram/commit/00c9c4652) geser folder berulang (13); [`5f8da0a37`](https://github.com/im030/Momogram/commit/5f8da0a37) pindah akun dari menu chat list (51); [`9a537bd2b`](https://github.com/im030/Momogram/commit/9a537bd2b) sembunyikan tab bawah + menu (72); [`7cf482b80`](https://github.com/im030/Momogram/commit/7cf482b80) tombol ban di join request (67, **apply bersih**); [`a8f2f64b0`](https://github.com/im030/Momogram/commit/a8f2f64b0) selalu simpan ke Downloads (74).
+- **3+ berkas** — [`952f80085`](https://github.com/im030/Momogram/commit/952f80085) hapus setelah kirim (78); [`ce772e7b2`](https://github.com/im030/Momogram/commit/ce772e7b2) auto-ban dari join message (213); [`4accddf7f`](https://github.com/im030/Momogram/commit/4accddf7f) blokir pesan widget (71); [`ecbf2814a`](https://github.com/im030/Momogram/commit/ecbf2814a) salin file ref (188).
 
-Yang **tidak** layak diport: `38dd53010` backup secret chat, `c1d41501b` terjemahan sebelum kirim (313 baris, 16 string), `b4ca2327f` gaya forum kustom, `908f692a2` batasi izin inline (sudah dicakup patch 18).
+Yang **tidak** layak diport: [`38dd53010`](https://github.com/im030/Momogram/commit/38dd53010) backup secret chat, [`c1d41501b`](https://github.com/im030/Momogram/commit/c1d41501b) terjemahan sebelum kirim (313 baris, 16 string), [`b4ca2327f`](https://github.com/im030/Momogram/commit/b4ca2327f) gaya forum kustom, [`908f692a2`](https://github.com/im030/Momogram/commit/908f692a2) batasi izin inline (sudah dicakup patch 18).
 
-Catatan: semua kandidat di atas perlu penulisan ulang terhadap 13.4.0 seperti patch 17 dan 20–22; tidak ada yang bisa disalin. `7cf482b80` kebetulan lolos `apply --check`, tetapi tetap harus dibaca sebelum dipakai karena perbedaan `ChatUsersActivity` 13.2.2 → 13.4.0.
+Catatan: semua kandidat di atas perlu penulisan ulang terhadap 13.4.0 seperti patch 17 dan 20–22; tidak ada yang bisa disalin. [`7cf482b80`](https://github.com/im030/Momogram/commit/7cf482b80) kebetulan lolos `apply --check`, tetapi tetap harus dibaca sebelum dipakai karena perbedaan `ChatUsersActivity` 13.2.2 → 13.4.0.

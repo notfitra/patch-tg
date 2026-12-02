@@ -6,32 +6,32 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 
 | # | Patch | Files | What it does |
 |---|---|---|---|
-| 01 | `01-settings-prefs.patch` | 1 new | `BorneoSettings`: twelve persisted booleans |
-| 02 | `02-settings-screen.patch` | 1 new + `SettingsActivity` | `BorneoSettingsActivity` titled **BorneoGram**, plus its Settings row |
-| 03 | `03-hide-premium-promo.patch` | 3 | Hides premium/business/gifting rows in hints, Profile, Settings |
-| 04 | `04-char-counter.patch` | 2 | Live character counter above the input field |
-| 05 | `05-keep-drafts-local.patch` | 1 | Stops uploading drafts to the server |
-| 06 | `06-open-links-in-browser.patch` | 1 | Opens links in the browser instead of Instant View |
-| 07 | `07-secret-chat-accessibility.patch` | 1 | Lets accessibility services read secret chats |
-| 08 | `08-new-chats-as-secret.patch` | 1 | Compose button starts a secret chat |
-| 09 | `09-confirm-internal-links.patch` | 2 | Asks before opening `t.me`/`tg://` links |
-| 10 | `10-hide-translate-bar.patch` | 2 | Keeps the translate bar out of view |
-| 11 | `11-hide-stories.patch` | 4 | Removes the stories bar and story presence |
-| 12 | `12-disable-motion-photos.patch` | 4 | Treats live photos as still images |
-| 13 | `13-disable-global-search.patch` | 3 | Keeps search local |
-| 14 | `14-disable-proximity-sensor.patch` | 3 | Never registers the proximity sensor |
-| 15 | `15-strip-tracking.patch` | 7 | Strips click-tracking query parameters from links |
-| 16 | `16-disable-ai-features.patch` | 6 | Hides the AI text editor and stops AI summaries |
-| 17 | `17-hide-iv-ai-summary.patch` | 1 | Drops Telegram's "Cocoon AI Summary" block in Instant View |
-| 18 | `18-split-sticker-permissions.patch` | 7 | Splits the group "Stickers & GIFs" restriction into stickers, GIFs, games and inline bots |
-| 19 | `19-large-account-performance.patch` | 7 | Storage/queue performance fixes for accounts in many chats (no toggle) |
-| 20 | `20-group-thousands.patch` | 3 | Full counts with thousands separators instead of K/M |
-| 21 | `21-hide-chatlist-fab.patch` | 2 | Hides the chat-list compose button |
-| 22 | `22-hide-message-side-buttons.patch` | 2 | Hides the media message side buttons |
-| 23 | `23-share-without-caption.patch` | 3 | Adds "Send without caption" to the share sheet |
-| 24 | `24-ban-from-join-requests.patch` | 2 | Adds a Ban button to join requests |
-| 25 | `25-unlock-eight-accounts.patch` | 8 | Raises the account limit to eight and skips the Premium gate |
-| 26 | `26-per-account-settings.patch` | 6 | Stores every switch in the account's own preferences |
+| 01 | [`01-settings-prefs.patch`](01-settings-prefs.patch) | 1 new | `BorneoSettings`: twelve persisted booleans |
+| 02 | [`02-settings-screen.patch`](02-settings-screen.patch) | 1 new + `SettingsActivity` | `BorneoSettingsActivity` titled **BorneoGram**, plus its Settings row |
+| 03 | [`03-hide-premium-promo.patch`](03-hide-premium-promo.patch) | 3 | Hides premium/business/gifting rows in hints, Profile, Settings |
+| 04 | [`04-char-counter.patch`](04-char-counter.patch) | 2 | Live character counter above the input field |
+| 05 | [`05-keep-drafts-local.patch`](05-keep-drafts-local.patch) | 1 | Stops uploading drafts to the server |
+| 06 | [`06-open-links-in-browser.patch`](06-open-links-in-browser.patch) | 1 | Opens links in the browser instead of Instant View |
+| 07 | [`07-secret-chat-accessibility.patch`](07-secret-chat-accessibility.patch) | 1 | Lets accessibility services read secret chats |
+| 08 | [`08-new-chats-as-secret.patch`](08-new-chats-as-secret.patch) | 1 | Compose button starts a secret chat |
+| 09 | [`09-confirm-internal-links.patch`](09-confirm-internal-links.patch) | 2 | Asks before opening `t.me`/`tg://` links |
+| 10 | [`10-hide-translate-bar.patch`](10-hide-translate-bar.patch) | 2 | Keeps the translate bar out of view |
+| 11 | [`11-hide-stories.patch`](11-hide-stories.patch) | 4 | Removes the stories bar and story presence |
+| 12 | [`12-disable-motion-photos.patch`](12-disable-motion-photos.patch) | 4 | Treats live photos as still images |
+| 13 | [`13-disable-global-search.patch`](13-disable-global-search.patch) | 3 | Keeps search local |
+| 14 | [`14-disable-proximity-sensor.patch`](14-disable-proximity-sensor.patch) | 3 | Never registers the proximity sensor |
+| 15 | [`15-strip-tracking.patch`](15-strip-tracking.patch) | 7 | Strips click-tracking query parameters from links |
+| 16 | [`16-disable-ai-features.patch`](16-disable-ai-features.patch) | 6 | Hides the AI text editor and stops AI summaries |
+| 17 | [`17-hide-iv-ai-summary.patch`](17-hide-iv-ai-summary.patch) | 1 | Drops Telegram's "Cocoon AI Summary" block in Instant View |
+| 18 | [`18-split-sticker-permissions.patch`](18-split-sticker-permissions.patch) | 7 | Splits the group "Stickers & GIFs" restriction into stickers, GIFs, games and inline bots |
+| 19 | [`19-large-account-performance.patch`](19-large-account-performance.patch) | 7 | Storage/queue performance fixes for accounts in many chats (no toggle) |
+| 20 | [`20-group-thousands.patch`](20-group-thousands.patch) | 3 | Full counts with thousands separators instead of K/M |
+| 21 | [`21-hide-chatlist-fab.patch`](21-hide-chatlist-fab.patch) | 2 | Hides the chat-list compose button |
+| 22 | [`22-hide-message-side-buttons.patch`](22-hide-message-side-buttons.patch) | 2 | Hides the media message side buttons |
+| 23 | [`23-share-without-caption.patch`](23-share-without-caption.patch) | 3 | Adds "Send without caption" to the share sheet |
+| 24 | [`24-ban-from-join-requests.patch`](24-ban-from-join-requests.patch) | 2 | Adds a Ban button to join requests |
+| 25 | [`25-unlock-eight-accounts.patch`](25-unlock-eight-accounts.patch) | 8 | Raises the account limit to eight and skips the Premium gate |
+| 26 | [`26-per-account-settings.patch`](26-per-account-settings.patch) | 6 | Stores every switch in the account's own preferences |
 
 Verified: `26/26 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **45/45 patches stack with 0 conflict**. Seventeen patches (`01`, `02`, `04`, `11`–`26`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
@@ -39,28 +39,28 @@ Verified: `26/26 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, 
 
 | Switch | Key | Default | Source |
 |---|---|---|---|
-| Hide Premium promo | `borneo_hide_premium_promo` | on | MG `8cc7236d1` |
-| Character counter | `borneo_char_counter` | on | MG `276ca0acb` |
-| Hide translate bar | `borneo_hide_translate_bar` | off | MG `f5716f321` |
-| Hide stories | `borneo_hide_stories` | off | Inugram `debloat/hide-stories` |
-| Disable motion photos | `borneo_disable_motion_photos` | off | Inugram `debloat/motion-photos` |
-| Keep drafts on this device | `borneo_keep_drafts_local` | off | Inugram `debloat/cloud-drafts` |
-| Confirm t.me links | `borneo_confirm_internal_links` | off | Inugram `feature/confirm-internal-links` |
-| Open links in browser | `borneo_open_links_in_browser` | off | MG `14bb29ec2` |
-| Disable global search | `borneo_disable_global_search` | off | MG `ef763496e` |
-| Disable proximity sensor | `borneo_disable_proximity_sensor` | off | MG `5ac8a6f85` |
-| Strip tracking parameters | `borneo_strip_tracking_params` | off | MG `be0bb65e7` |
-| Disable AI text editor | `borneo_disable_ai_editor` | off | MG `cc89756b0` |
-| Disable AI summaries | `borneo_disable_ai_summary` | off | MG `cc89756b0`, Momogram `d79a61003` |
-| Split sticker permissions | `borneo_split_sticker_permissions` | off | MG `ab14b6c53` |
-| Full numbers, no K/M | `borneo_group_thousands` | off | Momogram `0217a8a68` |
-| Hide chat-list button | `borneo_hide_chatlist_fab` | off | Momogram `d8de1e078` |
-| Hide message side buttons | `borneo_hide_message_side_buttons` | off | Momogram `582c27783` |
-| Share without caption | `borneo_share_without_caption` | off | Momogram `53caa997e` |
-| Ban from join requests | `borneo_ban_from_join_requests` | off | Momogram `7cf482b80` |
-| Allow eight accounts | `borneo_unlock_eight_accounts` | off | Inugram `feature/multi-account`, MG `2bf58edb1` |
-| Start new chats as secret | `borneo_prefer_secret_chats` | off | MG `4b6d6c5f6` |
-| Readable by screen readers | `borneo_secret_chat_accessibility` | off | MG `c04c0cc1a` |
+| Hide Premium promo | `borneo_hide_premium_promo` | on | [MG 8cc7236d1](https://github.com/Mercurygram/Mercurygram/commit/8cc7236d1) |
+| Character counter | `borneo_char_counter` | on | [MG 276ca0acb](https://github.com/Mercurygram/Mercurygram/commit/276ca0acb) |
+| Hide translate bar | `borneo_hide_translate_bar` | off | [MG f5716f321](https://github.com/Mercurygram/Mercurygram/commit/f5716f321) |
+| Hide stories | `borneo_hide_stories` | off | [Inugram `debloat/hide-stories`](https://github.com/teidesu/inugram/blob/main/patches/debloat/hide-stories.patch) |
+| Disable motion photos | `borneo_disable_motion_photos` | off | [Inugram `debloat/motion-photos`](https://github.com/teidesu/inugram/blob/main/patches/debloat/motion-photos.patch) |
+| Keep drafts on this device | `borneo_keep_drafts_local` | off | [Inugram `debloat/cloud-drafts`](https://github.com/teidesu/inugram/blob/main/patches/debloat/cloud-drafts.patch) |
+| Confirm t.me links | `borneo_confirm_internal_links` | off | [Inugram `feature/confirm-internal-links`](https://github.com/teidesu/inugram/blob/main/patches/feature/confirm-internal-links.patch) |
+| Open links in browser | `borneo_open_links_in_browser` | off | [MG 14bb29ec2](https://github.com/Mercurygram/Mercurygram/commit/14bb29ec2) |
+| Disable global search | `borneo_disable_global_search` | off | [MG ef763496e](https://github.com/Mercurygram/Mercurygram/commit/ef763496e) |
+| Disable proximity sensor | `borneo_disable_proximity_sensor` | off | [MG 5ac8a6f85](https://github.com/Mercurygram/Mercurygram/commit/5ac8a6f85) |
+| Strip tracking parameters | `borneo_strip_tracking_params` | off | [MG be0bb65e7](https://github.com/Mercurygram/Mercurygram/commit/be0bb65e7) |
+| Disable AI text editor | `borneo_disable_ai_editor` | off | [MG cc89756b0](https://github.com/Mercurygram/Mercurygram/commit/cc89756b0) |
+| Disable AI summaries | `borneo_disable_ai_summary` | off | [MG cc89756b0](https://github.com/Mercurygram/Mercurygram/commit/cc89756b0), [Momogram d79a61003](https://github.com/im030/Momogram/commit/d79a61003) |
+| Split sticker permissions | `borneo_split_sticker_permissions` | off | [MG ab14b6c53](https://github.com/Mercurygram/Mercurygram/commit/ab14b6c53) |
+| Full numbers, no K/M | `borneo_group_thousands` | off | [Momogram 0217a8a68](https://github.com/im030/Momogram/commit/0217a8a68) |
+| Hide chat-list button | `borneo_hide_chatlist_fab` | off | [Momogram d8de1e078](https://github.com/im030/Momogram/commit/d8de1e078) |
+| Hide message side buttons | `borneo_hide_message_side_buttons` | off | [Momogram 582c27783](https://github.com/im030/Momogram/commit/582c27783) |
+| Share without caption | `borneo_share_without_caption` | off | [Momogram 53caa997e](https://github.com/im030/Momogram/commit/53caa997e) |
+| Ban from join requests | `borneo_ban_from_join_requests` | off | [Momogram 7cf482b80](https://github.com/im030/Momogram/commit/7cf482b80) |
+| Allow eight accounts | `borneo_unlock_eight_accounts` | off | [Inugram `feature/multi-account`](https://github.com/teidesu/inugram/blob/main/patches/feature/multi-account.patch), [MG 2bf58edb1](https://github.com/Mercurygram/Mercurygram/commit/2bf58edb1) |
+| Start new chats as secret | `borneo_prefer_secret_chats` | off | [MG 4b6d6c5f6](https://github.com/Mercurygram/Mercurygram/commit/4b6d6c5f6) |
+| Readable by screen readers | `borneo_secret_chat_accessibility` | off | [MG c04c0cc1a](https://github.com/Mercurygram/Mercurygram/commit/c04c0cc1a) |
 
 Defaults differ on purpose: the two BorneoGram improvements are on, everything that changes privacy, media or link behaviour is opt-in, so a fresh install behaves like upstream until the user opens the screen.
 
@@ -98,7 +98,7 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 
 ## Patch 19 has no switch
 
-`19-large-account-performance` is a backport of Mercurygram `a22e41fe9`: deletion transactions, the `reply_to_message_id` query plan, badge recount from memory, one delete-task loop per account, stalled-download timeout, and mark-all-as-read sending only unread requests. It changes behaviour and SQL, so it needs a build and a large account to judge. Details: `PERFORMANCE.md`.
+`19-large-account-performance` is a backport of [Mercurygram a22e41fe9](https://github.com/Mercurygram/Mercurygram/commit/a22e41fe9): deletion transactions, the `reply_to_message_id` query plan, badge recount from memory, one delete-task loop per account, stalled-download timeout, and mark-all-as-read sending only unread requests. It changes behaviour and SQL, so it needs a build and a large account to judge. Details: `PERFORMANCE.md`.
 
 ## Not ported here
 
