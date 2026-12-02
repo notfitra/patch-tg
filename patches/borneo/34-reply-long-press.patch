@@ -1,0 +1,20 @@
+Subject: [PATCH] BorneoGram: chat: reply on long press in the replies list
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 4cfec13d8..f666186fa 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -42657,7 +42657,11 @@ public class ChatActivity extends BaseFragment implements
+                 }
+             }
+             if (UserObject.isReplyUser(currentUser)) {
+-                didPressSideButton(cell);
++                if (longpress && BorneoSettings.replyLongPress.get(currentAccount)) {
++                    openOriginalReplyChat(cell.getMessageObject());
++                } else {
++                    didPressSideButton(cell);
++                }
+                 return;
+             }
+             MessageObject messageObject = cell.getMessageObject();

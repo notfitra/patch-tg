@@ -1,0 +1,123 @@
+Subject: [PATCH] BorneoGram: chat: failed messages can be selected
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+index b64c3674f..d3f0e0483 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+@@ -11989,6 +11989,7 @@ public class MessageObject {
+ 
+     public boolean canForwardMessage() {
+         if (isQuickReply()) return false;
++        if (isSendError() && BorneoSettings.selectFailedMessages.get(currentAccount)) return false;
+         if (type == TYPE_GIFT_STARS || type == TYPE_GIFT_THEME_UPDATE || type == TYPE_SUGGEST_BIRTHDAY || type == TYPE_GIFT_OFFER || type == TYPE_SHARING_OFFER || type == TYPE_COMMUNITY_CHANGED) return false;
+         return !(messageOwner instanceof TLRPC.TL_message_secret) && !needDrawBluredPreview() && !isLiveLocation() && type != MessageObject.TYPE_PHONE_CALL && !isSponsored() && !messageOwner.noforwards;
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 1c98e80ad..76dfe8a4d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -17276,7 +17276,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             return;
+         }
+ 
+-        if (currentMessageObject != null && !currentMessageObject.isSending() && currentMessageObject.type != MessageObject.TYPE_JOINED_CHANNEL && !currentMessageObject.isSendError() && checkBox != null && (checkBoxVisible || checkBoxAnimationInProgress) && (currentPosition == null || (currentPosition.flags & MessageObject.POSITION_FLAG_BOTTOM) != 0 && (currentPosition.flags & MessageObject.POSITION_FLAG_LEFT) != 0)) {
++        if (currentMessageObject != null && !currentMessageObject.isSending() && currentMessageObject.type != MessageObject.TYPE_JOINED_CHANNEL && (!currentMessageObject.isSendError() || BorneoSettings.selectFailedMessages.get(currentAccount)) && checkBox != null && (checkBoxVisible || checkBoxAnimationInProgress) && (currentPosition == null || (currentPosition.flags & MessageObject.POSITION_FLAG_BOTTOM) != 0 && (currentPosition.flags & MessageObject.POSITION_FLAG_LEFT) != 0)) {
+             canvas.save();
+             float y = getY() + getPaddingTop();
+             if (currentMessagesGroup != null && currentMessagesGroup.messages.size() > 1) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index f666186fa..6118d2852 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -11083,6 +11083,7 @@ public class ChatActivity extends BaseFragment implements
+                             messageObject = group.findPrimaryMessageObject();
+                             if (messageObject == null) continue;
+                         }
++                        if (messageObject.getId() < 0 && BorneoSettings.selectFailedMessages.get(currentAccount)) continue;
+                         if (messageObject.hasReaction(visibleReaction) == remove) {
+                             selectReaction(findMessageCell(messageObject.getId(), false), messageObject, null, null, 0, 0, visibleReaction, false, false, false, true);
+                             if (!remove) {
+@@ -12846,7 +12847,7 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     private boolean canSaveSelectedMessage(MessageObject messageObject) {
+-        return !isPeerNoForwards() && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards) && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce();
++        return !(BorneoSettings.selectFailedMessages.get(currentAccount) && messageObject.isSendError()) && !isPeerNoForwards() && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards) && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce();
+     }
+ 
+     private boolean hasSelectedNoforwardsMessage() {
+@@ -20367,7 +20368,7 @@ public class ChatActivity extends BaseFragment implements
+                     if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
+                         selectedMessagesCanCopyIds[index].put(messageObject.getId(), messageObject);
+                     }
+-                    if (!messageObject.isAnimatedEmoji() && (messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
++                    if (!(BorneoSettings.selectFailedMessages.get(currentAccount) && messageObject.isSendError()) && !messageObject.isAnimatedEmoji() && (messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
+                         selectedMessagesCanStarIds[index].put(messageObject.getId(), messageObject);
+                     }
+                     if (messageObject.canEditMessage(currentChat)) {
+@@ -20411,6 +20412,15 @@ public class ChatActivity extends BaseFragment implements
+                 ActionBarMenuItem tagItem = actionBar.createActionMode().getItem(tag_message);
+                 ActionBarMenuItem shareItem = actionBar.createActionMode().getItem(share);
+ 
++                boolean hasSendError = false;
++                for (int a = 0; a < 2 && !hasSendError && BorneoSettings.selectFailedMessages.get(currentAccount); a++) {
++                    for (int b = 0, N = selectedMessagesIds[a].size(); b < N; b++) {
++                        if (selectedMessagesIds[a].valueAt(b).isSendError()) {
++                            hasSendError = true;
++                            break;
++                        }
++                    }
++                }
+                 boolean noforwards = isPeerNoForwards() || hasSelectedNoforwardsMessage();
+                 if (prevCantForwardCount == 0 && cantForwardMessagesCount != 0 || prevCantForwardCount != 0 && cantForwardMessagesCount == 0) {
+                     forwardButtonAnimation = new AnimatorSet();
+@@ -20450,6 +20460,9 @@ public class ChatActivity extends BaseFragment implements
+                         actionsButtonsLayout.setForwardButtonEnabled(cantForwardMessagesCount == 0 || noforwards, false);
+                     }
+                 }
++                if (forwardItem != null) {
++                    forwardItem.setVisibility(hasSendError ? View.GONE : View.VISIBLE);
++                }
+                 if (saveItem != null) {
+                     saveItem.setVisibility(((canSaveMusicCount > 0 && canSaveDocumentsCount == 0) || (canSaveMusicCount == 0 && canSaveDocumentsCount > 0)) && cantSaveMessagesCount == 0 ? View.VISIBLE : View.GONE);
+                     saveItem.setContentDescription(canSaveMusicCount > 0 ? LocaleController.getString(R.string.SaveToMusic) : LocaleController.getString(R.string.SaveToDownloads));
+@@ -20533,7 +20546,11 @@ public class ChatActivity extends BaseFragment implements
+                             }
+                         }
+                     }
++                    if (hasSendError) {
++                        newVisibility = View.GONE;
++                    }
+                     actionsButtonsLayout.showReplyButton(newVisibility == View.VISIBLE, true);
++                    actionsButtonsLayout.showForwardButton(!hasSendError, true);
+                 }
+ 
+                 if (editItem != null) {
+@@ -20559,7 +20576,7 @@ public class ChatActivity extends BaseFragment implements
+                 }
+ 
+                 if (tagItem != null) {
+-                    tagItem.setVisibility(getUserConfig().isPremium() && (
++                    tagItem.setVisibility(!hasSendError && getUserConfig().isPremium() && (
+                         (editItem != null && editItem.getVisibility() == View.VISIBLE ? 1 : 0) +
+                         (forwardItem != null && forwardItem.getVisibility() == View.VISIBLE ? 1 : 0) +
+                         (saveItem != null && saveItem.getVisibility() == View.VISIBLE ? 1 : 0) +
+@@ -20637,7 +20654,7 @@ public class ChatActivity extends BaseFragment implements
+         if (message != null && message.isAnyGift()) {
+             return;
+         }
+-        if (type < 2 || type == 20 || type == MessageObject.TYPE_SUGGEST_PHOTO || message != null && (message.type == MessageObject.TYPE_JOINED_CHANNEL || message.type == MessageObject.TYPE_GIFT_STARS) || (message != null && message.isWallpaperAction())) {
++        if ((type < 2 || type == 20) && (message == null || !message.isSendError() || isReport() || !BorneoSettings.selectFailedMessages.get(currentAccount)) || type == MessageObject.TYPE_SUGGEST_PHOTO || message != null && (message.type == MessageObject.TYPE_JOINED_CHANNEL || message.type == MessageObject.TYPE_GIFT_STARS) || (message != null && message.isWallpaperAction())) {
+             return;
+         }
+         if (message != null && (message.isSponsored() || message.isEphemeral())) {
+@@ -32501,7 +32518,7 @@ public class ChatActivity extends BaseFragment implements
+ 
+         // an on-chain offer's card has its Decline in this menu: a long press opens it too, not the selection mode
+         final boolean onchainOfferCard = message.messageOwner != null && message.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftOnchainOffer;
+-        if (single || type < 2 || type == 20 || onchainOfferCard) {
++        if (single || (type < 2 || type == 20) && !(longpress && message != null && message.isSendError() && BorneoSettings.selectFailedMessages.get(currentAccount)) || onchainOfferCard) {
+             if (getParentActivity() == null) {
+                 return false;
+             }

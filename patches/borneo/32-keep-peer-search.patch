@@ -1,0 +1,33 @@
+Subject: [PATCH] BorneoGram: chat: keep the filter in the peer picker
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java
+index e6b768ba2..25b3772e6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java
+@@ -43,6 +43,7 @@ import androidx.core.view.WindowInsetsCompat;
+ import androidx.recyclerview.widget.LinearLayoutManager;
+ import androidx.recyclerview.widget.RecyclerView;
+ 
++org.telegram.utils.settings.BorneoSettings.
+ import org.telegram.messenger.AndroidUtilities;
+ import org.telegram.messenger.BotWebViewVibrationEffect;
+ import org.telegram.messenger.ChatObject;
+@@ -626,13 +627,16 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
+                     spansContainer.addSpan(span);
+                     span.setOnClickListener(GroupCreateActivity.this);
+                 }
++                if (BorneoSettings.keepPeerSearch.get(currentAccount)) {
++                    cell.setChecked(selectedContacts.indexOfKey(id) >= 0, true);
++                }
+                 updateHint();
+                 if (searching || searchWas) {
+                     AndroidUtilities.showKeyboard(searchField.editText);
+                 } else {
+                     checkVisibleRows();
+                 }
+-                if (searchField.editText.length() > 0) {
++                if (!BorneoSettings.keepPeerSearch.get(currentAccount) && searchField.editText.length() > 0) {
+                     searchField.editText.setText(null);
+                 }
+             }

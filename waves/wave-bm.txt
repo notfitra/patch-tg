@@ -1,4 +1,4 @@
-# Wave BM — BorneoGram feature ports with in-app toggles (patches/borneo/), apply in this order.
+# Wave BM — apply in this order.
 01-settings-prefs.patch
 02-settings-screen.patch
 03-hide-premium-promo.patch
@@ -26,3 +26,13 @@
 25-unlock-eight-accounts.patch
 26-per-account-settings.patch
 27-per-chat-spoiler.patch
+28-more-settings.patch
+29-copy-profile-name.patch
+30-select-all-chats.patch
+31-hashtag-channel-tab.patch
+32-keep-peer-search.patch
+33-join-request-member-count.patch
+34-reply-long-press.patch
+35-hq-sticker-previews.patch
+36-user-deeplink.patch
+37-select-failed-messages.patch

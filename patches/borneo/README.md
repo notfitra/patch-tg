@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Twenty-seven patches: twenty-two switches under **Settings → BorneoGram**, per account, one performance backport, and one per-chat action. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Thirty-seven patches: thirty-one switches under **Settings → BorneoGram**, per account, one performance backport, and one per-chat action. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -33,8 +33,18 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 25 | [`25-unlock-eight-accounts.patch`](25-unlock-eight-accounts.patch) | 8 | Raises the account limit to eight and skips the Premium gate |
 | 26 | `26-per-account-settings.patch` | 6 | Stores every switch in the account's own preferences |
 | 27 | `27-per-chat-spoiler.patch` | 3 | Chat menu action: always show media in this chat as a spoiler |
+| 28 | `28-more-settings.patch` | 2 | Adds the nine `Chats` switches and their rows |
+| 29 | `29-copy-profile-name.patch` | 1 | Long-press the name in a profile to copy it |
+| 30 | `30-select-all-chats.patch` | 1 | "Select all" in the chat-list menu |
+| 31 | `31-hashtag-channel-tab.patch` | 1 | Hashtag search can open the channel tab directly |
+| 32 | `32-keep-peer-search.patch` | 1 | Filter survives picking a contact |
+| 33 | `33-join-request-member-count.patch` | 1 | Group size on the join-request sheet |
+| 34 | `34-reply-long-press.patch` | 1 | Long-press replies to a message in the replies list |
+| 35 | `35-hq-sticker-previews.patch` | 1 | Full-quality sticker previews over Wi-Fi or from cache |
+| 36 | `36-user-deeplink.patch` | 1 | `tg:user` links open the profile |
+| 37 | `37-select-failed-messages.patch` | 3 | Failed messages can be selected, saved and deleted |
 
-Verified: `27/27 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **46/46 patches stack with 0 conflict**. Eighteen patches (`01`, `02`, `04`, `11`–`27`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `37/37 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **56/56 patches stack with 0 conflict**. Twenty-eight patches (`01`, `02`, `04`, `11`–`37`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -64,6 +74,28 @@ Verified: `27/27 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, 
 | Readable by screen readers | `borneo_secret_chat_accessibility` | off | [MG c04c0cc1a](https://github.com/Mercurygram/Mercurygram/commit/c04c0cc1a) |
 
 Defaults differ on purpose: the two BorneoGram improvements are on, everything that changes privacy, media or link behaviour is opt-in, so a fresh install behaves like upstream until the user opens the screen.
+
+### Chats section
+
+| Switch | Key | Default | Source |
+|---|---|---|---|
+| Copy name on long press | `borneo_copy_profile_name` | on | [Inugram `feature/profile-copy-name`](https://github.com/teidesu/inugram/blob/main/patches/feature/profile-copy-name.patch) |
+| Select all chats | `borneo_select_all_dialogs` | on | [Inugram `feature/select-all-dialogs`](https://github.com/teidesu/inugram/blob/main/patches/feature/select-all-dialogs.patch) |
+| Hashtag search: channel tab first | `borneo_hashtag_channel_tab` | off | [Inugram `feature/hashtag-default-tab`](https://github.com/teidesu/inugram/blob/main/patches/feature/hashtag-default-tab.patch) |
+| Keep filter when picking a contact | `borneo_keep_peer_search` | on | [Inugram `feature/keep-search-peer-select`](https://github.com/teidesu/inugram/blob/main/patches/feature/keep-search-peer-select.patch) |
+| Member count on join requests | `borneo_join_request_count` | on | [Inugram `feature/join-request-member-count`](https://github.com/teidesu/inugram/blob/main/patches/feature/join-request-member-count.patch) |
+| Reply on long press in replies | `borneo_reply_long_press` | on | [Inugram `feature/long-press-reply-in-replies`](https://github.com/teidesu/inugram/blob/main/patches/feature/long-press-reply-in-replies.patch) |
+| High-quality sticker previews | `borneo_hq_stickers` | on | [Inugram `feature/hq-sticker-previews`](https://github.com/teidesu/inugram/blob/main/patches/feature/hq-sticker-previews.patch) |
+| Open `tg:user` links as profiles | `borneo_user_deeplink` | on | [Inugram `feature/user-deeplink`](https://github.com/teidesu/inugram/blob/main/patches/feature/user-deeplink.patch) |
+| Select failed messages | `borneo_select_failed` | on | [Inugram `feature/select-failed-messages`](https://github.com/teidesu/inugram/blob/main/patches/feature/select-failed-messages.patch) |
+
+### Not ported from this batch
+
+| Patch | Why |
+|---|---|
+| `no-join-discuss` | It inserts calls to `ChatHelper.isEffectivelyInChat`, and BorneoGram 13.4.0 has no `ChatHelper` class at all (its helpers are `ChatObject` and `MessagesController`). The helper needs designing for 13.4.0 first. |
+| `long-tap-mention-name` | Same missing class: `ChatHelper.maybeHandleMentionLongTap`. |
+| `double-tap-delay` | It only makes `DOUBLE_TAP_TIMEOUT` mutable; nothing sets the value, so it compiles and changes nothing. A delay needs a numeric setting, not a boolean. |
 
 ## What each toggle actually changes
 

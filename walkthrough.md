@@ -424,3 +424,24 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 
 - `formatting_spoiler` dipakai sebagai ikon karena tidak ada drawable khusus spoiler.
 - Label dan bulletin memakai literal, belum ada string resource.
+
+## 2026-12-02 22:10 CET — Inugram Tier A: 9 fitur (patch 28–37)
+
+### Tindakan
+
+1. `28-more-settings`: sembilan kunci baru di `BorneoSettings` + bagian **Chats** di layar BorneoGram.
+2. Patch per fitur, masing-masing dengan guard switch sendiri:
+   - `29` copy profile name, `30` select all chats, `31` hashtag channel tab, `32` keep peer search, `33` join-request member count, `34` reply long press, `35` HQ sticker previews, `36` user deeplink, `37` select failed messages.
+3. Port dikerjakan di clone penuh BorneoGram (`scratch/wfull`), karena pohon kerja lama hanya memuat berkas yang sudah tersentuh; 46 patch wave sebelumnya diterapkan dulu sebagai baseline.
+
+### Tidak diport (bukan lupa)
+
+- `no-join-discuss` dan `long-tap-mention-name`: keduanya memanggil kelas `ChatHelper` yang **tidak ada** di BorneoGram 13.4.0 (`ChatObject`/`MessagesController` adalah helper aslinya). Butuh desain helper dulu.
+- `double-tap-delay`: hanya membuat `DOUBLE_TAP_TIMEOUT` mutable tanpa ada yang mengisi nilainya — tidak mengubah perilaku.
+
+### Verifikasi
+
+- Wave BM: `37/37 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 37 = 56): `56/56 stacked, 0 conflict`.
+- Isi terapan: 31 `BorneoSetting`, 31 baris `asCheck`, guard di `ChatActivity` (13), `MessageObject` (3), `GroupCreateActivity` (3), `StickerEmojiCell` (2), `LaunchActivity` (2).
+- **Kompilasi belum dijalankan.** BorneoGram bersih.

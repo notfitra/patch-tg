@@ -1,0 +1,24 @@
+Subject: [PATCH] BorneoGram: chat: hashtag search tab switch
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 13ab22649..4cfec13d8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -124,6 +124,7 @@ import androidx.dynamicanimation.animation.FloatValueHolder;
+ import androidx.dynamicanimation.animation.SpringAnimation;
+ import androidx.dynamicanimation.animation.SpringForce;
+ 
++import org.telegram.utils.settings.BorneoSettings;
+ import org.telegram.ui.Components.blur3.capture.IBlur3Capture;
+ 
+ import org.telegram.ui.Wallet.GramWallet;
+@@ -36869,7 +36870,7 @@ public class ChatActivity extends BaseFragment implements
+         if (searchUserButton != null) {
+             searchUserButton.setVisibility(View.GONE);
+         }
+-        if (channelHashtags || forcePublic || ChatObject.isChannelAndNotMegaGroup(currentChat) && ChatObject.isPublic(currentChat) && searchingHashtag != null) {
++        if (channelHashtags || forcePublic || (!BorneoSettings.hashtagChannelTab.get(currentAccount) && ChatObject.isChannelAndNotMegaGroup(currentChat) && ChatObject.isPublic(currentChat) && searchingHashtag != null)) {
+             defaultSearchPage = 2;
+         } else {
+             defaultSearchPage = 0;

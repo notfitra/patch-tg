@@ -276,7 +276,17 @@ Dasar: [`tools/inventory.json`](tools/inventory.json) (475 patch, 376 apply, 234
 
 Patch notifikasi Inugram lain yang murni bugfix tampilan (mis. `bugfix/suggest-photo-notification.patch`, lolos check, tanpa simbol donor) masih boleh dipertimbangkan terpisah, karena tidak mengubah jalur pengiriman push.
 
-### 9.2 Tier A — fitur murah tanpa preferensi (siap diuji setelah Wave A)
+### 9.2 Tier A — hasil: 9 dari 12 diport
+
+Sembilan patch pertama sudah menjadi Wave BM `29`–`37` (lihat §11). Tiga sisanya tidak bisa dipakai apa adanya pada 13.4.0:
+
+| Patch | Alasan |
+|---|---|
+| `no-join-discuss` | Memanggil `ChatHelper.isEffectivelyInChat`; kelas `ChatHelper` tidak ada di BorneoGram 13.4.0. |
+| `long-tap-mention-name` | Memanggil `ChatHelper.maybeHandleMentionLongTap`; kelas yang sama. |
+| `double-tap-delay` | Hanya membuat `DOUBLE_TAP_TIMEOUT` bisa diubah; tidak ada kode yang mengisinya. Perlu setelan numerik. |
+
+### 9.2a Tier A — daftar awal
 
 12 patch, satu berkas masing-masing kecuali dua, tanpa simbol donor, dan **12/12 lolos stack** terhadap BorneoGram: `bugfix` tidak tercampur, hanya `feature`.
 
@@ -409,7 +419,7 @@ Ukuran di bawah adalah jumlah berkas yang disentuh commit aslinya; makin banyak,
 
 ## 11. Port manual dengan toggle di dalam app
 
-Wave BM kini berisi **27 patch** dan **22 toggle** di layar **BorneoGram** (Settings → BorneoGram). Sepuluh ditulis dari Mercurygram, empat memakai versi Inugram yang lebih murah, satu mengadaptasi ide Momogram, sisanya infrastruktur.
+Wave BM kini berisi **37 patch** dan **31 toggle** di layar **BorneoGram** (Settings → BorneoGram). Sepuluh ditulis dari Mercurygram, empat memakai versi Inugram yang lebih murah, satu mengadaptasi ide Momogram, sisanya infrastruktur.
 
 | Patch | Asal | Isi | Default |
 |---|---|---|---|
@@ -440,6 +450,16 @@ Wave BM kini berisi **27 patch** dan **22 toggle** di layar **BorneoGram** (Sett
 | `25-unlock-eight-accounts` | Inugram `multi-account`, [MG 2bf58edb1](https://github.com/Mercurygram/Mercurygram/commit/2bf58edb1) | Batas akun 8 dan gate Premium dilewati | mati |
 | `26-per-account-settings` | baru | Semua switch disimpan per akun | — |
 | `27-per-chat-spoiler` | Momogram `f1618f48d` | Aksi menu chat: media di chat ini selalu spoiler | per chat |
+| `28-more-settings` | baru | Sembilan switch bagian `Chats` | — |
+| `29-copy-profile-name` | Inugram `feature/profile-copy-name` | Tekan lama nama profil → salin | on |
+| `30-select-all-chats` | Inugram `feature/select-all-dialogs` | "Pilih semua" di menu daftar chat | on |
+| `31-hashtag-channel-tab` | Inugram `feature/hashtag-default-tab` | Pencarian hashtag langsung ke tab channel | off |
+| `32-keep-peer-search` | Inugram `feature/keep-search-peer-select` | Filter bertahan saat memilih kontak | on |
+| `33-join-request-member-count` | Inugram `feature/join-request-member-count` | Jumlah anggota di sheet join request | on |
+| `34-reply-long-press` | Inugram `feature/long-press-reply-in-replies` | Tekan lama di daftar balasan → balas | on |
+| `35-hq-sticker-previews` | Inugram `feature/hq-sticker-previews` | Pratinjau stiker kualitas penuh | on |
+| `36-user-deeplink` | Inugram `feature/user-deeplink` | `tg:user` membuka profil | on |
+| `37-select-failed-messages` | Inugram `feature/select-failed-messages` | Pesan gagal bisa dipilih, disimpan, dihapus | on |
 
 Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi atau perilaku tautan bersifat opt-in agar instalasi baru tetap seperti upstream sampai pengguna membuka layar itu.
 
@@ -455,8 +475,8 @@ Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi a
 ### 11.2 Verifikasi
 
 - `apply --check` kesepuluh patch berurutan: lolos.
-- Wave BM: `27/27 stacked, 0 conflict, 0 external refs`; delapan belas patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
-- Ketiga wave (9 + 10 + 27 = 46 patch): `46/46 stacked, 0 conflict`.
+- Wave BM: `37/37 stacked, 0 conflict, 0 external refs`; dua puluh delapan patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
+- Ketiga wave (9 + 10 + 37 = 56 patch): `56/56 stacked, 0 conflict`.
 - Isi hasil terapan diperiksa di scratch: draft 1, open-links 4, accessibility 4 + helper, translate 2 + metode controller, secret compose 1, internal links 2 berkas, stories 3, motion photos 4, global search 1, proximity 1, URL cleaner 5 titik + kelas 323 baris, tombol AI 3 + cabang ringkasan 3, ringkasan Instant View 1, 15 baris centang, 15 setting.
 - **Kompilasi belum dijalankan**; tidak ada JDK/Gradle/SDK. Uji perangkat masih perlu untuk sinkronisasi draft dua perangkat, TalkBack pada secret chat, dan perilaku bar terjemahan.
 
