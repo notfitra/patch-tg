@@ -1,0 +1,19 @@
+# Wave BM — BorneoGram feature ports with in-app toggles (patches/borneo/), apply in this order.
+01-settings-prefs.patch
+02-settings-screen.patch
+03-hide-premium-promo.patch
+04-char-counter.patch
+05-keep-drafts-local.patch
+06-open-links-in-browser.patch
+07-secret-chat-accessibility.patch
+08-new-chats-as-secret.patch
+09-confirm-internal-links.patch
+10-hide-translate-bar.patch
+11-hide-stories.patch
+12-disable-motion-photos.patch
+13-disable-global-search.patch
+14-disable-proximity-sensor.patch
+15-strip-tracking.patch
+16-disable-ai-features.patch
+17-hide-iv-ai-summary.patch
+18-split-sticker-permissions.patch

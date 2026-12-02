@@ -1,0 +1,303 @@
+Subject: [PATCH] BorneoGram: split the Stickers & GIFs restriction into four permissions
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
+index 7e4279d..1b18f96 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
+@@ -82,6 +82,9 @@ public class ChatObject {
+     public static final int ACTION_SEND_REACTIONS = 26;
+     public static final int ACTION_MANAGE_LINKED_CHATS = 27;
+     public static final int ACTION_MANAGE_WELCOME = 28;
++    public static final int ACTION_SEND_GIFS = 29;
++    public static final int ACTION_SEND_GAMES = 30;
++    public static final int ACTION_SEND_INLINE = 31;
+ 
+     public final static int VIDEO_FRAME_NO_FRAME = 0;
+     public final static int VIDEO_FRAME_REQUESTING = 1;
+@@ -1620,6 +1623,9 @@ public class ChatObject {
+             case ACTION_SEND:
+             case ACTION_SEND_MEDIA:
+             case ACTION_SEND_STICKERS:
++            case ACTION_SEND_GIFS:
++            case ACTION_SEND_GAMES:
++            case ACTION_SEND_INLINE:
+             case ACTION_EMBED_LINKS:
+             case ACTION_SEND_POLLS:
+             case ACTION_VIEW:
+@@ -1672,6 +1678,12 @@ public class ChatObject {
+                 return rights.send_media;
+             case ACTION_SEND_STICKERS:
+                 return rights.send_stickers;
++            case ACTION_SEND_GIFS:
++                return rights.send_gifs;
++            case ACTION_SEND_GAMES:
++                return rights.send_games;
++            case ACTION_SEND_INLINE:
++                return rights.send_inline;
+             case ACTION_EMBED_LINKS:
+                 return rights.embed_links;
+             case ACTION_SEND_POLLS:
+@@ -2158,6 +2170,27 @@ public class ChatObject {
+         return canUserDoAction(chat, ACTION_MANAGE_CALLS);
+     }
+ 
++    public static boolean canSendGifs(TLRPC.Chat chat) {
++        if (isIgnoredChatRestrictionsForBoosters(chat)) {
++            return true;
++        }
++        return canUserDoAction(chat, ACTION_SEND_GIFS);
++    }
++
++    public static boolean canSendGames(TLRPC.Chat chat) {
++        if (isIgnoredChatRestrictionsForBoosters(chat)) {
++            return true;
++        }
++        return canUserDoAction(chat, ACTION_SEND_GAMES);
++    }
++
++    public static boolean canSendInline(TLRPC.Chat chat) {
++        if (isIgnoredChatRestrictionsForBoosters(chat)) {
++            return true;
++        }
++        return canUserDoAction(chat, ACTION_SEND_INLINE);
++    }
++
+     public static boolean canSendStickers(TLRPC.Chat chat) {
+         if (isIgnoredChatRestrictionsForBoosters(chat)) {
+             return true;
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index 307353b..3e366fe 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -2339,7 +2339,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                     continue;
+                 }
+                 boolean mediaIsSticker = (msgObj.isSticker() || msgObj.isAnimatedSticker() || msgObj.isGif() || msgObj.isGame());
+-                if (!canSendStickers && mediaIsSticker) {
++                if ((!canSendStickers && (msgObj.isSticker() || msgObj.isAnimatedSticker()))
++                        || (org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() && !ChatObject.canSendGifs(chat) && msgObj.isGif())
++                        || (org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() && !ChatObject.canSendGames(chat) && msgObj.isGame())) {
+                     if (sendResult == 0) {
+                         sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_STICKERS) ? 4 : 1;
+                     }
+@@ -3013,7 +3015,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         boolean canSendMusic = ChatObject.canSendMusic(chat);
+ 
+         boolean mediaIsSticker = (msgObj.isSticker() || msgObj.isAnimatedSticker() || msgObj.isGif() || msgObj.isGame());
+-        if (!canSendStickers && mediaIsSticker) {
++        if ((!canSendStickers && (msgObj.isSticker() || msgObj.isAnimatedSticker()))
++                || (org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() && !ChatObject.canSendGifs(chat) && msgObj.isGif())
++                || (org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() && !ChatObject.canSendGames(chat) && msgObj.isGame())) {
+             return ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_STICKERS) ? 4 : 1;
+         } else if (!canSendPhoto && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto && !msgObj.isVideo() && !mediaIsSticker) {
+             return ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_PHOTO) ? 10 : 12;
+@@ -4848,7 +4852,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                         newMsg = new TLRPC.TL_message();
+                     }
+                     if (DialogObject.isChatDialog(peer)) {
+-                        if (!canSendStickers) {
++                        if (org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() ? !ChatObject.canSendGifs(getMessagesController().getChat(-peer)) : !canSendStickers) {
+                             for (int a = 0, N = document.attributes.size(); a < N; a++) {
+                                 if (document.attributes.get(a) instanceof TLRPC.TL_documentAttributeAnimated) {
+                                     document.attributes.remove(a);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
+index e8f98ee..7c5f752 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
+@@ -498,7 +498,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
+         if (!inlineMediaEnabled && foundContextBot != null && parentFragment != null) {
+             TLRPC.Chat chat = parentFragment.getCurrentChat();
+             if (chat != null) {
+-                inlineMediaEnabled = ChatObject.canSendStickers(chat);
++                inlineMediaEnabled = org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() ? ChatObject.canSendInline(chat) : ChatObject.canSendStickers(chat);
+                 if (inlineMediaEnabled) {
+                     searchResultUsernames = null;
+                     notifyDataSetChanged();
+@@ -572,7 +572,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
+             if (parentFragment != null) {
+                 TLRPC.Chat chat = parentFragment.getCurrentChat();
+                 if (chat != null) {
+-                    inlineMediaEnabled = ChatObject.canSendStickers(chat);
++                    inlineMediaEnabled = org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() ? ChatObject.canSendInline(chat) : ChatObject.canSendStickers(chat);
+                     if (!inlineMediaEnabled) {
+                         notifyDataSetChanged();
+                         delegate.needChangePanelVisibility(true);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index 366344e..234f653 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -27,6 +27,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_STRIP_TRACKING = 13;
+     private static final int ID_DISABLE_AI_EDITOR = 14;
+     private static final int ID_DISABLE_AI_SUMMARY = 15;
++    private static final int ID_SPLIT_STICKER_PERMS = 16;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -50,6 +51,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.disableAiEditor.get()));
+         items.add(UItem.asCheck(ID_DISABLE_AI_SUMMARY, "Disable AI summaries")
+                 .setChecked(BorneoSettings.disableAiSummary.get()));
++        items.add(UItem.asCheck(ID_SPLIT_STICKER_PERMS, "Split sticker permissions")
++                .setChecked(BorneoSettings.splitStickerPermissions.get()));
+         items.add(UItem.asShadow("Hides the Premium, Business and Gift rows; shows the message length above the input; keeps the translate bar out of view. Purchased features and chat-menu translation keep working."));
+ 
+         items.add(UItem.asHeader("Privacy"));
+@@ -88,6 +91,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_STRIP_TRACKING: BorneoSettings.stripTrackingParams.toggle(); break;
+             case ID_DISABLE_AI_EDITOR: BorneoSettings.disableAiEditor.toggle(); break;
+             case ID_DISABLE_AI_SUMMARY: BorneoSettings.disableAiSummary.toggle(); break;
++            case ID_SPLIT_STICKER_PERMS: BorneoSettings.splitStickerPermissions.toggle(); break;
+             case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
+             case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
+             case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
+index b511a40..907147c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
+@@ -2430,6 +2430,9 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
+                     } else {
+                         int count = 0;
+                         int totalCount = forum ? 16 : 15;
++                        if (org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get()) {
++                            totalCount += 3;
++                        }
+                         if (currentChat.default_banned_rights != null) {
+                             if (!currentChat.default_banned_rights.send_plain) {
+                                 count++;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
+index 9410019..934eec9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
+@@ -174,6 +174,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+     private int sendVoiceRow;
+     private int sendRoundRow;
+     private int sendStickersRow;
++    private int sendGifsRow;
++    private int sendGamesRow;
++    private int sendInlineRow;
+     private int sendPollsRow;
+     private int embedLinksRow;
+     private int startVoiceChatRow;
+@@ -922,7 +925,17 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+                     } else if (position == sendVoiceRow) {
+                         value = bannedRights.send_voices = !bannedRights.send_voices;
+                     } else if (position == sendStickersRow) {
+-                        value = bannedRights.send_stickers = bannedRights.send_games = bannedRights.send_gifs = bannedRights.send_inline = !bannedRights.send_stickers;
++                        if (org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get()) {
++                            value = bannedRights.send_stickers = !bannedRights.send_stickers;
++                        } else {
++                            value = bannedRights.send_stickers = bannedRights.send_games = bannedRights.send_gifs = bannedRights.send_inline = !bannedRights.send_stickers;
++                        }
++                    } else if (position == sendGifsRow) {
++                        value = bannedRights.send_gifs = !bannedRights.send_gifs;
++                    } else if (position == sendGamesRow) {
++                        value = bannedRights.send_games = !bannedRights.send_games;
++                    } else if (position == sendInlineRow) {
++                        value = bannedRights.send_inline = !bannedRights.send_inline;
+                     } else if (position == embedLinksRow) {
+                         if (bannedRights.send_plain || defaultBannedRights.send_plain) {
+                             View senMessagesView = linearLayoutManager.findViewByPosition(sendMessagesRow);
+@@ -1370,6 +1383,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+         sendVoiceRow = -1;
+         sendRoundRow = -1;
+         sendStickersRow = -1;
++        sendGifsRow = -1;
++        sendGamesRow = -1;
++        sendInlineRow = -1;
+         sendPollsRow = -1;
+         embedLinksRow = -1;
+         startVoiceChatRow = -1;
+@@ -1456,6 +1472,11 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+                 sendVoiceRow = rowCount++;
+                 sendRoundRow = rowCount++;
+                 sendStickersRow = rowCount++;
++                if (org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get()) {
++                    sendGifsRow = rowCount++;
++                    sendGamesRow = rowCount++;
++                    sendInlineRow = rowCount++;
++                }
+                 sendPollsRow = rowCount++;
+                 embedLinksRow = rowCount++;
+                 sendReactionsRow = rowCount++;
+@@ -1806,6 +1827,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+                 if (position == sendMessagesRow) return 20;
+                 if (position == sendPhotosRow) return 21;
+                 if (position == sendStickersRow) return 22;
++                if (position == sendGifsRow) return 49;
++                if (position == sendGamesRow) return 50;
++                if (position == sendInlineRow) return 51;
+                 if (position == sendPollsRow) return 23;
+                 if (position == embedLinksRow) return 24;
+                 if (position == startVoiceChatRow) return 25;
+@@ -2011,8 +2035,17 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+                     boolean animated = checkBoxCell.getTag() != null && (Integer) checkBoxCell.getTag() == position;
+                     checkBoxCell.setTag(position);
+                     if (position == sendStickersRow) {
+-                        checkBoxCell.setText(LocaleController.getString(R.string.SendMediaPermissionStickersGifs), "", !bannedRights.send_stickers && !defaultBannedRights.send_stickers, true, animated);
++                        checkBoxCell.setText(org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() ? "Stickers" : LocaleController.getString(R.string.SendMediaPermissionStickersGifs), "", !bannedRights.send_stickers && !defaultBannedRights.send_stickers, true, animated);
+                         checkBoxCell.setIcon(defaultBannedRights.send_stickers ? R.drawable.permission_locked : 0);
++                    } else if (position == sendGifsRow) {
++                        checkBoxCell.setText("GIFs", "", !bannedRights.send_gifs && !defaultBannedRights.send_gifs, true, animated);
++                        checkBoxCell.setIcon(defaultBannedRights.send_gifs ? R.drawable.permission_locked : 0);
++                    } else if (position == sendGamesRow) {
++                        checkBoxCell.setText("Games", "", !bannedRights.send_games && !defaultBannedRights.send_games, true, animated);
++                        checkBoxCell.setIcon(defaultBannedRights.send_games ? R.drawable.permission_locked : 0);
++                    } else if (position == sendInlineRow) {
++                        checkBoxCell.setText("Inline bots", "", !bannedRights.send_inline && !defaultBannedRights.send_inline, true, animated);
++                        checkBoxCell.setIcon(defaultBannedRights.send_inline ? R.drawable.permission_locked : 0);
+                     } else if (position == embedLinksRow) {
+                         checkBoxCell.setText(LocaleController.getString(R.string.UserRestrictionsEmbedLinks), "", !bannedRights.embed_links && !defaultBannedRights.embed_links && !bannedRights.send_plain && !defaultBannedRights.send_plain, true, animated);
+                         checkBoxCell.setIcon(defaultBannedRights.embed_links ? R.drawable.permission_locked : 0);
+@@ -2124,7 +2157,7 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+                     if (position == sendMediaRow) {
+                         int sentMediaCount = getSendMediaSelectedCount();
+                         checkCell.setTextAndCheck(LocaleController.getString(R.string.UserRestrictionsSendMedia), sentMediaCount > 0, true, true);
+-                        checkCell.setCollapseArrow(String.format(Locale.US, "%d/10", sentMediaCount), !sendMediaExpanded, () -> {
++                        checkCell.setCollapseArrow(String.format(Locale.US, org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() ? "%d/13" : "%d/10", sentMediaCount), !sendMediaExpanded, () -> {
+                             if (!checkCell.isEnabled()) return;
+                             if (allDefaultMediaBanned()) {
+                                 new AlertDialog.Builder(getParentActivity())
+@@ -2424,6 +2457,17 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+         if (!bannedRights.send_stickers && !defaultBannedRights.send_stickers) {
+             i++;
+         }
++        if (org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get()) {
++            if (!bannedRights.send_gifs && !defaultBannedRights.send_gifs) {
++                i++;
++            }
++            if (!bannedRights.send_games && !defaultBannedRights.send_games) {
++                i++;
++            }
++            if (!bannedRights.send_inline && !defaultBannedRights.send_inline) {
++                i++;
++            }
++        }
+         if (!bannedRights.send_audios && !defaultBannedRights.send_audios) {
+             i++;
+         }
+@@ -2498,7 +2542,7 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+     }
+ 
+     private boolean isExpandableSendMediaRow(int position) {
+-        if (position == sendStickersRow || position == embedLinksRow || position == sendPollsRow ||
++        if (position == sendStickersRow || position == sendGifsRow || position == sendGamesRow || position == sendInlineRow || position == embedLinksRow || position == sendPollsRow ||
+             position == sendPhotosRow || position == sendVideosRow || position == sendFilesRow ||
+             position == sendMusicRow || position == sendRoundRow || position == sendVoiceRow || position == sendReactionsRow ||
+             position == channelPostMessagesRow || position == channelEditMessagesRow || position == channelDeleteMessagesRow ||
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index c57aeaa..d1adeee 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -61,6 +61,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting disableMotionPhotos =
+             BooleanSetting.of("borneo_disable_motion_photos", false);
+ 
++    /** Splits the group "Stickers & GIFs" restriction into stickers, GIFs, games and inline bots. */
++    public static final BooleanSetting splitStickerPermissions =
++            BooleanSetting.of("borneo_split_sticker_permissions", false);
++
+     /** Hides the stories bar and the story ring throughout the app. */
+     public static final BooleanSetting hideStories =
+             BooleanSetting.of("borneo_hide_stories", false);

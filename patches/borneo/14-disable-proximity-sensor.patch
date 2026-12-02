@@ -1,0 +1,60 @@
+Subject: [PATCH] BorneoGram: never register the proximity sensor
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index 5e1eb6e..fc861c7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -2482,7 +2482,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+     }
+ 
+     public void startRaiseToEarSensors(ChatActivity chatActivity) {
+-        if (chatActivity == null || accelerometerSensor == null && (gravitySensor == null || linearAcceleration == null) || proximitySensor == null) {
++        if (chatActivity == null || accelerometerSensor == null && (gravitySensor == null || linearAcceleration == null) || proximitySensor == null || org.telegram.utils.settings.BorneoSettings.disableProximitySensor.get()) {
+             return;
+         }
+         if (!SharedConfig.enabledRaiseTo(false) && (playingMessageObject == null || !playingMessageObject.isVoice() && !playingMessageObject.isRoundVideo())) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index 4b42e14..c8efaa1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -23,6 +23,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_HIDE_STORIES = 9;
+     private static final int ID_DISABLE_MOTION_PHOTOS = 10;
+     private static final int ID_DISABLE_GLOBAL_SEARCH = 11;
++    private static final int ID_DISABLE_PROXIMITY = 12;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -53,6 +54,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.openLinksInBrowser.get()));
+         items.add(UItem.asCheck(ID_DISABLE_GLOBAL_SEARCH, "Disable global search")
+                 .setChecked(BorneoSettings.disableGlobalSearch.get()));
++        items.add(UItem.asCheck(ID_DISABLE_PROXIMITY, "Disable proximity sensor")
++                .setChecked(BorneoSettings.disableProximitySensor.get()));
+         items.add(UItem.asShadow("Drafts stop syncing to other devices; t.me and tg:// links ask before opening; pages open in your browser instead of Telegram's Instant View. The Instant View button on a preview still works."));
+ 
+         items.add(UItem.asHeader("Secret chats"));
+@@ -72,6 +75,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_HIDE_STORIES: BorneoSettings.hideStories.toggle(); break;
+             case ID_DISABLE_MOTION_PHOTOS: BorneoSettings.disableMotionPhotos.toggle(); break;
+             case ID_DISABLE_GLOBAL_SEARCH: BorneoSettings.disableGlobalSearch.toggle(); break;
++            case ID_DISABLE_PROXIMITY: BorneoSettings.disableProximitySensor.toggle(); break;
+             case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
+             case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
+             case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 2b531cd..84935b7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -37,6 +37,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting confirmInternalLinks =
+             BooleanSetting.of("borneo_confirm_internal_links", false);
+ 
++    /** Never registers the proximity sensor for raise-to-ear and voice playback. */
++    public static final BooleanSetting disableProximitySensor =
++            BooleanSetting.of("borneo_disable_proximity_sensor", false);
++
+     /** Keeps search local: no public username/channel lookup on the server. */
+     public static final BooleanSetting disableGlobalSearch =
+             BooleanSetting.of("borneo_disable_global_search", false);

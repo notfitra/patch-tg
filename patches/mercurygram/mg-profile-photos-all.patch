@@ -1,0 +1,97 @@
+From 1817d4a9e4b33a4b13c40cb043f406688e3ea007 Mon Sep 17 00:00:00 2001
+From: Timothy Redaelli <timothy@fsfe.org>
+Date: Tue, 30 Jun 2026 04:20:28 +0200
+Subject: [PATCH] [MG] load all profile photos, not just the first 80
+
+DialogPhotos only prefetched the first STEP (80) photos plus, when the
+total exceeded 160, the last STEP. For accounts with 81-160 photos the
+gap [80, count) was left to be filled lazily by swipe-triggered
+loadAfter, which is unreliable: if the initial load is still in flight
+when the user swipes, or the user parks on an unloaded page, no further
+load is issued and the remaining avatars never appear.
+
+Replace the head+tail shortcut in onLoaded with a background auto-chain:
+after each chunk is merged, scan for the first remaining null slot and
+load the next run (capped at STEP). It is self-terminating because every
+chunk fills its own slots, so the next scan starts strictly later and
+stops when no null remains. The galleries repaint progressively via the
+dialogPhotosUpdate notification already posted by onLoaded.
+
+Also reset the paging state on RPC error. The sendRequest callbacks only
+handled the success case, so any error left loading stuck true and
+blocked every subsequent load permanently. Both callbacks now clear
+loading and the last-load dedup markers via a shared resetLoadState
+helper so a transient error no longer wedges paging.
+---
+ .../messenger/MessagesController.java         | 35 +++++++++++++++++--
+ 1 file changed, 32 insertions(+), 3 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index ad8eae4a7..b6dcc5c71 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -8751,6 +8751,10 @@ public class MessagesController extends BaseController implements NotificationCe
+                             putUsers(res.users, false);
+                             onLoaded(offset, count, res);
+                         });
++                    } else {
++                        // Mercurygram: clear paging state so a transient error does not
++                        // permanently wedge `loading` and block all further pages.
++                        AndroidUtilities.runOnUIThread(this::resetLoadState);
+                     }
+                 });
+             } else {
+@@ -8785,13 +8789,23 @@ public class MessagesController extends BaseController implements NotificationCe
+                             }
+                             onLoaded(offset, count, res);
+                         });
++                    } else {
++                        // Mercurygram: clear paging state so a transient error does not
++                        // permanently wedge `loading` and block all further pages.
++                        AndroidUtilities.runOnUIThread(this::resetLoadState);
+                     }
+                 });
+             }
+         }
+ 
++        // Mercurygram: reset paging state so a failed or superseded load can be retried.
++        private void resetLoadState() {
++            loading = false;
++            lastLoadOffset = -1;
++            lastLoadCount = -1;
++        }
++
+         private void onLoaded(int offset, int count, TLRPC.photos_Photos res) {
+-            boolean wasLoaded = loaded;
+             loading = false;
+             loaded = true;
+             fromCache = false;
+@@ -8823,8 +8837,23 @@ public class MessagesController extends BaseController implements NotificationCe
+             saveCache();
+             getNotificationCenter().postNotificationName(NotificationCenter.dialogPhotosUpdate, this);
+ 
+-            if (!wasLoaded && offset == 0 && count < photos.size() && photos.size() - count > STEP) {
+-                load(photos.size() - STEP, STEP);
++            // Mercurygram: page through the remaining photos in the background so
++            // galleries with more than STEP photos fill without depending on the user
++            // swiping into each unloaded slot (upstream only prefetched head + tail,
++            // leaving 81..160-photo galleries stuck after the first STEP).
++            int firstNull = -1;
++            for (int i = 0; i < photos.size(); ++i) {
++                if (photos.get(i) == null) {
++                    firstNull = i;
++                    break;
++                }
++            }
++            if (firstNull >= 0) {
++                int run;
++                for (run = 0; run < STEP && firstNull + run < photos.size() && photos.get(firstNull + run) == null; ++run);
++                if (run > 0) {
++                    load(firstNull, run);
++                }
+             }
+         }
+ 
+-- 
+2.47.3
+

@@ -1,0 +1,92 @@
+Subject: [PATCH] BorneoGram: treat live photos as still images
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index d5326b7..5e1eb6e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -639,6 +639,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+ 
+         @Override
+         public boolean isLivePhoto() {
++            if (org.telegram.utils.settings.BorneoSettings.disableMotionPhotos.get()) return false;
+             if (parsedXmp) return isLivePhoto;
+             synchronized (this) {
+                 if (!parsedXmp) {
+@@ -652,7 +653,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+         }
+ 
+         public boolean isLivePhotoLoaded() {
+-            return parsedXmp || isVideo && !loadingLivePhoto;
++            return parsedXmp || isVideo && !loadingLivePhoto || org.telegram.utils.settings.BorneoSettings.disableMotionPhotos.get();
+         }
+ 
+         // UI thread only: returns true if isLivePhoto() won't block, otherwise parses it once on a background queue and calls onLoaded on the UI thread
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+index 17a6a4d..1dc0c00 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+@@ -11543,7 +11543,8 @@ public class MessageObject {
+     }
+ 
+     public boolean isDocument() {
+-        return getDocument() != null && !isVideo() && !isMusic() && !isVoice() && !isAnyKindOfSticker();
++        return getDocument() != null && !isVideo() && !isMusic() && !isVoice() && !isAnyKindOfSticker()
++                && !(org.telegram.utils.settings.BorneoSettings.disableMotionPhotos.get() && getMedia(this) != null && getMedia(this).live_photo);
+     }
+ 
+     public boolean isVoice() {
+@@ -11563,6 +11564,9 @@ public class MessageObject {
+     }
+ 
+     public boolean isLivePhoto() {
++        if (org.telegram.utils.settings.BorneoSettings.disableMotionPhotos.get()) {
++            return false;
++        }
+         final TLRPC.MessageMedia media = getMedia(this);
+         return media != null && media.live_photo;
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index dd09102..d54fd15 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -21,6 +21,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_CONFIRM_INTERNAL_LINKS = 7;
+     private static final int ID_HIDE_TRANSLATE_BAR = 8;
+     private static final int ID_HIDE_STORIES = 9;
++    private static final int ID_DISABLE_MOTION_PHOTOS = 10;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -38,6 +39,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideTranslateBar.get()));
+         items.add(UItem.asCheck(ID_HIDE_STORIES, "Hide stories")
+                 .setChecked(BorneoSettings.hideStories.get()));
++        items.add(UItem.asCheck(ID_DISABLE_MOTION_PHOTOS, "Disable motion photos")
++                .setChecked(BorneoSettings.disableMotionPhotos.get()));
+         items.add(UItem.asShadow("Hides the Premium, Business and Gift rows; shows the message length above the input; keeps the translate bar out of view. Purchased features and chat-menu translation keep working."));
+ 
+         items.add(UItem.asHeader("Privacy"));
+@@ -64,6 +67,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_CHAR_COUNTER: BorneoSettings.showCharCounter.toggle(); break;
+             case ID_HIDE_TRANSLATE_BAR: BorneoSettings.hideTranslateBar.toggle(); break;
+             case ID_HIDE_STORIES: BorneoSettings.hideStories.toggle(); break;
++            case ID_DISABLE_MOTION_PHOTOS: BorneoSettings.disableMotionPhotos.toggle(); break;
+             case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
+             case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
+             case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 7fe07d2..81236fb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -37,6 +37,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting confirmInternalLinks =
+             BooleanSetting.of("borneo_confirm_internal_links", false);
+ 
++    /** Treats live photos as still images: no motion on send or render. */
++    public static final BooleanSetting disableMotionPhotos =
++            BooleanSetting.of("borneo_disable_motion_photos", false);
++
+     /** Hides the stories bar and the story ring throughout the app. */
+     public static final BooleanSetting hideStories =
+             BooleanSetting.of("borneo_hide_stories", false);

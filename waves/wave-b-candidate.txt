@@ -1,0 +1,14 @@
+# Wave B (candidate, NOT packaged). Tier A: small features, no donor-only symbols, 12/12 stack verified.
+# Copy to patches/inugram/ only after Wave A passes the user's build.
+feature/no-join-discuss.patch
+feature/profile-copy-name.patch
+feature/long-tap-mention-name.patch
+feature/select-all-dialogs.patch
+feature/hashtag-default-tab.patch
+feature/keep-search-peer-select.patch
+feature/join-request-member-count.patch
+feature/long-press-reply-in-replies.patch
+feature/double-tap-delay.patch
+feature/hq-sticker-previews.patch
+feature/user-deeplink.patch
+feature/select-failed-messages.patch

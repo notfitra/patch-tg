@@ -1,0 +1,37 @@
+From 173ca8d46ef5fe91a4d1586c1c0ba0b39498062e Mon Sep 17 00:00:00 2001
+From: Timothy Redaelli <timothy@fsfe.org>
+Date: Thu, 1 Oct 2026 13:26:37 +0200
+Subject: [PATCH] [MG] fix theme colours not refreshing in release builds
+
+ThemeDescription resolves view fields by name with getDeclaredField.
+R8 renames those fields in release builds, so the lookup fails
+silently and colours keyed on them are not updated after a runtime
+theme change. Most visible case: the chat input text keeps its dark
+theme colour after the system switches to light, leaving white text
+on a white panel until the chat is reopened.
+
+Keep field names under org.telegram.ui so every such lookup works.
+allowoptimization keeps R8 optimizing those fields; only the names
+are pinned (about +570 KB per APK).
+
+Reported-by: PhysShell (https://github.com/Mercurygram/Mercurygram/pull/152)
+---
+ TMessagesProj/proguard-rules.pro | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
+index b50fe2d64..dc7946510 100644
+--- a/TMessagesProj/proguard-rules.pro
++++ b/TMessagesProj/proguard-rules.pro
+@@ -37,6 +37,8 @@
+ -keep class org.telegram.tgnet.RequestTimeDelegate { *; }
+ -keep class org.telegram.tgnet.RequestDelegate { *; }
+ -keep class org.telegram.ui.Stories.recorder.FfmpegAudioWaveformLoader { *; }
++# ThemeDescription looks up view fields by name via reflection
++-keepclassmembernames,allowoptimization class org.telegram.ui.** { <fields>; }
+ -keep class androidx.mediarouter.app.MediaRouteButton { *; }
+ -keepclassmembers class ** {
+     @android.webkit.JavascriptInterface <methods>;
+-- 
+2.47.3
+

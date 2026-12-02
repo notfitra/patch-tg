@@ -1,0 +1,78 @@
+Subject: [PATCH] BorneoGram: hide the stories bar
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index 42eed91..dd09102 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -20,6 +20,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_PREFER_SECRET_CHATS = 6;
+     private static final int ID_CONFIRM_INTERNAL_LINKS = 7;
+     private static final int ID_HIDE_TRANSLATE_BAR = 8;
++    private static final int ID_HIDE_STORIES = 9;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -35,6 +36,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.showCharCounter.get()));
+         items.add(UItem.asCheck(ID_HIDE_TRANSLATE_BAR, "Hide translate bar")
+                 .setChecked(BorneoSettings.hideTranslateBar.get()));
++        items.add(UItem.asCheck(ID_HIDE_STORIES, "Hide stories")
++                .setChecked(BorneoSettings.hideStories.get()));
+         items.add(UItem.asShadow("Hides the Premium, Business and Gift rows; shows the message length above the input; keeps the translate bar out of view. Purchased features and chat-menu translation keep working."));
+ 
+         items.add(UItem.asHeader("Privacy"));
+@@ -60,6 +63,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_HIDE_PREMIUM_PROMO: BorneoSettings.hidePremiumPromo.toggle(); break;
+             case ID_CHAR_COUNTER: BorneoSettings.showCharCounter.toggle(); break;
+             case ID_HIDE_TRANSLATE_BAR: BorneoSettings.hideTranslateBar.toggle(); break;
++            case ID_HIDE_STORIES: BorneoSettings.hideStories.toggle(); break;
+             case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
+             case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
+             case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index fed1b78..8bc2b41 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -12688,9 +12688,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         if (StoryRecorder.isVisible() || (getLastStoryViewer() != null && getLastStoryViewer().isFullyVisible())) {
+             animated = false;
+         }
+-        boolean onlySelfStories = !isArchive() && getStoriesController().hasOnlySelfStories();
++        final boolean hideStoriesBar = org.telegram.utils.settings.BorneoSettings.hideStories.get();
++        boolean onlySelfStories = !hideStoriesBar && !isArchive() && getStoriesController().hasOnlySelfStories();
+         boolean newVisibility;
+-        if (communityId != 0) {
++        if (communityId != 0 || hideStoriesBar) {
+             newVisibility = false;
+         } else if (isArchive()) {
+             newVisibility = !getStoriesController().getHiddenList().isEmpty();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
+index 3e0b6b5..98db305 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
+@@ -281,6 +281,9 @@ public class StoriesController {
+     }
+ 
+     public boolean hasStories() {
++        if (org.telegram.utils.settings.BorneoSettings.hideStories.get()) {
++            return false;
++        }
+         return (dialogListStories != null && dialogListStories.size() > 0) || hasSelfStories();
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index ba6b022..7fe07d2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -37,6 +37,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting confirmInternalLinks =
+             BooleanSetting.of("borneo_confirm_internal_links", false);
+ 
++    /** Hides the stories bar and the story ring throughout the app. */
++    public static final BooleanSetting hideStories =
++            BooleanSetting.of("borneo_hide_stories", false);
++
+     /** Keeps the chat translate bar out of view; translation from the menu still works. */
+     public static final BooleanSetting hideTranslateBar =
+             BooleanSetting.of("borneo_hide_translate_bar", false);

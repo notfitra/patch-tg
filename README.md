@@ -1,2 +1,26 @@
 # patch-tg
-Patches for BorneoGram
+
+Patch set and analysis for BorneoGram. Patch files here are prepared for review; nothing is applied to BorneoGram automatically.
+
+- `feature-client.md` — feature catalog, patch backlog, and per-wave notes for Inugram, Mercurygram, and Momogram.
+- `plan.md` — roadmap: goals, measured baseline, tasks T1–T7, acceptance criteria.
+- `walkthrough.md` — append-only record of actions, checks, results, and open items.
+- `patches/inugram/` — Wave A: 9 lifecycle-cleanup patches (stack 9/9).
+- `patches/mercurygram/` — Wave M: 10 Mercurygram commits that apply cleanly (stack 10/10).
+- `patches/borneo/` — Wave BM: 18 patches adding the **BorneoGram** settings screen and sixteen toggles (stack 18/18).
+- `waves/` — batch manifests: which patches go together, in what order.
+- `tools/inventory.py` — donor inventory (`apply --check` + donor-only symbol scan).
+- `tools/check_batch.py` — batch conflict test in a scratch copy; target stays read-only.
+
+All 37 patches across the three waves stack together with `0 conflict`.
+
+```sh
+cd /path/to/patch-tg
+python3 tools/check_batch.py --target /path/to/BorneoGram --list waves/wave-a.txt
+python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/mercurygram --list waves/wave-m.txt
+python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/borneo --list waves/wave-bm.txt
+```
+
+Wave BM adds Settings → **BorneoGram** with sixteen switches: hide Premium promo and character counter (on by default), plus hide translate bar, hide stories, disable motion photos, disable AI text editor, disable AI summaries, keep drafts local, confirm t.me links, open links in browser, disable global search, disable proximity sensor, strip tracking parameters, split sticker permissions, start new chats as secret, and secret chats readable by screen readers (all off by default). Values persist in the app's existing preferences.
+
+Scope: patch preparation only. BorneoGram is kept read-only, and Android build, device tests, and heap profiling are left for the user's machine.

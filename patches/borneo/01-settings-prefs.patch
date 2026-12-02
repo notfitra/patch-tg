@@ -1,0 +1,55 @@
+Subject: [PATCH] BorneoGram: add the switch registry used by the patched features
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+new file mode 100644
+index 0000000..ba6b022
+--- /dev/null
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -0,0 +1,46 @@
++package org.telegram.utils.settings;
++
++/**
++ * BorneoGram feature switches, stored in the same "mainconfig" preferences as
++ * every other shared setting and exposed under Settings &rarr; BorneoGram.
++ *
++ * <p>Defaults match upstream behaviour unless a switch is explicitly a
++ * BorneoGram improvement.
++ */
++public final class BorneoSettings {
++
++    /** Hides the Premium, Business and Gift rows in Settings, Profile and chat-list hints. */
++    public static final BooleanSetting hidePremiumPromo =
++            BooleanSetting.of("borneo_hide_premium_promo", true);
++
++    /** Shows the live message-length counter above the input field. */
++    public static final BooleanSetting showCharCounter =
++            BooleanSetting.of("borneo_char_counter", true);
++
++    /** Stops uploading drafts to the server; drafts stay on this device. */
++    public static final BooleanSetting keepDraftsLocal =
++            BooleanSetting.of("borneo_keep_drafts_local", false);
++
++    /** Opens links in the browser instead of Telegram's server-rendered Instant View. */
++    public static final BooleanSetting openLinksInBrowser =
++            BooleanSetting.of("borneo_open_links_in_browser", false);
++
++    /** Lets accessibility services read the message list of secret chats. */
++    public static final BooleanSetting secretChatAccessibility =
++            BooleanSetting.of("borneo_secret_chat_accessibility", false);
++
++    /** Starts new conversations from the compose button as secret chats. */
++    public static final BooleanSetting preferSecretChats =
++            BooleanSetting.of("borneo_prefer_secret_chats", false);
++
++    /** Asks before opening t.me/tg:// links. */
++    public static final BooleanSetting confirmInternalLinks =
++            BooleanSetting.of("borneo_confirm_internal_links", false);
++
++    /** Keeps the chat translate bar out of view; translation from the menu still works. */
++    public static final BooleanSetting hideTranslateBar =
++            BooleanSetting.of("borneo_hide_translate_bar", false);
++
++    private BorneoSettings() {
++    }
++}

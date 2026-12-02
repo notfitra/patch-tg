@@ -1,0 +1,110 @@
+Subject: [PATCH] BorneoGram: add the BorneoGram settings screen and its Settings entry
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+new file mode 100644
+index 0000000..42eed91
+--- /dev/null
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -0,0 +1,77 @@
++package org.telegram.ui;
++
++import android.view.View;
++
++import org.telegram.ui.Components.UItem;
++import org.telegram.ui.Components.UniversalAdapter;
++import org.telegram.ui.Components.UniversalFragment;
++import org.telegram.utils.settings.BorneoSettings;
++
++import java.util.ArrayList;
++
++/** BorneoGram toggles, opened from Settings. */
++public class BorneoSettingsActivity extends UniversalFragment {
++
++    private static final int ID_HIDE_PREMIUM_PROMO = 1;
++    private static final int ID_CHAR_COUNTER = 2;
++    private static final int ID_KEEP_DRAFTS_LOCAL = 3;
++    private static final int ID_OPEN_LINKS_IN_BROWSER = 4;
++    private static final int ID_SECRET_CHAT_ACCESSIBILITY = 5;
++    private static final int ID_PREFER_SECRET_CHATS = 6;
++    private static final int ID_CONFIRM_INTERNAL_LINKS = 7;
++    private static final int ID_HIDE_TRANSLATE_BAR = 8;
++
++    @Override
++    protected CharSequence getTitle() {
++        return "BorneoGram";
++    }
++
++    @Override
++    protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
++        items.add(UItem.asHeader("Interface"));
++        items.add(UItem.asCheck(ID_HIDE_PREMIUM_PROMO, "Hide Premium promo")
++                .setChecked(BorneoSettings.hidePremiumPromo.get()));
++        items.add(UItem.asCheck(ID_CHAR_COUNTER, "Character counter")
++                .setChecked(BorneoSettings.showCharCounter.get()));
++        items.add(UItem.asCheck(ID_HIDE_TRANSLATE_BAR, "Hide translate bar")
++                .setChecked(BorneoSettings.hideTranslateBar.get()));
++        items.add(UItem.asShadow("Hides the Premium, Business and Gift rows; shows the message length above the input; keeps the translate bar out of view. Purchased features and chat-menu translation keep working."));
++
++        items.add(UItem.asHeader("Privacy"));
++        items.add(UItem.asCheck(ID_KEEP_DRAFTS_LOCAL, "Keep drafts on this device")
++                .setChecked(BorneoSettings.keepDraftsLocal.get()));
++        items.add(UItem.asCheck(ID_CONFIRM_INTERNAL_LINKS, "Confirm t.me links")
++                .setChecked(BorneoSettings.confirmInternalLinks.get()));
++        items.add(UItem.asCheck(ID_OPEN_LINKS_IN_BROWSER, "Open links in browser")
++                .setChecked(BorneoSettings.openLinksInBrowser.get()));
++        items.add(UItem.asShadow("Drafts stop syncing to other devices; t.me and tg:// links ask before opening; pages open in your browser instead of Telegram's Instant View. The Instant View button on a preview still works."));
++
++        items.add(UItem.asHeader("Secret chats"));
++        items.add(UItem.asCheck(ID_PREFER_SECRET_CHATS, "Start new chats as secret")
++                .setChecked(BorneoSettings.preferSecretChats.get()));
++        items.add(UItem.asCheck(ID_SECRET_CHAT_ACCESSIBILITY, "Readable by screen readers")
++                .setChecked(BorneoSettings.secretChatAccessibility.get()));
++        items.add(UItem.asShadow("Secret chats do not sync across devices. Allowing accessibility services means every enabled service, not only the screen reader, can read decrypted text."));
++    }
++
++    @Override
++    protected void onClick(UItem item, View view, int position, float x, float y) {
++        switch (item.id) {
++            case ID_HIDE_PREMIUM_PROMO: BorneoSettings.hidePremiumPromo.toggle(); break;
++            case ID_CHAR_COUNTER: BorneoSettings.showCharCounter.toggle(); break;
++            case ID_HIDE_TRANSLATE_BAR: BorneoSettings.hideTranslateBar.toggle(); break;
++            case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
++            case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
++            case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
++            case ID_PREFER_SECRET_CHATS: BorneoSettings.preferSecretChats.toggle(); break;
++            case ID_SECRET_CHAT_ACCESSIBILITY: BorneoSettings.secretChatAccessibility.toggle(); break;
++            default: return;
++        }
++        listView.adapter.update(true);
++    }
++
++    @Override
++    protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
++        return false;
++    }
++}
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
+index 58639ad..44191d7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
+@@ -835,6 +835,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+         if (items.get(items.size() - 1).viewType != UniversalAdapter.VIEW_TYPE_SHADOW)
+             items.add(UItem.asShadow(null));
+ 
++        items.add(SettingCell.Factory.of(40, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_features, "BorneoGram", "BorneoGram settings"));
++        items.add(UItem.asShadow(null));
++
+         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
+         items.add(SettingCell.Factory.of(17, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_ask, getString(R.string.AskAQuestion)));
+         items.add(SettingCell.Factory.of(18, IconBackgroundColors.BLUE_LIGHT.top, IconBackgroundColors.BLUE_LIGHT.bottom, R.drawable.settings_faq, getString(R.string.TelegramFAQ)));
+@@ -962,6 +965,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+             case 16:
+                 GiftRecipientSheet.open(BirthdayController.getInstance(UserConfig.selectedAccount).getState());
+                 break;
++            case 40:
++                presentFragment(new BorneoSettingsActivity());
++                break;
+ 
+             case 17:
+                 showDialog(AlertsCreator.createSupportAlert(this, resourceProvider));

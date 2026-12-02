@@ -1,0 +1,126 @@
+Subject: [PATCH] BorneoGram: disable the AI text editor and AI summaries
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java b/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
+index fb9c337..590c96d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
+@@ -137,6 +137,9 @@ public class TranslateController extends BaseController {
+     }
+ 
+     public static boolean isSummarizable(MessageObject messageObject) {
++        if (org.telegram.utils.settings.BorneoSettings.disableAiSummary.get()) {
++            return false;
++        }
+         return (
+             messageObject != null &&
+             messageObject.messageOwner != null &&
+@@ -591,7 +594,7 @@ public class TranslateController extends BaseController {
+ 
+         final long dialogId = messageObject.getDialogId();
+ 
+-        if (onScreen && messageObject.messageOwner.summarizedOpen && messageObject.messageOwner.summaryText == null && !isTranslatingDialog(messageObject.getDialogId())) {
++        if (onScreen && messageObject.messageOwner.summarizedOpen && messageObject.messageOwner.summaryText == null && !org.telegram.utils.settings.BorneoSettings.disableAiSummary.get() && !isTranslatingDialog(messageObject.getDialogId())) {
+             final MessageObject finalMessageObject = messageObject;
+             pushToSummarize(finalMessageObject, null, (text) -> {
+                 finalMessageObject.messageOwner.summaryText = text;
+@@ -677,7 +680,7 @@ public class TranslateController extends BaseController {
+                         }
+                     });
+                 }
+-            } else if (finalMessageObject.messageOwner.summarizedOpen) {
++            } else if (finalMessageObject.messageOwner.summarizedOpen && !org.telegram.utils.settings.BorneoSettings.disableAiSummary.get()) {
+                 if (finalMessageObject.messageOwner.translatedSummaryText == null || !language.equals(finalMessageObject.messageOwner.translatedSummaryLanguage)) {
+                     pushToSummarize(finalMessageObject, language, text -> {
+                         finalMessageObject.messageOwner.translatedSummaryLanguage = text != null ? language : null;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index de969ed..366344e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -25,6 +25,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_DISABLE_GLOBAL_SEARCH = 11;
+     private static final int ID_DISABLE_PROXIMITY = 12;
+     private static final int ID_STRIP_TRACKING = 13;
++    private static final int ID_DISABLE_AI_EDITOR = 14;
++    private static final int ID_DISABLE_AI_SUMMARY = 15;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -44,6 +46,10 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideStories.get()));
+         items.add(UItem.asCheck(ID_DISABLE_MOTION_PHOTOS, "Disable motion photos")
+                 .setChecked(BorneoSettings.disableMotionPhotos.get()));
++        items.add(UItem.asCheck(ID_DISABLE_AI_EDITOR, "Disable AI text editor")
++                .setChecked(BorneoSettings.disableAiEditor.get()));
++        items.add(UItem.asCheck(ID_DISABLE_AI_SUMMARY, "Disable AI summaries")
++                .setChecked(BorneoSettings.disableAiSummary.get()));
+         items.add(UItem.asShadow("Hides the Premium, Business and Gift rows; shows the message length above the input; keeps the translate bar out of view. Purchased features and chat-menu translation keep working."));
+ 
+         items.add(UItem.asHeader("Privacy"));
+@@ -80,6 +86,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_DISABLE_GLOBAL_SEARCH: BorneoSettings.disableGlobalSearch.toggle(); break;
+             case ID_DISABLE_PROXIMITY: BorneoSettings.disableProximitySensor.toggle(); break;
+             case ID_STRIP_TRACKING: BorneoSettings.stripTrackingParams.toggle(); break;
++            case ID_DISABLE_AI_EDITOR: BorneoSettings.disableAiEditor.toggle(); break;
++            case ID_DISABLE_AI_SUMMARY: BorneoSettings.disableAiSummary.toggle(); break;
+             case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
+             case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
+             case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
+index 46f6f86..4eda77e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
+@@ -529,7 +529,7 @@ public class CaptionPhotoViewer extends CaptionContainerView {
+ 
+     private boolean shownAiButton;
+     private void showAiButton(boolean show_) {
+-        final boolean show = show_;
++        final boolean show = show_ && !org.telegram.utils.settings.BorneoSettings.disableAiEditor.get();
+ 
+         if (shownAiButton == show) return;
+         if (show) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 3402c39..115a56b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -8801,7 +8801,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+ 
+     private boolean shownAiButton;
+     private void showAiButton(boolean show_) {
+-        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()); // [DICTATION] the styles island replaces it
++        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) && !org.telegram.utils.settings.BorneoSettings.disableAiEditor.get(); // [DICTATION] the styles island replaces it
+ 
+         if (shownAiButton == show) return;
+         if (show) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+index d0026c5..dba6c33 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+@@ -6555,7 +6555,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+ 
+     private boolean shownAiButton;
+     private void showAiButton(boolean show_) {
+-        final boolean show = show_ && (baseFragment instanceof ChatActivity && !((ChatActivity) baseFragment).isSecretChat());
++        final boolean show = show_ && (baseFragment instanceof ChatActivity && !((ChatActivity) baseFragment).isSecretChat()) && !org.telegram.utils.settings.BorneoSettings.disableAiEditor.get();
+ 
+         if (shownAiButton == show) return;
+         if (show) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index ff77a5a..c57aeaa 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -37,6 +37,14 @@ public final class BorneoSettings {
+     public static final BooleanSetting confirmInternalLinks =
+             BooleanSetting.of("borneo_confirm_internal_links", false);
+ 
++    /** Hides Telegram's AI text-editor entry points. */
++    public static final BooleanSetting disableAiEditor =
++            BooleanSetting.of("borneo_disable_ai_editor", false);
++
++    /** Stops requesting AI summaries of messages and Instant View pages. */
++    public static final BooleanSetting disableAiSummary =
++            BooleanSetting.of("borneo_disable_ai_summary", false);
++
+     /** Strips click-tracking query parameters from links on copy, paste, open and share. */
+     public static final BooleanSetting stripTrackingParams =
+             BooleanSetting.of("borneo_strip_tracking_params", false);

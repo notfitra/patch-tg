@@ -1,0 +1,32 @@
+From 4ae755578fcb22c88c4ef0342eb81e5b98c1daf1 Mon Sep 17 00:00:00 2001
+From: Timothy Redaelli <timothy@fsfe.org>
+Date: Sat, 20 Jun 2026 22:43:40 +0200
+Subject: [PATCH] [MG] show all stored recent stickers in picker, not just 20
+
+getRecentStickers() capped the displayed list at a hardcoded 20 while the
+backing list holds up to maxRecentStickersCount (server stickers_recent_limit,
+default 30+). Use that same server-driven limit so the picker shows everything
+already stored.
+
+Closes #108
+---
+ .../main/java/org/telegram/messenger/MediaDataController.java  | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
+index 77f40e956..56e6d81bc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
+@@ -917,7 +917,8 @@ public class MediaDataController extends BaseController {
+         if (type == TYPE_PREMIUM_STICKERS) {
+             return new ArrayList<>(recentStickers[type]);
+         }
+-        ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), 20)));
++        int limit = getMessagesController().maxRecentStickersCount;
++        ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), limit)));
+         if (firstEmpty && !result.isEmpty() && !StickersAlert.DISABLE_STICKER_EDITOR) {
+             result.add(0, new TLRPC.TL_documentEmpty());
+         }
+-- 
+2.47.3
+

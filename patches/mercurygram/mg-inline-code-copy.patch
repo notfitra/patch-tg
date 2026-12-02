@@ -1,0 +1,36 @@
+From d4b19e0cbf5e6106b2e36273808d2bc098c4aa42 Mon Sep 17 00:00:00 2001
+From: Timothy Redaelli <timothy@fsfe.org>
+Date: Fri, 8 May 2026 17:11:55 +0200
+Subject: [PATCH] [MG] always allow copying inline <code> tap-to-copy
+
+Upstream blocks URLSpanMono.copyToClipboard() in no-forwards chats.
+Telegram Desktop and the code-block Copy button (didPressCodeCopy) do
+not enforce this restriction; bring inline tap-to-copy in line with both.
+---
+ .../src/main/java/org/telegram/ui/ChatActivity.java    | 10 ++++------
+ 1 file changed, 4 insertions(+), 6 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 82ac0654b..8c54d97bb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -37676,12 +37676,10 @@ public class ChatActivity extends BaseFragment implements
+         }
+         boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards);
+         if (url instanceof URLSpanMono) {
+-            if (!noforwards || getDialogId() == UserObject.VERIFY) {
+-                ((URLSpanMono) url).copyToClipboard();
+-                UndoView undoView = getUndoView();
+-                if (undoView != null) {
+-                    undoView.showWithAction(0, UndoView.ACTION_TEXT_COPIED, null);
+-                }
++            ((URLSpanMono) url).copyToClipboard();
++            UndoView undoView = getUndoView();
++            if (undoView != null) {
++                undoView.showWithAction(0, UndoView.ACTION_TEXT_COPIED, null);
+             }
+             if (longPress && cell != null) {
+                 cell.resetPressedLink(-1);
+-- 
+2.47.3
+

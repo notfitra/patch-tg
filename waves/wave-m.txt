@@ -1,0 +1,12 @@
+# Wave M — Mercurygram commits packaged in patches/mercurygram/, apply in this order.
+# Verified: 10/10 stacked, 0 conflict, 0 external refs.
+mg-admin-menu-item.patch
+mg-all-recent-stickers.patch
+mg-dice-cache-fix.patch
+mg-geo-intent-share.patch
+mg-hide-stories-non-contacts.patch
+mg-inline-code-copy.patch
+mg-profile-id.patch
+mg-profile-photos-all.patch
+mg-proguard-theme-colors.patch
+mg-secret-delete-for-everyone.patch

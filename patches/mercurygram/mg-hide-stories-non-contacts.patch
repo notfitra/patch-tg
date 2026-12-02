@@ -1,0 +1,40 @@
+From a97eca680821da50dcbfa516c3f7b806a61d5da8 Mon Sep 17 00:00:00 2001
+From: Timothy Redaelli <timothy@fsfe.org>
+Date: Tue, 12 May 2026 15:26:09 +0200
+Subject: [PATCH] [MG] allow hiding stories from non-contacts and non-joined
+ channels
+
+Telegram only offers the "Archive / Hide stories" menu entry when the
+peer is a contact (for users) or a joined chat (for channels), which
+excludes the official "Telegram" account and similar broadcasters,
+leaving their stories stuck in the carousel with no way to dismiss them
+(see bugs.telegram.org/c/32636).
+
+Drop those two extra gating clauses so the existing menu entry is
+offered for every story. The underlying TL_stories_togglePeerStoriesHidden
+request and local move into hiddenListStories already work for arbitrary
+peers, so no other plumbing is needed.
+---
+ .../main/java/org/telegram/ui/Stories/PeerStoriesView.java    | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
+index b980cc24f..ddebbce75 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
+@@ -2021,10 +2021,10 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+                             boolean canShowArchive;
+                             boolean storiesIsHidden;
+                             if (dialogId > 0) {
+-                                canShowArchive = user != null && user.contact;
++                                canShowArchive = user != null;
+                                 storiesIsHidden = user != null && user.stories_hidden;
+                             } else {
+-                                canShowArchive = chat != null && !ChatObject.isNotInChat(chat);
++                                canShowArchive = chat != null;
+                                 storiesIsHidden = chat != null && chat.stories_hidden;
+                             }
+                             if (fromTopPeer) {
+-- 
+2.47.3
+

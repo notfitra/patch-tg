@@ -1,0 +1,60 @@
+Subject: [PATCH] BorneoGram: keep search local
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
+index 46ea8f0..79759e3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
+@@ -353,7 +353,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+                 return searchId == lastSearchId;
+             }
+         });
+-        searchAdapterHelper.setAllowGlobalResults(allowGlobalSearch);
++        searchAdapterHelper.setAllowGlobalResults(allowGlobalSearch && !org.telegram.utils.settings.BorneoSettings.disableGlobalSearch.get());
+         mContext = context;
+         needMessagesSearch = messagesSearch;
+         dialogsType = type;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index d54fd15..4b42e14 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -22,6 +22,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_HIDE_TRANSLATE_BAR = 8;
+     private static final int ID_HIDE_STORIES = 9;
+     private static final int ID_DISABLE_MOTION_PHOTOS = 10;
++    private static final int ID_DISABLE_GLOBAL_SEARCH = 11;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -50,6 +51,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.confirmInternalLinks.get()));
+         items.add(UItem.asCheck(ID_OPEN_LINKS_IN_BROWSER, "Open links in browser")
+                 .setChecked(BorneoSettings.openLinksInBrowser.get()));
++        items.add(UItem.asCheck(ID_DISABLE_GLOBAL_SEARCH, "Disable global search")
++                .setChecked(BorneoSettings.disableGlobalSearch.get()));
+         items.add(UItem.asShadow("Drafts stop syncing to other devices; t.me and tg:// links ask before opening; pages open in your browser instead of Telegram's Instant View. The Instant View button on a preview still works."));
+ 
+         items.add(UItem.asHeader("Secret chats"));
+@@ -68,6 +71,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_HIDE_TRANSLATE_BAR: BorneoSettings.hideTranslateBar.toggle(); break;
+             case ID_HIDE_STORIES: BorneoSettings.hideStories.toggle(); break;
+             case ID_DISABLE_MOTION_PHOTOS: BorneoSettings.disableMotionPhotos.toggle(); break;
++            case ID_DISABLE_GLOBAL_SEARCH: BorneoSettings.disableGlobalSearch.toggle(); break;
+             case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
+             case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
+             case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 81236fb..2b531cd 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -37,6 +37,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting confirmInternalLinks =
+             BooleanSetting.of("borneo_confirm_internal_links", false);
+ 
++    /** Keeps search local: no public username/channel lookup on the server. */
++    public static final BooleanSetting disableGlobalSearch =
++            BooleanSetting.of("borneo_disable_global_search", false);
++
+     /** Treats live photos as still images: no motion on send or render. */
+     public static final BooleanSetting disableMotionPhotos =
+             BooleanSetting.of("borneo_disable_motion_photos", false);

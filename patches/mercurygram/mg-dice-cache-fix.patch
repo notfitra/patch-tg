@@ -1,0 +1,52 @@
+From 5de7feced9d3646c94e839db283d4a55650122d1 Mon Sep 17 00:00:00 2001
+From: Timothy Redaelli <timothy@fsfe.org>
+Date: Wed, 12 Aug 2026 15:01:18 +0200
+Subject: [PATCH] [MG] fix dice sticker cache restamping and cross-thread reads
+
+putDiceStickersToCache marked a failed load with a bare
+"UPDATE stickers_dice SET date = ?", restamping every row in the table
+instead of the pack that failed. Since loadStickersByEmojiOrName only
+refetches once the cached date drifts by 24h, a single failure made all
+cached dice packs, including the EmojiAnimations interaction pack, look
+fresh and stop refreshing for a day. Scope the update to its own emoji.
+
+getStickerSetByEmojiOrName is also reached from the MessageObject
+constructor, which runs on background queues (MessagesStorage rebuilds
+message batches on its own storage queue), while diceStickerSetsByEmoji
+is written from the UI thread. Make that map concurrent so the read
+cannot observe a resizing table.
+---
+ .../java/org/telegram/messenger/MediaDataController.java  | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
+index 56e6d81bc..598e1f456 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
+@@ -283,7 +283,8 @@ public class MediaDataController extends BaseController {
+     private ConcurrentHashMap<String, TLRPC.TL_messages_stickerSet> stickerSetsByName = new ConcurrentHashMap<>(100, 1.0f, 1);
+     private TLRPC.TL_messages_stickerSet stickerSetDefaultStatuses = null;
+     private TLRPC.TL_messages_stickerSet stickerSetDefaultChannelStatuses = null;
+-    private HashMap<String, TLRPC.TL_messages_stickerSet> diceStickerSetsByEmoji = new HashMap<>();
++    // Mercurygram: read from the MessageObject constructor on background queues, written on the UI thread.
++    private ConcurrentHashMap<String, TLRPC.TL_messages_stickerSet> diceStickerSetsByEmoji = new ConcurrentHashMap<>();
+     private LongSparseArray<String> diceEmojiStickerSetsById = new LongSparseArray<>();
+     private HashSet<String> loadingDiceStickerSets = new HashSet<>();
+     private LongSparseArray<Runnable> removingStickerSetsUndos = new LongSparseArray<>();
+@@ -2903,9 +2904,12 @@ public class MediaDataController extends BaseController {
+                     data.reuse();
+                     state.dispose();
+                 } else {
+-                    SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("UPDATE stickers_dice SET date = ?");
++                    // Mercurygram: without the WHERE clause one failed fetch restamped every
++                    // cached dice pack as fresh, blocking their 24h refresh for a day.
++                    SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("UPDATE stickers_dice SET date = ? WHERE emoji = ?");
+                     state.requery();
+                     state.bindInteger(1, date);
++                    state.bindString(2, emoji);
+                     state.step();
+                     state.dispose();
+                 }
+-- 
+2.47.3
+

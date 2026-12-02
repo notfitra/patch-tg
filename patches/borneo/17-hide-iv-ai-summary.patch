@@ -1,0 +1,57 @@
+Subject: [PATCH] BorneoGram: drop the Instant View AI summary block
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
+index 1e0ec4c..2a81b57 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
+@@ -6488,7 +6488,28 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+             return WebPageUtils.getDocumentWithId(currentPage, id);
+         }
+ 
+-        private void setRichTextParents(TL_iv.RichText parentRichText, TL_iv.RichText richText) {
++        // BorneoGram: recognises the server-generated AI summary block by its trailing label.
++    private static boolean isCocoonSummary(TL_iv.RichText text) {
++        if (text == null) {
++            return false;
++        }
++        if (text instanceof TL_iv.textPlain) {
++            final String plain = ((TL_iv.textPlain) text).text;
++            if (plain != null && plain.trim().endsWith("Cocoon AI Summary")) {
++                return true;
++            }
++        }
++        if (text.texts != null) {
++            for (int i = 0, n = text.texts.size(); i < n; i++) {
++                if (isCocoonSummary(text.texts.get(i))) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    private void setRichTextParents(TL_iv.RichText parentRichText, TL_iv.RichText richText) {
+             if (richText == null) {
+                 return;
+             }
+@@ -6634,10 +6655,15 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+                 addTextBlock(pageBlockSubtitle.text, pageBlockSubtitle);
+             } else if (block instanceof TL_iv.pageBlockBlockquote) {
+                 TL_iv.pageBlockBlockquote pageBlockBlockquote = (TL_iv.pageBlockBlockquote) block;
+-                setRichTextParents(null, pageBlockBlockquote.text);
+-                setRichTextParents(null, pageBlockBlockquote.caption);
+-                addTextBlock(pageBlockBlockquote.text, pageBlockBlockquote);
+-                addTextBlock(pageBlockBlockquote.caption, pageBlockBlockquote);
++                // BorneoGram: Telegram prepends a server-generated "Cocoon AI Summary" block to
++                // Instant View pages; skip that block when AI summaries are disabled.
++                if (!(org.telegram.utils.settings.BorneoSettings.disableAiSummary.get()
++                        && (isCocoonSummary(pageBlockBlockquote.text) || isCocoonSummary(pageBlockBlockquote.caption)))) {
++                    setRichTextParents(null, pageBlockBlockquote.text);
++                    setRichTextParents(null, pageBlockBlockquote.caption);
++                    addTextBlock(pageBlockBlockquote.text, pageBlockBlockquote);
++                    addTextBlock(pageBlockBlockquote.caption, pageBlockBlockquote);
++                }
+             } else if (block instanceof TL_iv.pageBlockDetails) {
+                 TL_iv.pageBlockDetails pageBlockDetails = (TL_iv.pageBlockDetails) block;
+                 setRichTextParents(null, pageBlockDetails.title);

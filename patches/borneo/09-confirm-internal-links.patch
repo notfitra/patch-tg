@@ -1,0 +1,30 @@
+Subject: [PATCH] BorneoGram: confirm t.me/tg:// links before opening
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+index 245b36d..ae2364e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+@@ -5597,6 +5597,9 @@ public class AndroidUtilities {
+ 
+     public static boolean shouldShowUrlInAlert(String url) {
+         try {
++            if (org.telegram.utils.settings.BorneoSettings.confirmInternalLinks.get() && org.telegram.messenger.browser.Browser.isInternalUrl(url, null)) {
++                return true;
++            }
+             Uri uri = Uri.parse(url);
+             url = uri.getHost();
+             return checkHostForPunycode(url);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
+index 832453a..9d00b17 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
+@@ -1786,7 +1786,7 @@ public class AlertsCreator {
+     public static void showOpenUrlAlert(Context context, String url, boolean punycode, boolean tryTelegraph, boolean ask, boolean forceNotInternalForApps, long inlineReturn, Browser.Progress progress, @Nullable TLRPC.WebPage webPage, Theme.ResourcesProvider resourcesProvider) {
+         if (!AndroidUtilities.isContextSafe(context)) return;
+         final String scheme = url == null ? null : Uri.parse(url).getScheme();
+-        if (Browser.isInternalUrl(url, null) || !ask || "mailto".equalsIgnoreCase(scheme)) {
++        if ((Browser.isInternalUrl(url, null) && !org.telegram.utils.settings.BorneoSettings.confirmInternalLinks.get()) || !ask || "mailto".equalsIgnoreCase(scheme)) {
+             Browser.openUrl(context, Uri.parse(url), inlineReturn == 0, tryTelegraph, forceNotInternalForApps && checkInternalBotApp(url), progress, null, false, true, false);
+             return;
+         }
