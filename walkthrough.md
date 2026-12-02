@@ -515,3 +515,29 @@ Jadi dipakai pola yang sama seperti spoiler per chat: aksi menu ⋮ per chat yan
 - Ketiga wave (9 + 10 + 48 = 67): `67/67 stacked, 0 conflict`.
 - Isi terapan: `BorneoDeleteAfterSend` ada, `messageObjectsListener` 3 titik di `SendMessagesHelper`, `deleteAfterSendPending` 4 titik di `ChatActivityEnterView`, `chat_menu_delete_after_send` 3 titik di `ChatActivity`.
 - **Kompilasi belum dijalankan.** BorneoGram bersih.
+
+## 2026-12-02 23:40 CET — sisa Mercurygram: font sistem & pratinjau tautan (patch 49–50)
+
+### Tindakan
+
+1. `49-system-font` (MG `77a5b5b37`, 4 berkas):
+   - `org.telegram.messenger.borneo.BorneoSystemFont` memetakan kelima aset font bawaan (`rmedium`, `rextrabold`, `rmediumitalic`, `rmono`, `mw_bold`) plus `ritalic`/`rcondensedbold` ke typeface sistem;
+   - `AndroidUtilities.getTypeface` mengembalikan typeface sistem lebih dulu saat switch menyala; `bold()` ikut memakai `Typeface.create(null, 500, false)` di API 28+;
+   - `clearTypefaceCache()` baru, dipanggil dari handler switch, lalu aktivitas di-`recreate()` agar teks langsung berubah.
+2. `50-no-link-previews` (MG `c007ceff1`, 6 berkas):
+   - `BorneoLinkPreview.suppressed(account)` sebagai satu-satunya predicate;
+   - guard di tiga permintaan `account.getWebPagePreview`: `ChatActivity` (pencarian tautan saat menulis), `WebPageLoader` (editor polling), `BotShareSheet` (bagikan lewat bot).
+   - `StoryLinkSheet` **tidak** dijaga: strukturnya berbeda di 13.4.0 dan butuh reset state internal, bukan sekadar early return.
+
+### Tidak diambil
+
+- **Tab All Chats** (MG `f6060dba9`): masih terhalang desain paging `FilterTabsView` 13.4.0 seperti yang sudah dicatat sebelumnya.
+- **Pisah izin default `ChatUsersActivity`**: belum diselidiki pada putaran ini; kandidat untuk paket berikutnya.
+- **Font size mengikuti sistem** (MG `3ac97f037`): berbeda dari "use system font"; belum diambil.
+
+### Verifikasi
+
+- Wave BM: `50/50 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 50 = 69): `69/69 stacked, 0 conflict`.
+- Isi terapan: `BorneoSystemFont` dan `BorneoLinkPreview` ada, guard `suppressed(currentAccount)` di tiga berkas, 39 `BorneoSetting`.
+- **Kompilasi belum dijalankan.** BorneoGram bersih.

@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Forty-eight patches: thirty-seven switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Fifty patches: thirty-nine switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -54,8 +54,10 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 46 | `46-delete-after-send-store.patch` | 1 | `BorneoDeleteAfterSend` keeps the chosen chats in account preferences |
 | 47 | `47-delete-after-send-wiring.patch` | 2 | Deletes each sent message once the server accepts it |
 | 48 | `48-delete-after-send-menu.patch` | 1 | Adds **Delete after send** to the chat's ⋮ menu |
+| 49 | `49-system-font.patch` | 4 | "Use the system font", with `BorneoSystemFont` and a typeface-cache clear |
+| 50 | `50-no-link-previews.patch` | 6 | "Never fetch link previews", via `BorneoLinkPreview` |
 
-Verified: `48/48 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **67/67 patches stack with 0 conflict**. Thirty-nine patches (`01`, `02`, `04`, `11`–`48`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `50/50 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **69/69 patches stack with 0 conflict**. Forty-one patches (`01`, `02`, `04`, `11`–`50`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -105,6 +107,8 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 | Hide bottom tabs | `borneo_hide_bottom_tabs` | off | [Momogram `9a537bd2b`](https://github.com/im030/Momogram/commit/9a537bd2b) |
 | Post in discussion without joining | `borneo_no_join_discuss` | off | [Inugram `feature/no-join-discuss`](https://github.com/teidesu/inugram/blob/main/patches/feature/no-join-discuss.patch) |
 | Block widget messages | `borneo_block_widgets` | off | [Momogram `4accddf7f`](https://github.com/im030/Momogram/commit/4accddf7f) |
+| Use the system font | `borneo_system_font` | off | [MG `77a5b5b37`](https://github.com/Mercurygram/Mercurygram/commit/77a5b5b37) |
+| Never fetch link previews | `borneo_disable_link_previews` | off | [MG `c007ceff1`](https://github.com/Mercurygram/Mercurygram/commit/c007ceff1) |
 
 ### Not ported from this batch
 

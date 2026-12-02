@@ -47,3 +47,5 @@
 46-delete-after-send-store.patch
 47-delete-after-send-wiring.patch
 48-delete-after-send-menu.patch
+49-system-font.patch
+50-no-link-previews.patch

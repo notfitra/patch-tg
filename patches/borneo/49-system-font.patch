@@ -1,0 +1,138 @@
+Subject: [PATCH] BorneoGram: appearance: use the system font
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+index 022a05168..d6fa521af 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+@@ -262,7 +262,7 @@ public class AndroidUtilities {
+ 
+     public static Typeface bold() {
+         if (mediumTypeface == null) {
+-            if (SharedConfig.useSystemBoldFont && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
++            if ((SharedConfig.useSystemBoldFont || org.telegram.utils.settings.BorneoSettings.systemFont.get()) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                 mediumTypeface = Typeface.create(null, 500, false);
+             } else {
+                 mediumTypeface = getTypeface(TYPEFACE_ROBOTO_MEDIUM);
+@@ -2499,6 +2499,12 @@ public class AndroidUtilities {
+     }
+ 
+     public static Typeface getTypeface(String assetPath) {
++        if (org.telegram.utils.settings.BorneoSettings.systemFont.get()) {
++            Typeface system = org.telegram.messenger.borneo.BorneoSystemFont.typefaceFor(assetPath);
++            if (system != null) {
++                return system;
++            }
++        }
+         synchronized (typefaceCache) {
+             if (!typefaceCache.containsKey(assetPath)) {
+                 try {
+@@ -2530,6 +2536,13 @@ public class AndroidUtilities {
+         }
+     }
+ 
++    public static void clearTypefaceCache() {
++        synchronized (typefaceCache) {
++            typefaceCache.clear();
++        }
++        mediumTypeface = null;
++    }
++
+     public static boolean isWaitingForSms() {
+         boolean value;
+         synchronized (smsLock) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoSystemFont.java b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoSystemFont.java
+new file mode 100644
+index 000000000..109e85aa1
+--- /dev/null
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoSystemFont.java
+@@ -0,0 +1,36 @@
++package org.telegram.messenger.borneo;
++
++import android.graphics.Typeface;
++import android.os.Build;
++
++import org.telegram.messenger.AndroidUtilities;
++
++/** Maps the bundled font assets to the closest typeface the device ships. */
++public final class BorneoSystemFont {
++
++    private BorneoSystemFont() {
++    }
++
++    public static Typeface typefaceFor(String assetPath) {
++        switch (assetPath) {
++            case AndroidUtilities.TYPEFACE_ROBOTO_MEDIUM:
++                return Typeface.create("sans-serif-medium", Typeface.NORMAL);
++            case AndroidUtilities.TYPEFACE_ROBOTO_MEDIUM_ITALIC:
++                return Typeface.create("sans-serif-medium", Typeface.ITALIC);
++            case AndroidUtilities.TYPEFACE_ROBOTO_EXTRA_BOLD:
++                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
++                    return Typeface.create(Typeface.DEFAULT, 800, false);
++                }
++                return Typeface.DEFAULT_BOLD;
++            case AndroidUtilities.TYPEFACE_ROBOTO_MONO:
++                return Typeface.MONOSPACE;
++            case AndroidUtilities.TYPEFACE_MERRIWEATHER_BOLD:
++                return Typeface.create("serif", Typeface.BOLD);
++            case "fonts/ritalic.ttf":
++                return Typeface.create("sans-serif", Typeface.ITALIC);
++            case "fonts/rcondensedbold.ttf":
++                return Typeface.create("sans-serif-condensed", Typeface.BOLD);
++        }
++        return null;
++    }
++}
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index 89d47c8c1..cba69181d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -49,6 +49,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_HIDEBOTTOMTABS = 35;
+     private static final int ID_NOJOINDISCUSS = 36;
+     private static final int ID_BLOCKWIDGETS = 37;
++    private static final int ID_SYSTEMFONT = 38;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -135,6 +136,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.noJoinDiscuss.get()));
+         items.add(UItem.asCheck(ID_BLOCKWIDGETS, "Block widget messages")
+                 .setChecked(BorneoSettings.blockWidgets.get()));
++        items.add(UItem.asCheck(ID_SYSTEMFONT, "Use the system font")
++                .setChecked(BorneoSettings.systemFont.get()));
+ 
+         items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
+ 
+@@ -185,6 +188,15 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_SWITCHACCOUNTMENU: BorneoSettings.switchAccountMenu.toggle(); break;
+             case ID_HIDEBOTTOMTABS: BorneoSettings.hideBottomTabs.toggle(); break;
+             case ID_NOJOINDISCUSS: BorneoSettings.noJoinDiscuss.toggle(); break;
++            case ID_SYSTEMFONT:
++                BorneoSettings.systemFont.toggle();
++                org.telegram.messenger.AndroidUtilities.clearTypefaceCache();
++                listView.adapter.update(true);
++                android.app.Activity parent = getParentActivity();
++                if (parent != null) {
++                    parent.recreate();
++                }
++                return;
+             case ID_BLOCKWIDGETS:
+                 BorneoSettings.blockWidgets.toggle();
+                 if (BorneoSettings.blockWidgets.get()) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 07023cc3b..392a55873 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -160,6 +160,11 @@ public final class BorneoSettings {
+     public static final org.telegram.utils.settings.BorneoSetting blockWidgets =
+             new org.telegram.utils.settings.BorneoSetting("borneo_block_widgets", false);
+ 
++
++    /** Draws every label with the device's own typeface instead of the bundled fonts. */
++    public static final org.telegram.utils.settings.BorneoSetting systemFont =
++            new org.telegram.utils.settings.BorneoSetting("borneo_system_font", false);
++
+     private BorneoSettings() {
+     }
+ }

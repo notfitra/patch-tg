@@ -1,0 +1,113 @@
+Subject: [PATCH] BorneoGram: privacy: never fetch link previews
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoLinkPreview.java b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoLinkPreview.java
+new file mode 100644
+index 000000000..d399bffa7
+--- /dev/null
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoLinkPreview.java
+@@ -0,0 +1,15 @@
++package org.telegram.messenger.borneo;
++
++import org.telegram.utils.settings.BorneoSettings;
++
++/** Central switch for the "never fetch link previews" privacy option. */
++public final class BorneoLinkPreview {
++
++    private BorneoLinkPreview() {
++    }
++
++    /** True when this account must not hand URLs to the server for a preview. */
++    public static boolean suppressed(int account) {
++        return BorneoSettings.disableLinkPreviews.get(account);
++    }
++}
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index cba69181d..0354039b0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -50,6 +50,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_NOJOINDISCUSS = 36;
+     private static final int ID_BLOCKWIDGETS = 37;
+     private static final int ID_SYSTEMFONT = 38;
++    private static final int ID_NOLINKPREVIEWS = 39;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -138,6 +139,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.blockWidgets.get()));
+         items.add(UItem.asCheck(ID_SYSTEMFONT, "Use the system font")
+                 .setChecked(BorneoSettings.systemFont.get()));
++        items.add(UItem.asCheck(ID_NOLINKPREVIEWS, "Never fetch link previews")
++                .setChecked(BorneoSettings.disableLinkPreviews.get()));
+ 
+         items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
+ 
+@@ -188,6 +191,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_SWITCHACCOUNTMENU: BorneoSettings.switchAccountMenu.toggle(); break;
+             case ID_HIDEBOTTOMTABS: BorneoSettings.hideBottomTabs.toggle(); break;
+             case ID_NOJOINDISCUSS: BorneoSettings.noJoinDiscuss.toggle(); break;
++            case ID_NOLINKPREVIEWS: BorneoSettings.disableLinkPreviews.toggle(); break;
+             case ID_SYSTEMFONT:
+                 BorneoSettings.systemFont.toggle();
+                 org.telegram.messenger.AndroidUtilities.clearTypefaceCache();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 2b337aedf..22d5a510a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -15000,6 +15000,9 @@ public class ChatActivity extends BaseFragment implements
+                 return;
+             }
+ 
++            if (org.telegram.messenger.borneo.BorneoLinkPreview.suppressed(currentAccount)) {
++                return;
++            }
+             final TL_account.getWebPagePreview req = new TL_account.getWebPagePreview();
+             if (textToCheck instanceof String) {
+                 req.message = (String) textToCheck;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/poll/WebPageLoader.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/poll/WebPageLoader.java
+index 2bcb30f09..6d430bb59 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/poll/WebPageLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/poll/WebPageLoader.java
+@@ -49,6 +49,10 @@ public class WebPageLoader {
+             return;
+         }
+ 
++        if (org.telegram.messenger.borneo.BorneoLinkPreview.suppressed(currentAccount)) {
++            callback.run(null, null);
++            return;
++        }
+         TL_account.getWebPagePreview req = new TL_account.getWebPagePreview();
+         req.message = url;
+         ConnectionsManager.getInstance(currentAccount).sendRequestTyped(req, AndroidUtilities::runOnUIThread, (res, err) -> {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotShareSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotShareSheet.java
+index b8b857c5e..c32ac62c7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotShareSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotShareSheet.java
+@@ -140,6 +140,10 @@ public class BotShareSheet extends BottomSheetWithRecyclerListView {
+         final int[] reqId = new int[1];
+         final NotificationCenter.NotificationCenterDelegate[] delegateToRemove = new NotificationCenter.NotificationCenterDelegate[1];
+ 
++        if (org.telegram.messenger.borneo.BorneoLinkPreview.suppressed(currentAccount)) {
++            whenLoaded.run(null);
++            return () -> {};
++        }
+         final TL_account.getWebPagePreview req = new TL_account.getWebPagePreview();
+         req.message = url;
+         reqId[0] = ConnectionsManager.getInstance(currentAccount).sendRequestTyped(req, AndroidUtilities::runOnUIThread, (res, err) -> {
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 392a55873..e46f7b0a1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -165,6 +165,11 @@ public final class BorneoSettings {
+     public static final org.telegram.utils.settings.BorneoSetting systemFont =
+             new org.telegram.utils.settings.BorneoSetting("borneo_system_font", false);
+ 
++
++    /** Never asks the server for a link preview while composing. */
++    public static final org.telegram.utils.settings.BorneoSetting disableLinkPreviews =
++            new org.telegram.utils.settings.BorneoSetting("borneo_disable_link_previews", false);
++
+     private BorneoSettings() {
+     }
+ }
