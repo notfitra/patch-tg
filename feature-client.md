@@ -409,7 +409,7 @@ Ukuran di bawah adalah jumlah berkas yang disentuh commit aslinya; makin banyak,
 
 ## 11. Port manual dengan toggle di dalam app
 
-Wave BM kini berisi **26 patch** dan **22 toggle** di layar **BorneoGram** (Settings → BorneoGram). Sepuluh ditulis dari Mercurygram, empat memakai versi Inugram yang lebih murah, satu mengadaptasi ide Momogram, sisanya infrastruktur.
+Wave BM kini berisi **27 patch** dan **22 toggle** di layar **BorneoGram** (Settings → BorneoGram). Sepuluh ditulis dari Mercurygram, empat memakai versi Inugram yang lebih murah, satu mengadaptasi ide Momogram, sisanya infrastruktur.
 
 | Patch | Asal | Isi | Default |
 |---|---|---|---|
@@ -439,6 +439,7 @@ Wave BM kini berisi **26 patch** dan **22 toggle** di layar **BorneoGram** (Sett
 | `24-ban-from-join-requests` | [Momogram 7cf482b80](https://github.com/im030/Momogram/commit/7cf482b80) | Tombol Ban di daftar join request | mati |
 | `25-unlock-eight-accounts` | Inugram `multi-account`, [MG 2bf58edb1](https://github.com/Mercurygram/Mercurygram/commit/2bf58edb1) | Batas akun 8 dan gate Premium dilewati | mati |
 | `26-per-account-settings` | baru | Semua switch disimpan per akun | — |
+| `27-per-chat-spoiler` | Momogram `f1618f48d` | Aksi menu chat: media di chat ini selalu spoiler | per chat |
 
 Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi atau perilaku tautan bersifat opt-in agar instalasi baru tetap seperti upstream sampai pengguna membuka layar itu.
 
@@ -454,8 +455,8 @@ Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi a
 ### 11.2 Verifikasi
 
 - `apply --check` kesepuluh patch berurutan: lolos.
-- Wave BM: `26/26 stacked, 0 conflict, 0 external refs`; tujuh belas patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
-- Ketiga wave (9 + 10 + 26 = 45 patch): `45/45 stacked, 0 conflict`.
+- Wave BM: `27/27 stacked, 0 conflict, 0 external refs`; delapan belas patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
+- Ketiga wave (9 + 10 + 27 = 46 patch): `46/46 stacked, 0 conflict`.
 - Isi hasil terapan diperiksa di scratch: draft 1, open-links 4, accessibility 4 + helper, translate 2 + metode controller, secret compose 1, internal links 2 berkas, stories 3, motion photos 4, global search 1, proximity 1, URL cleaner 5 titik + kelas 323 baris, tombol AI 3 + cabang ringkasan 3, ringkasan Instant View 1, 15 baris centang, 15 setting.
 - **Kompilasi belum dijalankan**; tidak ada JDK/Gradle/SDK. Uji perangkat masih perlu untuk sinkronisasi draft dua perangkat, TalkBack pada secret chat, dan perilaku bar terjemahan.
 
@@ -489,7 +490,7 @@ Artinya Momogram adalah donor **ide**, bukan donor patch. Yang sudah diambil dan
 | Sembunyikan tombol tulis chat list | [`d8de1e078`](https://github.com/Mercurygram/Mercurygram/commit/d8de1e078) | 1 | jadi, patch 21 |
 | Sembunyikan tombol samping media | [`582c27783`](https://github.com/Mercurygram/Mercurygram/commit/582c27783) | 1 | jadi, patch 22 |
 
-Sudah diambil: [`53caa997e`](https://github.com/im030/Momogram/commit/53caa997e) (patch 23) dan [`7cf482b80`](https://github.com/im030/Momogram/commit/7cf482b80) (patch 24).
+Sudah diambil: [`53caa997e`](https://github.com/im030/Momogram/commit/53caa997e) (patch 23), [`7cf482b80`](https://github.com/im030/Momogram/commit/7cf482b80) (patch 24), dan [`f1618f48d`](https://github.com/im030/Momogram/commit/f1618f48d) (patch 27).
 
 Kandidat berikutnya, diurutkan biaya (berkas inti `org/telegram`):
 

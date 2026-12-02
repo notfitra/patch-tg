@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Twenty-six patches: twenty-two switches under **Settings → BorneoGram**, per account, plus one performance backport with no switch. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Twenty-seven patches: twenty-two switches under **Settings → BorneoGram**, per account, one performance backport, and one per-chat action. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -31,9 +31,10 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 23 | [`23-share-without-caption.patch`](23-share-without-caption.patch) | 3 | Adds "Send without caption" to the share sheet |
 | 24 | [`24-ban-from-join-requests.patch`](24-ban-from-join-requests.patch) | 2 | Adds a Ban button to join requests |
 | 25 | [`25-unlock-eight-accounts.patch`](25-unlock-eight-accounts.patch) | 8 | Raises the account limit to eight and skips the Premium gate |
-| 26 | [`26-per-account-settings.patch`](26-per-account-settings.patch) | 6 | Stores every switch in the account's own preferences |
+| 26 | `26-per-account-settings.patch` | 6 | Stores every switch in the account's own preferences |
+| 27 | `27-per-chat-spoiler.patch` | 3 | Chat menu action: always show media in this chat as a spoiler |
 
-Verified: `26/26 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **45/45 patches stack with 0 conflict**. Seventeen patches (`01`, `02`, `04`, `11`–`26`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `27/27 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **46/46 patches stack with 0 conflict**. Eighteen patches (`01`, `02`, `04`, `11`–`27`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -86,6 +87,7 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 - **Hide message side buttons** — `ChatMessageCell.drawSideButton` returns early except for draw states 4 and 5 (go-to-discussion and share), matching the Momogram commit.
 - **Share without caption** — adds a third entry to the share sheet's send menu that forwards with `hideCaption=true`, mirroring `sendInternal(withSound, withCaption)`. Text and comment sending is unchanged.
 - **Ban from join requests** — adds a Ban button next to Approve/Dismiss in the join-request list. It sends `channels.editBanned` with the full restriction set, then hides the request and shows a bulletin. Only rendered while the switch is on, so the list is unchanged by default.
+- **Always spoiler media (per chat)** — adds **Always spoiler media** to the chat's ⋮ menu. The dialog id goes into `BorneoSpoilerChats`, stored in the account's preferences, and `MessageObject.hasMediaSpoilers()` returns true for every message of that chat. Toggle it again to remove the chat. No global switch: the per-chat menu entry is the control.
 - **Allow eight accounts** — `UserConfig.MAX_ACCOUNT_COUNT` becomes 8 and `Defines.h`/`ConnectionsManager.cpp` get instances 5–7, all compile-time. The Premium gate is runtime: when the switch is off, `freeAccounts` still subtracts `MAX_ACCOUNT_COUNT - MAX_ACCOUNT_DEFAULT_COUNT`, so a free account keeps upstream's three; when on, the subtraction is skipped and all eight slots are usable. `MAX_ACCOUNT_DEFAULT_COUNT` stays 3 so the Premium upsell text is unchanged.
 - **Readable by screen readers** — replaces the `currentEncryptedChat != null` gates with `hideMessagesFromAccessibility()`, plus an `onResume` hook. Enabling it means every accessibility service, not only the screen reader, can read decrypted text.
 

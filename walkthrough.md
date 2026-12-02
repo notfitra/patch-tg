@@ -403,3 +403,24 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 
 - Tidak ada migrasi nilai lama dari `mainconfig`; tiap akun mulai dari default.
 - `BorneoUrlCleaner` dan `BorneoCharCounter` memakai akun terpilih, sesuai konteks UI-nya.
+
+## 2026-12-02 21:30 CET — spoiler media per chat (patch 27)
+
+### Tindakan
+
+1. Menambah `org.telegram.messenger.borneo.BorneoSpoilerChats`: daftar id dialog per akun, disimpan di preferensi akun (`userconfing`/`userconfigN`), dengan cache di memori.
+2. `MessageObject.hasMediaSpoilers()` mengembalikan true untuk setiap pesan di chat yang terdaftar.
+3. `ChatActivity`: item **"Always spoiler media"** di menu ⋮ (id 1201, ikon `formatting_spoiler`), dengan branch klik yang men-toggle dan menampilkan bulletin.
+4. Tidak ada switch global: aksi per chat adalah kontrolnya.
+
+### Verifikasi
+
+- Wave BM: `27/27 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 27 = 46): `46/46 stacked, 0 conflict`.
+- Isi terapan: kelas `BorneoSpoilerChats` ada, hook di `MessageObject`, konstanta + branch + subitem di `ChatActivity`.
+- **Kompilasi belum dijalankan.** BorneoGram bersih.
+
+### Catatan
+
+- `formatting_spoiler` dipakai sebagai ikon karena tidak ada drawable khusus spoiler.
+- Label dan bulletin memakai literal, belum ada string resource.
