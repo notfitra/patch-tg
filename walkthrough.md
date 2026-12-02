@@ -276,3 +276,30 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 ### Catatan
 
 - Layar izin default (`ChatUsersActivity`) masih memakai toggle gabungan; editor per-pengguna sudah dipisah.
+
+## 2026-12-02 19:52 CET — Mercurygram di-clone ulang, diperiksa
+
+### Temuan
+
+- HEAD baru `81c1adee4`, basis tetap Telegram 13.3.1, jumlah commit di atas leluhur bersama tetap 107. Tidak ada fitur baru.
+- Pohon kerja berbeda dari yang dianalisis sebelumnya hanya di satu commit: `a22e41fe9` ("fix upstream slowdowns on large accounts"), yang kini menambah `MgUnreadCounterChats` dan menyentuh `MessagesStorage`. Sebelumnya commit itu `fc6f8d4ee` dengan isi lebih pendek.
+- Seluruh SHA lama yang dikutip di dokumen (`8cc7236d1`, `276ca0acb`, `14bb29ec2`, `c04c0cc1a`, `4b6d6c5f6`, `f5716f321`, `ef763496e`, `5ac8a6f85`, `be0bb65e7`, `cc89756b0`, `ab14b6c53`, dan seterusnya) masih ada di repo, jadi provenance patch tidak berubah.
+
+### Tindakan
+
+1. Menguji `a22e41fe9` terhadap BorneoGram per berkas: semua berkas kode lolos `apply --check`, hanya `README.md` yang gagal.
+2. Memaketkannya sebagai patch opsional `patches/borneo/optional/large-account-performance.patch` dengan nama paket diganti ke `org.telegram.messenger.borneo` (`BorneoDownloadStall`, `BorneoUnreadCounterChats`), README dan tes Kotlin dibuang.
+3. Menambah `patches/borneo/optional/README.md` dan `waves/wave-bm-perf.txt`.
+
+### Verifikasi
+
+- Patch opsional berlaku sendiri pada BorneoGram 13.4.0.
+- Wave BM tetap `18/18 stacked`.
+- Wave A + M + BM + patch opsional: `38/38 stacked, 0 conflict, 0 external refs`.
+- Isi terapan dicek: `BorneoDownloadStall` dipakai `FileLoaderPriorityQueue`, `BorneoUnreadCounterChats` dipakai `MessagesStorage`, tidak ada sisa `it.belloworld`.
+- **Kompilasi dan pengukuran performa belum dijalankan.**
+
+### Catatan
+
+- Patch ini bukan toggle dan mengubah perilaku "mark all as read" serta query SQL; perlu build dan akun besar untuk menilai.
+- Urutan: Wave BM dulu, baru patch ini, karena keduanya menyentuh `DialogsActivity`.
