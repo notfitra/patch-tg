@@ -326,6 +326,7 @@ Semua sudah lolos `apply --check` tetapi menambah referensi `InuConfig`/`desu.in
 
 ### 9.5 Yang tidak disarankan untuk diambil
 
+- **Fitur folder kosmetik Momogram** — `icon-only folder tab`, ikon folder di chat list, `select all` di dalam folder, nama "All chats" kustom. Semuanya bergantung pada infrastruktur Neko (`NekoConfig`, `FolderIconHelper`, aset `filter_*.png` di lima kerapian) yang tidak ada di BorneoGram; memportnya berarti mengimpor sistem tab Neko, bukan menyalin patch 3–80 baris. Diputuskan tidak diambil.
 - `feature/plugins.patch` dan ekosistem `src/native` (QuickJS/JNI/LSPlant) — permukaan risiko terbesar.
 - `wallet-private-key`, `paranoia`/hidden account, PGP — risiko keamanan dan data.
 - `non-island-ui` (1320 baris, 60 berkas), `monet-theme`, `bottom-tabs` — redesign luas, bertabrakan dengan UI upstream.

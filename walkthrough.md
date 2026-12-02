@@ -577,3 +577,9 @@ BorneoGram sudah punya `LocaleController.getFormatterDayWithSeconds()`, jadi cuk
 - Ketiga wave (9 + 10 + 53 = 72): `72/72 stacked, 0 conflict`.
 - Isi terapan: guard `splitStickerPermissions` 4 titik di `ChatUsersActivity`, `maybeHandleMentionLongTap` 2 titik di `ChatActivity`, `showSeconds` di `LocaleController` dan layar; 41 `BorneoSetting`.
 - **Kompilasi belum dijalankan.** BorneoGram bersih.
+
+## 2026-12-03 00:35 CET — keputusan: fitur folder kosmetik Momogram tidak diambil
+
+Diperiksa kelima commit folder Momogram (`98c458a1a`, `a96dc57e6`, `647612421`, `6f56cd601`, `0f34858a2`). Semuanya memakai infrastruktur Neko yang tidak ada di BorneoGram: `NekoConfig` (paket `tw/nekomimi` tidak ada sama sekali), `FolderIconHelper`, `chatListFontSizeFollowChat`, `showAddedToFoldersAtTitleType`, plus aset `filter_*.png` di lima kerapian. `DialogCell` BorneoGram juga tidak punya kode folder.
+
+Keputusan pemilik proyek: **tidak diambil** (opsi A). Alasan dicatat di `feature-client.md` §9.5. Tidak ada perubahan kode, wave tetap 72 patch.
