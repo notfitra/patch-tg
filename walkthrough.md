@@ -340,3 +340,23 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 - Ketiga wave (9 + 10 + 22 = 41): `41/41 stacked, 0 conflict`.
 - Isi terapan dicek: gate di `LocaleController`, `DialogsActivity`, `ChatMessageCell`; 19 baris centang; 19 setting.
 - **Kompilasi belum dijalankan.** BorneoGram bersih.
+
+## 2026-12-02 20:40 CET — dua port Momogram: share tanpa caption, ban di join request
+
+### Tindakan
+
+1. `23-share-without-caption.patch` — `ShareAlert`: entri ketiga di menu kirim, aktif hanya saat toggle menyala; `sendInternal(withSound, withCaption)` meneruskan `hideCaption=true` ke `SendMessagesHelper.sendMessage`.
+2. `24-ban-from-join-requests.patch` — `MemberRequestCell`: tombol Ban di samping Approve/Dismiss; `MemberRequestsDelegate`: `onBanClicked` mengirim `channels.editBanned` dengan set larangan penuh, lalu menyembunyikan request dan menampilkan bulletin. Tombol hanya dibuat saat toggle menyala.
+3. Dua `BooleanSetting` dan baris centang baru; total 21 setting dan 21 baris.
+
+### Verifikasi
+
+- Wave BM: `24/24 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 24 = 43): `43/43 stacked, 0 conflict`.
+- Isi terapan: `shareWithoutCaption`/`withCaption` 3 titik di ShareAlert, `banFromJoinRequests` + `onBanClicked` di sel dan delegate, `MessagesController.getInputPeer(User)` memang ada.
+- **Kompilasi belum dijalankan.**
+
+### Catatan
+
+- Tombol Ban memakai larangan penuh (view_messages, send_*, embed_links, pin, polls, invite, change_info). Perlu uji di grup nyata.
+- `SendWithoutCaption` tidak ada di strings 13.4.0, jadi labelnya literal.

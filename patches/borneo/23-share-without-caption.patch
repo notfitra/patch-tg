@@ -1,0 +1,102 @@
+Subject: [PATCH] BorneoGram: add "Send without caption" to the share sheet
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index edad50e..0d4dc6e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -31,6 +31,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_GROUP_THOUSANDS = 17;
+     private static final int ID_HIDE_CHATLIST_FAB = 18;
+     private static final int ID_HIDE_SIDE_BUTTONS = 19;
++    private static final int ID_SHARE_WITHOUT_CAPTION = 20;
++    private static final int ID_BAN_JOIN_REQUESTS = 21;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -62,6 +64,10 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideChatListFab.get()));
+         items.add(UItem.asCheck(ID_HIDE_SIDE_BUTTONS, "Hide message side buttons")
+                 .setChecked(BorneoSettings.hideMessageSideButtons.get()));
++        items.add(UItem.asCheck(ID_SHARE_WITHOUT_CAPTION, "Share without caption")
++                .setChecked(BorneoSettings.shareWithoutCaption.get()));
++        items.add(UItem.asCheck(ID_BAN_JOIN_REQUESTS, "Ban from join requests")
++                .setChecked(BorneoSettings.banFromJoinRequests.get()));
+         items.add(UItem.asShadow("Hides the Premium, Business and Gift rows; shows the message length above the input; keeps the translate bar out of view. Purchased features and chat-menu translation keep working."));
+ 
+         items.add(UItem.asHeader("Privacy"));
+@@ -104,6 +110,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_GROUP_THOUSANDS: BorneoSettings.groupThousands.toggle(); break;
+             case ID_HIDE_CHATLIST_FAB: BorneoSettings.hideChatListFab.toggle(); break;
+             case ID_HIDE_SIDE_BUTTONS: BorneoSettings.hideMessageSideButtons.toggle(); break;
++            case ID_SHARE_WITHOUT_CAPTION: BorneoSettings.shareWithoutCaption.toggle(); break;
++            case ID_BAN_JOIN_REQUESTS: BorneoSettings.banFromJoinRequests.toggle(); break;
+             case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
+             case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
+             case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+index ce58490..fda147c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+@@ -2354,6 +2354,22 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+             }
+             sendInternal(false);
+         });
++        if (org.telegram.utils.settings.BorneoSettings.shareWithoutCaption.get()) {
++            ActionBarMenuSubItem sendWithoutCaption = new ActionBarMenuSubItem(getContext(), true, true, resourcesProvider);
++            if (darkTheme) {
++                sendWithoutCaption.setTextColor(getThemedColor(Theme.key_voipgroup_nameText));
++                sendWithoutCaption.setIconColor(getThemedColor(Theme.key_windowBackgroundWhiteHintText));
++            }
++            sendWithoutCaption.setTextAndIcon("Send without caption", R.drawable.menu_quote_delete);
++            sendWithoutCaption.setMinimumWidth(dp(196));
++            sendPopupLayout2.addView(sendWithoutCaption, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
++            sendWithoutCaption.setOnClickListener(v -> {
++                if (sendPopupWindow != null && sendPopupWindow.isShowing()) {
++                    sendPopupWindow.dismiss();
++                }
++                sendInternal(true, false);
++            });
++        }
+         ActionBarMenuSubItem sendMessage = new ActionBarMenuSubItem(getContext(), true, true, resourcesProvider);
+         if (darkTheme) {
+             sendMessage.setTextColor(getThemedColor(Theme.key_voipgroup_nameText));
+@@ -2402,6 +2418,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+     }
+ 
+     protected void sendInternal(boolean withSound) {
++        sendInternal(withSound, true);
++    }
++
++    protected void sendInternal(boolean withSound, boolean withCaption) {
+         for (int a = 0; a < selectedDialogs.size(); a++) {
+             long key = selectedDialogs.keyAt(a);
+             if (AlertsCreator.checkSlowMode(getContext(), currentAccount, key, frameLayout2.getTag() != null && commentTextView.length() > 0)) {
+@@ -2507,7 +2527,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                         params.monoForumPeer = monoForumPeerId;
+                         SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
+                     }
+-                    result = SendMessagesHelper.getInstance(currentAccount).sendMessage(sendingMessageObjects, key, !showSendersName,false, withSound, 0, 0, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, null);
++                    result = SendMessagesHelper.getInstance(currentAccount).sendMessage(sendingMessageObjects, key, !showSendersName, !withCaption, withSound, 0, 0, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, null);
+                     if (result != 0) {
+                         removeKeys.add(key);
+                     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 2219287..3cff563 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -69,6 +69,14 @@ public final class BorneoSettings {
+     public static final BooleanSetting hideMessageSideButtons =
+             BooleanSetting.of("borneo_hide_message_side_buttons", false);
+ 
++    /** Adds a "Send without caption" entry to the share sheet. */
++    public static final BooleanSetting shareWithoutCaption =
++            BooleanSetting.of("borneo_share_without_caption", false);
++
++    /** Adds a Ban button to the join-request list. */
++    public static final BooleanSetting banFromJoinRequests =
++            BooleanSetting.of("borneo_ban_from_join_requests", false);
++
+     /** Hides the floating compose button in the chat list. */
+     public static final BooleanSetting hideChatListFab =
+             BooleanSetting.of("borneo_hide_chatlist_fab", false);

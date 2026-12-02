@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Twenty-two patches: nineteen switches under **Settings → BorneoGram**, plus one performance backport with no switch and two display tweaks from Momogram. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Twenty-four patches: twenty-one switches under **Settings → BorneoGram**, plus one performance backport with no switch. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -28,8 +28,10 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 20 | `20-group-thousands.patch` | 3 | Full counts with thousands separators instead of K/M |
 | 21 | `21-hide-chatlist-fab.patch` | 2 | Hides the chat-list compose button |
 | 22 | `22-hide-message-side-buttons.patch` | 2 | Hides the media message side buttons |
+| 23 | `23-share-without-caption.patch` | 3 | Adds "Send without caption" to the share sheet |
+| 24 | `24-ban-from-join-requests.patch` | 2 | Adds a Ban button to join requests |
 
-Verified: `22/22 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **41/41 patches stack with 0 conflict**. Fourteen patches (`01`, `02`, `04`, `11`–`22`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `24/24 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **43/43 patches stack with 0 conflict**. Fifteen patches (`01`, `02`, `04`, `11`–`24`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -52,6 +54,8 @@ Verified: `22/22 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, 
 | Full numbers, no K/M | `borneo_group_thousands` | off | Momogram `0217a8a68` |
 | Hide chat-list button | `borneo_hide_chatlist_fab` | off | Momogram `d8de1e078` |
 | Hide message side buttons | `borneo_hide_message_side_buttons` | off | Momogram `582c27783` |
+| Share without caption | `borneo_share_without_caption` | off | Momogram `53caa997e` |
+| Ban from join requests | `borneo_ban_from_join_requests` | off | Momogram `7cf482b80` |
 | Start new chats as secret | `borneo_prefer_secret_chats` | off | MG `4b6d6c5f6` |
 | Readable by screen readers | `borneo_secret_chat_accessibility` | off | MG `c04c0cc1a` |
 
@@ -77,6 +81,8 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 - **Full numbers** — `LocaleController.formatShortNumber` returns `formatNumber(number, ',')` instead of rounding to 1.2K/3.4M.
 - **Hide chat-list button** — `updateFloatingButtonVisibility` treats the FAB as hidden; the search and folder conditions are unchanged.
 - **Hide message side buttons** — `ChatMessageCell.drawSideButton` returns early except for draw states 4 and 5 (go-to-discussion and share), matching the Momogram commit.
+- **Share without caption** — adds a third entry to the share sheet's send menu that forwards with `hideCaption=true`, mirroring `sendInternal(withSound, withCaption)`. Text and comment sending is unchanged.
+- **Ban from join requests** — adds a Ban button next to Approve/Dismiss in the join-request list. It sends `channels.editBanned` with the full restriction set, then hides the request and shows a bulletin. Only rendered while the switch is on, so the list is unchanged by default.
 - **Readable by screen readers** — replaces the `currentEncryptedChat != null` gates with `hideMessagesFromAccessibility()`, plus an `onResume` hook. Enabling it means every accessibility service, not only the screen reader, can read decrypted text.
 
 ## Deliberate simplifications

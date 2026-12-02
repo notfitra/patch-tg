@@ -21,3 +21,5 @@
 20-group-thousands.patch
 21-hide-chatlist-fab.patch
 22-hide-message-side-buttons.patch
+23-share-without-caption.patch
+24-ban-from-join-requests.patch

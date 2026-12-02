@@ -7,12 +7,12 @@ Patch set and analysis for BorneoGram. Patch files here are prepared for review;
 - `walkthrough.md` — append-only record of actions, checks, results, and open items.
 - `patches/inugram/` — Wave A: 9 lifecycle-cleanup patches (stack 9/9).
 - `patches/mercurygram/` — Wave M: 10 Mercurygram commits that apply cleanly (stack 10/10).
-- `patches/borneo/` — Wave BM: 22 patches adding the **BorneoGram** settings screen with nineteen toggles, plus one performance backport (stack 22/22).
+- `patches/borneo/` — Wave BM: 24 patches adding the **BorneoGram** settings screen with twenty-one toggles, plus one performance backport (stack 24/24).
 - `waves/` — batch manifests: which patches go together, in what order.
 - `tools/inventory.py` — donor inventory (`apply --check` + donor-only symbol scan).
 - `tools/check_batch.py` — batch conflict test in a scratch copy; target stays read-only.
 
-All 41 patches across the three waves stack together with `0 conflict`.
+All 43 patches across the three waves stack together with `0 conflict`.
 
 ```sh
 cd /path/to/patch-tg
@@ -21,6 +21,6 @@ python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/me
 python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/borneo --list waves/wave-bm.txt
 ```
 
-Wave BM adds Settings → **BorneoGram** with nineteen switches: hide Premium promo and character counter (on by default), plus hide translate bar, hide stories, disable motion photos, disable AI text editor, disable AI summaries, keep drafts local, confirm t.me links, open links in browser, disable global search, disable proximity sensor, strip tracking parameters, split sticker permissions, start new chats as secret, secret chats readable by screen readers, full numbers instead of K/M, hide the chat-list button, and hide message side buttons (all off by default). Values persist in the app's existing preferences.
+Wave BM adds Settings → **BorneoGram** with twenty-one switches: hide Premium promo and character counter (on by default), plus hide translate bar, hide stories, disable motion photos, disable AI text editor, disable AI summaries, keep drafts local, confirm t.me links, open links in browser, disable global search, disable proximity sensor, strip tracking parameters, split sticker permissions, start new chats as secret, secret chats readable by screen readers, full numbers instead of K/M, hide the chat-list button, hide message side buttons, share without caption, and ban from join requests (all off by default). Values persist in the app's existing preferences.
 
 Scope: patch preparation only. BorneoGram is kept read-only, and Android build, device tests, and heap profiling are left for the user's machine.
