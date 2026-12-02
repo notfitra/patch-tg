@@ -1,0 +1,136 @@
+Subject: [PATCH] BorneoGram: allow up to eight accounts without Premium
+
+---
+diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
+index edab4e2..6430a1d 100644
+--- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
++++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
+@@ -152,9 +152,18 @@ ConnectionsManager& ConnectionsManager::getInstance(int32_t instanceNum) {
+             static ConnectionsManager instance3(3);
+             return instance3;
+         case 4:
+-        default:
+             static ConnectionsManager instance4(4);
+             return instance4;
++        case 5:
++            static ConnectionsManager instance5(5);
++            return instance5;
++        case 6:
++            static ConnectionsManager instance6(6);
++            return instance6;
++        case 7:
++        default:
++            static ConnectionsManager instance7(7);
++            return instance7;
+     }
+ }
+ 
+diff --git a/TMessagesProj/jni/tgnet/Defines.h b/TMessagesProj/jni/tgnet/Defines.h
+index 19b7591..109e7f6 100644
+--- a/TMessagesProj/jni/tgnet/Defines.h
++++ b/TMessagesProj/jni/tgnet/Defines.h
+@@ -28,7 +28,7 @@
+ #define DOWNLOAD_CONNECTIONS_COUNT 8
+ #define UPLOAD_CONNECTIONS_COUNT 8
+ #define CONNECTION_BACKGROUND_KEEP_TIME 10000
+-#define MAX_ACCOUNT_COUNT 5
++#define MAX_ACCOUNT_COUNT 8
+ #define USE_DELEGATE_HOST_RESOLVE
+ 
+ #define USE_IPV4_ONLY 0
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java
+index 3abf799..73e34c2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java
+@@ -26,7 +26,7 @@ public class UserConfig extends BaseController {
+ 
+     public static int selectedAccount;
+     public final static int MAX_ACCOUNT_DEFAULT_COUNT = 3;
+-    public final static int MAX_ACCOUNT_COUNT = 4;
++    public final static int MAX_ACCOUNT_COUNT = 8;
+ 
+     private final Object sync = new Object();
+     private volatile boolean configLoaded;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index 0d4dc6e..928afee 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -33,6 +33,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_HIDE_SIDE_BUTTONS = 19;
+     private static final int ID_SHARE_WITHOUT_CAPTION = 20;
+     private static final int ID_BAN_JOIN_REQUESTS = 21;
++    private static final int ID_UNLOCK_ACCOUNTS = 22;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -68,6 +69,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.shareWithoutCaption.get()));
+         items.add(UItem.asCheck(ID_BAN_JOIN_REQUESTS, "Ban from join requests")
+                 .setChecked(BorneoSettings.banFromJoinRequests.get()));
++        items.add(UItem.asCheck(ID_UNLOCK_ACCOUNTS, "Allow eight accounts")
++                .setChecked(BorneoSettings.unlockEightAccounts.get()));
+         items.add(UItem.asShadow("Hides the Premium, Business and Gift rows; shows the message length above the input; keeps the translate bar out of view. Purchased features and chat-menu translation keep working."));
+ 
+         items.add(UItem.asHeader("Privacy"));
+@@ -112,6 +115,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_HIDE_SIDE_BUTTONS: BorneoSettings.hideMessageSideButtons.toggle(); break;
+             case ID_SHARE_WITHOUT_CAPTION: BorneoSettings.shareWithoutCaption.toggle(); break;
+             case ID_BAN_JOIN_REQUESTS: BorneoSettings.banFromJoinRequests.toggle(); break;
++            case ID_UNLOCK_ACCOUNTS: BorneoSettings.unlockEightAccounts.toggle(); break;
+             case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
+             case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
+             case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
+index 89793ff..d76b61d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
+@@ -142,7 +142,7 @@ public class LogoutActivity extends BaseFragment {
+                         }
+                     }
+                 }
+-                if (!UserConfig.hasPremiumOnAccounts()) {
++                if (!UserConfig.hasPremiumOnAccounts() && !org.telegram.utils.settings.BorneoSettings.unlockEightAccounts.get()) {
+                     freeAccounts -= (UserConfig.MAX_ACCOUNT_COUNT - UserConfig.MAX_ACCOUNT_DEFAULT_COUNT);
+                 }
+                 if (freeAccounts > 0 && availableAccount != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+index da9d746..81f5564 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+@@ -673,7 +673,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+                         }
+                     }
+                 }
+-                if (!UserConfig.hasPremiumOnAccounts()) {
++                if (!UserConfig.hasPremiumOnAccounts() && !org.telegram.utils.settings.BorneoSettings.unlockEightAccounts.get()) {
+                     freeAccounts -= (UserConfig.MAX_ACCOUNT_COUNT - UserConfig.MAX_ACCOUNT_DEFAULT_COUNT);
+                 }
+                 if (freeAccounts > 0 && availableAccount != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java
+index 3985d89..49642b9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java
+@@ -481,7 +481,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
+                     }
+                 }
+             }
+-            if (!UserConfig.hasPremiumOnAccounts()) {
++            if (!UserConfig.hasPremiumOnAccounts() && !org.telegram.utils.settings.BorneoSettings.unlockEightAccounts.get()) {
+                 freeAccounts -= (UserConfig.MAX_ACCOUNT_COUNT - UserConfig.MAX_ACCOUNT_DEFAULT_COUNT);
+             }
+             if (freeAccounts > 0 && availableAccount != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 3cff563..e032396 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -69,6 +69,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting hideMessageSideButtons =
+             BooleanSetting.of("borneo_hide_message_side_buttons", false);
+ 
++    /** Allows up to eight accounts without Premium (the array size is compile-time). */
++    public static final BooleanSetting unlockEightAccounts =
++            BooleanSetting.of("borneo_unlock_eight_accounts", false);
++
+     /** Adds a "Send without caption" entry to the share sheet. */
+     public static final BooleanSetting shareWithoutCaption =
+             BooleanSetting.of("borneo_share_without_caption", false);

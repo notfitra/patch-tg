@@ -409,7 +409,7 @@ Ukuran di bawah adalah jumlah berkas yang disentuh commit aslinya; makin banyak,
 
 ## 11. Port manual dengan toggle di dalam app
 
-Wave BM kini berisi **24 patch** dan **21 toggle** di layar **BorneoGram** (Settings → BorneoGram). Sepuluh ditulis dari Mercurygram, empat memakai versi Inugram yang lebih murah, satu mengadaptasi ide Momogram, sisanya infrastruktur.
+Wave BM kini berisi **25 patch** dan **22 toggle** di layar **BorneoGram** (Settings → BorneoGram). Sepuluh ditulis dari Mercurygram, empat memakai versi Inugram yang lebih murah, satu mengadaptasi ide Momogram, sisanya infrastruktur.
 
 | Patch | Asal | Isi | Default |
 |---|---|---|---|
@@ -437,6 +437,7 @@ Wave BM kini berisi **24 patch** dan **21 toggle** di layar **BorneoGram** (Sett
 | `22-hide-message-side-buttons` | Momogram `582c27783` | Tombol samping pada media disembunyikan | mati |
 | `23-share-without-caption` | Momogram `53caa997e` | Entri "Send without caption" di share sheet | mati |
 | `24-ban-from-join-requests` | Momogram `7cf482b80` | Tombol Ban di daftar join request | mati |
+| `25-unlock-eight-accounts` | Inugram `multi-account`, MG `2bf58edb1` | Batas akun 8 dan gate Premium dilewati | mati |
 
 Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi atau perilaku tautan bersifat opt-in agar instalasi baru tetap seperti upstream sampai pengguna membuka layar itu.
 
@@ -452,12 +453,24 @@ Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi a
 ### 11.2 Verifikasi
 
 - `apply --check` kesepuluh patch berurutan: lolos.
-- Wave BM: `24/24 stacked, 0 conflict, 0 external refs`; lima belas patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
-- Ketiga wave (9 + 10 + 24 = 43 patch): `43/43 stacked, 0 conflict`.
+- Wave BM: `25/25 stacked, 0 conflict, 0 external refs`; enam belas patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
+- Ketiga wave (9 + 10 + 25 = 44 patch): `44/44 stacked, 0 conflict`.
 - Isi hasil terapan diperiksa di scratch: draft 1, open-links 4, accessibility 4 + helper, translate 2 + metode controller, secret compose 1, internal links 2 berkas, stories 3, motion photos 4, global search 1, proximity 1, URL cleaner 5 titik + kelas 323 baris, tombol AI 3 + cabang ringkasan 3, ringkasan Instant View 1, 15 baris centang, 15 setting.
 - **Kompilasi belum dijalankan**; tidak ada JDK/Gradle/SDK. Uji perangkat masih perlu untuk sinkronisasi draft dua perangkat, TalkBack pada secret chat, dan perilaku bar terjemahan.
 
-### 11.3 Yang belum diport dan alasannya
+### 11.3 Cakupan: instalasi, bukan per akun
+
+Semua switch disimpan lewat `BorneoSettings` → `BooleanSetting` → preferensi `mainconfig`, jadi **berlaku untuk seluruh instalasi**, bukan per akun seperti `MgAccountConfig` milik Mercurygram.
+
+Kalau ingin per akun, yang perlu diubah:
+
+1. `BorneoSettings` membaca preferensi akun (`userconfig`/`userconfig1..7`) dengan fallback ke nilai global.
+2. Getter menerima indeks akun, dan 22 titik panggil memakai `UserConfig.selectedAccount` atau akun pemilik layar.
+3. Layar BorneoGram menampilkan nilai akun yang sedang aktif, dan menulis ke preferensi akun itu.
+
+Itu refactor tersendiri; belum dikerjakan.
+
+### 11.4 Yang belum diport dan alasannya
 
 - **Tab All Chats** (MG `f6060dba9`) — dicoba lalu dihentikan: 13.4.0 tidak punya `FilterTabsView.showAllChatsTab` maupun `selectTabWithStableId`, dan cabang tanpa folder mereset `viewPages[0].selectedType` ke `filterTabsView.getDefaultTabId()` yang mengandaikan tab default ada. Menyembunyikannya harus mengubah paging folder, id tab, dan fallback itu sekaligus, lalu diverifikasi di perangkat.
 - **Folder awal saat buka app** (MG `9d284c46f`) — juga dibangun di tab bar pra-13.4; butuh lookup stable id, penyimpanan id folder, dan hook peluncuran.

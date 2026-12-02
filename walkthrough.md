@@ -360,3 +360,25 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 
 - Tombol Ban memakai larangan penuh (view_messages, send_*, embed_links, pin, polls, invite, change_info). Perlu uji di grup nyata.
 - `SendWithoutCaption` tidak ada di strings 13.4.0, jadi labelnya literal.
+
+## 2026-12-02 20:52 CET — batas 8 akun dengan toggle; cakupan switch dicatat
+
+### Tindakan
+
+1. `25-unlock-eight-accounts.patch` (delapan berkas):
+   - `UserConfig.MAX_ACCOUNT_COUNT` 4 → 8; `MAX_ACCOUNT_DEFAULT_COUNT` tetap 3.
+   - `jni/tgnet/Defines.h` 5 → 8; `ConnectionsManager.cpp` menambah instance 5–7.
+   - Gate Premium pada `MainTabsActivity`, `UserInfoActivity`, `LogoutActivity` dilewati saat `unlockEightAccounts` menyala.
+   - Satu `BooleanSetting` dan baris centang; total 22 setting dan 22 baris.
+2. `feature-client.md` §11.3 baru: mencatat bahwa seluruh switch bersifat instalasi, bukan per akun, dan langkah konversinya.
+
+### Verifikasi
+
+- Wave BM: `25/25 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 25 = 44): `44/44 stacked, 0 conflict`.
+- Isi terapan: `MAX_ACCOUNT_COUNT = 8` di Java dan `Defines.h`, gate di tiga layar, 22 baris centang.
+- **Kompilasi belum dijalankan**, dan build native wajib karena `Defines.h`/`ConnectionsManager.cpp` berubah.
+
+### Catatan
+
+- Ukuran array akun adalah compile-time, jadi menaikkan batas tidak bisa dimatikan saat runtime; yang bisa di-toggle adalah izin menambah akun keempat sampai kedelapan.

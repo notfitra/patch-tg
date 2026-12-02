@@ -23,3 +23,4 @@
 22-hide-message-side-buttons.patch
 23-share-without-caption.patch
 24-ban-from-join-requests.patch
+25-unlock-eight-accounts.patch
