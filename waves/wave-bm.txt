@@ -49,3 +49,6 @@
 48-delete-after-send-menu.patch
 49-system-font.patch
 50-no-link-previews.patch
+51-chat-default-permissions.patch
+52-long-tap-mention.patch
+53-show-seconds.patch

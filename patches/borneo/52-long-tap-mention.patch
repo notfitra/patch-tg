@@ -1,0 +1,122 @@
+Subject: [PATCH] BorneoGram: chat: edit a mention on long press
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index 0354039b0..afeac581b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -51,6 +51,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_BLOCKWIDGETS = 37;
+     private static final int ID_SYSTEMFONT = 38;
+     private static final int ID_NOLINKPREVIEWS = 39;
++    private static final int ID_LONGTAPMENTION = 40;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -141,6 +142,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.systemFont.get()));
+         items.add(UItem.asCheck(ID_NOLINKPREVIEWS, "Never fetch link previews")
+                 .setChecked(BorneoSettings.disableLinkPreviews.get()));
++        items.add(UItem.asCheck(ID_LONGTAPMENTION, "Edit a mention on long press")
++                .setChecked(BorneoSettings.longTapMention.get()));
+ 
+         items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
+ 
+@@ -192,6 +195,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_HIDEBOTTOMTABS: BorneoSettings.hideBottomTabs.toggle(); break;
+             case ID_NOJOINDISCUSS: BorneoSettings.noJoinDiscuss.toggle(); break;
+             case ID_NOLINKPREVIEWS: BorneoSettings.disableLinkPreviews.toggle(); break;
++            case ID_LONGTAPMENTION: BorneoSettings.longTapMention.toggle(); break;
+             case ID_SYSTEMFONT:
+                 BorneoSettings.systemFont.toggle();
+                 org.telegram.messenger.AndroidUtilities.clearTypefaceCache();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 22d5a510a..82ca4b1b0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -124,6 +124,8 @@ import androidx.dynamicanimation.animation.FloatValueHolder;
+ import androidx.dynamicanimation.animation.SpringAnimation;
+ import androidx.dynamicanimation.animation.SpringForce;
+ 
++import org.telegram.ui.Components.URLSpanUserMention;
++import org.telegram.ui.Components.EditTextBoldCursor;
+ import org.telegram.utils.settings.BorneoSettings;
+ import org.telegram.ui.Components.blur3.capture.IBlur3Capture;
+ 
+@@ -7644,7 +7646,7 @@ public class ChatActivity extends BaseFragment implements
+             }
+         });
+         mentionContainer.getListView().setOnItemLongClickListener((view, position) -> {
+-            if (getParentActivity() == null || !mentionContainer.getAdapter().isLongClickEnabled()) {
++            if (getParentActivity() == null) {
+                 return false;
+             }
+             if (position == 0 || mentionContainer.getAdapter().isBannedInline()) {
+@@ -7652,6 +7654,14 @@ public class ChatActivity extends BaseFragment implements
+             }
+             position--;
+             Object object = mentionContainer.getAdapter().getItem(position);
++            if (object instanceof TLRPC.User) {
++                int start = mentionContainer.getAdapter().getResultStartPosition();
++                int len = mentionContainer.getAdapter().getResultLength();
++                return maybeHandleMentionLongTap(chatActivityEnterView, (TLRPC.User) object, start, len);
++            }
++            if (!mentionContainer.getAdapter().isLongClickEnabled()) {
++                return false;
++            }
+             if (object instanceof MentionsAdapter.EphemeralCommand) {
+                 MentionsAdapter.EphemeralCommand ephemeralCommand = (MentionsAdapter.EphemeralCommand) object;
+                 if (mentionContainer.getAdapter().isBotCommands()) {
+@@ -49169,4 +49179,36 @@ public class ChatActivity extends BaseFragment implements
+         keys.add(Theme.key_actionBarDefaultTitle);
+         keys.add(Theme.key_actionBarDefaultIcon);
+     }
++
++    /** Long-pressing a mention opens a small editor that inserts the mention as a link. */
++    private boolean maybeHandleMentionLongTap(ChatActivityEnterView enterView, TLRPC.User user, int start, int len) {
++        if (!BorneoSettings.longTapMention.get(currentAccount)) {
++            return false;
++        }
++        if (enterView == null || user == null || user.bot_inline_placeholder != null || getParentActivity() == null) {
++            return false;
++        }
++        final android.widget.EditText input = new android.widget.EditText(getParentActivity());
++        input.setText(org.telegram.messenger.UserObject.getUserName(user));
++        input.setSingleLine(true);
++        final android.widget.FrameLayout container = new android.widget.FrameLayout(getParentActivity());
++        final int pad = AndroidUtilities.dp(24);
++        container.setPadding(pad, AndroidUtilities.dp(8), pad, 0);
++        container.addView(input, android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT);
++        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
++                .setTitle("Insert mention")
++                .setView(container)
++                .setPositiveButton(LocaleController.getString(R.string.OK), (dialog, which) -> {
++                    final String text = input.getText().toString().trim();
++                    if (text.isEmpty()) {
++                        return;
++                    }
++                    final SpannableString spannable = new SpannableString(text + " ");
++                    spannable.setSpan(new URLSpanUserMention("" + user.id, 3), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
++                    enterView.replaceWithText(start, len, spannable, false);
++                })
++                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
++                .show();
++        return true;
++    }
+ }
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index e46f7b0a1..564a334fa 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -170,6 +170,11 @@ public final class BorneoSettings {
+     public static final org.telegram.utils.settings.BorneoSetting disableLinkPreviews =
+             new org.telegram.utils.settings.BorneoSetting("borneo_disable_link_previews", false);
+ 
++
++    /** Long-pressing a mention inserts it through a small editor. */
++    public static final org.telegram.utils.settings.BorneoSetting longTapMention =
++            new org.telegram.utils.settings.BorneoSetting("borneo_long_tap_mention", false);
++
+     private BorneoSettings() {
+     }
+ }

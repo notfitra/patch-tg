@@ -1,0 +1,62 @@
+Subject: [PATCH] BorneoGram: timestamps: show seconds
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+index 0d8cd4a85..babefba86 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+@@ -82,6 +82,9 @@ public class LocaleController {
+ 
+     private volatile FastDateFormat formatterDay;
+     public FastDateFormat getFormatterDay() {
++        if (org.telegram.utils.settings.BorneoSettings.showSeconds.get()) {
++            return getFormatterDayWithSeconds();
++        }
+         if (formatterDay == null) {
+             synchronized (this) {
+                 if (formatterDay == null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index afeac581b..d7a86d0eb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -52,6 +52,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_SYSTEMFONT = 38;
+     private static final int ID_NOLINKPREVIEWS = 39;
+     private static final int ID_LONGTAPMENTION = 40;
++    private static final int ID_SHOWSECONDS = 41;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -144,6 +145,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.disableLinkPreviews.get()));
+         items.add(UItem.asCheck(ID_LONGTAPMENTION, "Edit a mention on long press")
+                 .setChecked(BorneoSettings.longTapMention.get()));
++        items.add(UItem.asCheck(ID_SHOWSECONDS, "Show seconds in timestamps")
++                .setChecked(BorneoSettings.showSeconds.get()));
+ 
+         items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
+ 
+@@ -196,6 +199,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_NOJOINDISCUSS: BorneoSettings.noJoinDiscuss.toggle(); break;
+             case ID_NOLINKPREVIEWS: BorneoSettings.disableLinkPreviews.toggle(); break;
+             case ID_LONGTAPMENTION: BorneoSettings.longTapMention.toggle(); break;
++            case ID_SHOWSECONDS: BorneoSettings.showSeconds.toggle(); break;
+             case ID_SYSTEMFONT:
+                 BorneoSettings.systemFont.toggle();
+                 org.telegram.messenger.AndroidUtilities.clearTypefaceCache();
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 564a334fa..2759f8c36 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -175,6 +175,11 @@ public final class BorneoSettings {
+     public static final org.telegram.utils.settings.BorneoSetting longTapMention =
+             new org.telegram.utils.settings.BorneoSetting("borneo_long_tap_mention", false);
+ 
++
++    /** Shows seconds in chat timestamps. */
++    public static final org.telegram.utils.settings.BorneoSetting showSeconds =
++            new org.telegram.utils.settings.BorneoSetting("borneo_show_seconds", false);
++
+     private BorneoSettings() {
+     }
+ }

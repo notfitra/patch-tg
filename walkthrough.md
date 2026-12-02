@@ -541,3 +541,39 @@ Jadi dipakai pola yang sama seperti spoiler per chat: aksi menu ⋮ per chat yan
 - Ketiga wave (9 + 10 + 50 = 69): `69/69 stacked, 0 conflict`.
 - Isi terapan: `BorneoSystemFont` dan `BorneoLinkPreview` ada, guard `suppressed(currentAccount)` di tiga berkas, 39 `BorneoSetting`.
 - **Kompilasi belum dijalankan.** BorneoGram bersih.
+
+## 2026-12-03 00:10 CET — tiga kandidat terakhir (patch 51–53)
+
+### 51 — izin default grup (`ChatUsersActivity`)
+
+Patch `18` dulu hanya membawa bagian `ChatRightsEditActivity` dari MG `ab14b6c53`; `ChatUsersActivity` (layar izin default grup) terlewat. Sekarang ditambahkan:
+
+- tiga baris baru (GIFs, Games, Inline bots) hanya dibuat bila `borneo_split_sticker_permissions` menyala;
+- label baris "Stickers & GIFs" berubah jadi "Stickers" saat menyala, label lain memakai literal;
+- penghitung `x/10` menjadi `x/13`, `getSendMediaSelectedCount` menambah tiga flag, `isExpandableSendMediaRow` mencakup baris baru.
+
+### 52 — sunting mention lewat tekan lama
+
+Inugram memakai `ChatHelper.maybeHandleMentionLongTap` + `showInputDialog` miliknya. Yang diport:
+
+- patch Inugram `feature/long-tap-mention-name` diterapkan apa adanya, lalu pemanggilan `ChatHelper.` diganti metode lokal `maybeHandleMentionLongTap`;
+- metodenya memakai `AlertDialog` + `EditText` biasa (bukan `showInputDialog` Inugram), mengisi nama pengguna, lalu menyisipkan `SpannableString` dengan `URLSpanUserMention("" + user.id, 3)` lewat `enterView.replaceWithText(start, len, spannable, false)`;
+- switch `borneo_long_tap_mention`, default mati.
+
+Catatan: `ChatActivityEnterView.editField` tidak ada di 13.4.0 (namanya `messageEditText`), jadi pemeriksaan `editField` dari Inugram dibuang.
+
+### 53 — detik di timestamp
+
+BorneoGram sudah punya `LocaleController.getFormatterDayWithSeconds()`, jadi cukup mengembalikan formatter itu dari `getFormatterDay()` saat `borneo_show_seconds` menyala.
+
+### Tidak jadi
+
+- `seekable-gifs`: butuh `PhotoViewerHelper.gifAsVideo()` dan konstruktor `VideoPlayer(boolean, boolean)` yang tidak ada di 13.4.0 — bukan port kecil.
+- `disable-rounding`: tidak ada patch bernama itu di `inugram/patches/feature`; yang ada `round-recorder`, isinya lain.
+
+### Verifikasi
+
+- Wave BM: `53/53 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 53 = 72): `72/72 stacked, 0 conflict`.
+- Isi terapan: guard `splitStickerPermissions` 4 titik di `ChatUsersActivity`, `maybeHandleMentionLongTap` 2 titik di `ChatActivity`, `showSeconds` di `LocaleController` dan layar; 41 `BorneoSetting`.
+- **Kompilasi belum dijalankan.** BorneoGram bersih.

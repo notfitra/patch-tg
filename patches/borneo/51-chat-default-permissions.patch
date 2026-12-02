@@ -1,0 +1,114 @@
+Subject: [PATCH] BorneoGram: groups: split the default sticker permissions
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
+index 57f25bf7a..bb6eac6e8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
+@@ -39,6 +39,7 @@ import androidx.recyclerview.widget.DiffUtil;
+ import androidx.recyclerview.widget.LinearLayoutManager;
+ import androidx.recyclerview.widget.RecyclerView;
+ 
++import org.telegram.utils.settings.BorneoSettings;
+ import org.telegram.messenger.AndroidUtilities;
+ import org.telegram.messenger.AnimationNotificationsLocker;
+ import org.telegram.messenger.BotWebViewVibrationEffect;
+@@ -144,6 +145,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+     private int sendMediaPhotosRow;
+     private int sendMediaVideosRow;
+     private int sendMediaStickerGifsRow;
++    private int sendMediaGifsRow;
++    private int sendMediaGamesRow;
++    private int sendMediaInlineRow;
+     private int sendMediaMusicRow;
+     private int sendMediaFilesRow;
+     private int sendMediaVoiceMessagesRow;
+@@ -390,6 +394,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+         sendMediaPhotosRow = -1;
+         sendMediaVideosRow = -1;
+         sendMediaStickerGifsRow = -1;
++        sendMediaGifsRow = -1;
++        sendMediaGamesRow = -1;
++        sendMediaInlineRow = -1;
+         sendMediaMusicRow = -1;
+         sendMediaFilesRow = -1;
+         sendMediaVoiceMessagesRow = -1;
+@@ -412,6 +419,11 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+                     sendMediaPhotosRow = rowCount++;
+                     sendMediaVideosRow = rowCount++;
+                     sendMediaStickerGifsRow = rowCount++;
++                    if (BorneoSettings.splitStickerPermissions.get(currentAccount)) {
++                        sendMediaGifsRow = rowCount++;
++                        sendMediaGamesRow = rowCount++;
++                        sendMediaInlineRow = rowCount++;
++                    }
+                     sendMediaMusicRow = rowCount++;
+                     sendMediaFilesRow = rowCount++;
+                     sendMediaVoiceMessagesRow = rowCount++;
+@@ -872,7 +884,17 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+                     } else if (position == sendMediaVideosRow) {
+                         defaultBannedRights.send_videos = !defaultBannedRights.send_videos;
+                     } else if (position == sendMediaStickerGifsRow) {
+-                        defaultBannedRights.send_stickers = defaultBannedRights.send_games = defaultBannedRights.send_gifs = defaultBannedRights.send_inline = !defaultBannedRights.send_stickers;
++                        if (BorneoSettings.splitStickerPermissions.get(currentAccount)) {
++                            defaultBannedRights.send_stickers = !defaultBannedRights.send_stickers;
++                        } else {
++                            defaultBannedRights.send_stickers = defaultBannedRights.send_games = defaultBannedRights.send_gifs = defaultBannedRights.send_inline = !defaultBannedRights.send_stickers;
++                        }
++                    } else if (position == sendMediaGifsRow) {
++                        defaultBannedRights.send_gifs = !defaultBannedRights.send_gifs;
++                    } else if (position == sendMediaGamesRow) {
++                        defaultBannedRights.send_games = !defaultBannedRights.send_games;
++                    } else if (position == sendMediaInlineRow) {
++                        defaultBannedRights.send_inline = !defaultBannedRights.send_inline;
+                     } else if (position == sendMediaMusicRow) {
+                         defaultBannedRights.send_audios = !defaultBannedRights.send_audios;
+                     } else if (position == sendMediaFilesRow) {
+@@ -3682,7 +3704,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+                     } else if (position == sendMediaRow) {
+                         int sentMediaCount = getSendMediaSelectedCount();
+                         checkCell.setTextAndCheck(getString("UserRestrictionsSendMedia", R.string.UserRestrictionsSendMedia), sentMediaCount > 0, true, animated);
+-                        checkCell.setCollapseArrow(String.format(Locale.US, "%d/10", sentMediaCount), !sendMediaExpanded, new Runnable() {
++                        checkCell.setCollapseArrow(String.format(Locale.US, BorneoSettings.splitStickerPermissions.get(currentAccount) ? "%d/13" : "%d/10", sentMediaCount), !sendMediaExpanded, new Runnable() {
+                             @Override
+                             public void run() {
+                                 boolean checked = !checkCell.isChecked();
+@@ -3765,7 +3787,13 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+                     } else if (position == sendMediaVideosRow) {
+                         checkBoxCell.setText(getString("SendMediaPermissionVideos", R.string.SendMediaPermissionVideos), "", !defaultBannedRights.send_videos, true, animated);
+                     } else if (position == sendMediaStickerGifsRow) {
+-                        checkBoxCell.setText(getString("SendMediaPermissionStickersGifs", R.string.SendMediaPermissionStickersGifs), "", !defaultBannedRights.send_stickers, true, animated);
++                        checkBoxCell.setText(BorneoSettings.splitStickerPermissions.get(currentAccount) ? "Stickers" : getString("SendMediaPermissionStickersGifs", R.string.SendMediaPermissionStickersGifs), "", !defaultBannedRights.send_stickers, true, animated);
++                    } else if (position == sendMediaGifsRow) {
++                        checkBoxCell.setText("GIFs", "", !defaultBannedRights.send_gifs, true, animated);
++                    } else if (position == sendMediaGamesRow) {
++                        checkBoxCell.setText("Games", "", !defaultBannedRights.send_games, true, animated);
++                    } else if (position == sendMediaInlineRow) {
++                        checkBoxCell.setText("Inline bots", "", !defaultBannedRights.send_inline, true, animated);
+                     } else if (position == sendMediaMusicRow) {
+                         checkBoxCell.setText(getString("SendMediaPermissionMusic", R.string.SendMediaPermissionMusic), "", !defaultBannedRights.send_audios, true, animated);
+                     } else if (position == sendMediaFilesRow) {
+@@ -3894,6 +3922,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+ 
+     private boolean isExpandableSendMediaRow(int position) {
+         return position == sendMediaPhotosRow || position == sendMediaVideosRow || position == sendMediaStickerGifsRow ||
++                position == sendMediaGifsRow || position == sendMediaGamesRow || position == sendMediaInlineRow ||
+                 position == sendMediaMusicRow || position == sendMediaFilesRow || position == sendMediaVoiceMessagesRow ||
+                 position == sendReactionsRow ||
+                 position == sendMediaVideoMessagesRow || position == sendMediaEmbededLinksRow || position == sendPollsRow;
+@@ -4071,6 +4100,15 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+         if (!bannedRights.send_stickers) {
+             i++;
+         }
++        if (!bannedRights.send_gifs) {
++            i++;
++        }
++        if (!bannedRights.send_games) {
++            i++;
++        }
++        if (!bannedRights.send_inline) {
++            i++;
++        }
+         if (!bannedRights.send_audios) {
+             i++;
+         }

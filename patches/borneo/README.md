@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Fifty patches: thirty-nine switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Fifty-three patches: forty-one switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -56,8 +56,11 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 48 | `48-delete-after-send-menu.patch` | 1 | Adds **Delete after send** to the chat's ⋮ menu |
 | 49 | `49-system-font.patch` | 4 | "Use the system font", with `BorneoSystemFont` and a typeface-cache clear |
 | 50 | `50-no-link-previews.patch` | 6 | "Never fetch link previews", via `BorneoLinkPreview` |
+| 51 | `51-chat-default-permissions.patch` | 1 | Splits the group default-permission row into Stickers / GIFs / Games / Inline bots |
+| 52 | `52-long-tap-mention.patch` | 3 | Long-press a mention to insert it through a small editor |
+| 53 | `53-show-seconds.patch` | 3 | Seconds in timestamps |
 
-Verified: `50/50 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **69/69 patches stack with 0 conflict**. Forty-one patches (`01`, `02`, `04`, `11`–`50`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `53/53 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **72/72 patches stack with 0 conflict**. Forty-four patches (`01`, `02`, `04`, `11`–`53`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -109,6 +112,8 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 | Block widget messages | `borneo_block_widgets` | off | [Momogram `4accddf7f`](https://github.com/im030/Momogram/commit/4accddf7f) |
 | Use the system font | `borneo_system_font` | off | [MG `77a5b5b37`](https://github.com/Mercurygram/Mercurygram/commit/77a5b5b37) |
 | Never fetch link previews | `borneo_disable_link_previews` | off | [MG `c007ceff1`](https://github.com/Mercurygram/Mercurygram/commit/c007ceff1) |
+| Edit a mention on long press | `borneo_long_tap_mention` | off | [Inugram `feature/long-tap-mention-name`](https://github.com/teidesu/inugram/blob/main/patches/feature/long-tap-mention-name.patch) |
+| Show seconds in timestamps | `borneo_show_seconds` | off | [Inugram `feature/show-seconds`](https://github.com/teidesu/inugram/blob/main/patches/feature/show-seconds.patch) |
 
 ### Not ported from this batch
 

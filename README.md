@@ -7,12 +7,12 @@ Patch set and analysis for BorneoGram. Patch files here are prepared for review;
 - [`walkthrough.md`](walkthrough.md) — append-only record of actions, checks, results, and open items.
 - [`patches/inugram/`](patches/inugram/) — Wave A: 9 lifecycle-cleanup patches (stack 9/9).
 - [`patches/mercurygram/`](patches/mercurygram/) — Wave M: 10 Mercurygram commits that apply cleanly (stack 10/10).
-- [`patches/borneo/`](patches/borneo/) — Wave BM: 50 patches adding the **BorneoGram** settings screen with thirty-nine per-account switches, one performance backport, and two per-chat actions (stack 50/50).
+- [`patches/borneo/`](patches/borneo/) — Wave BM: 53 patches adding the **BorneoGram** settings screen with forty-one per-account switches, one performance backport, and two per-chat actions (stack 53/53).
 - [`waves/`](waves/) — batch manifests: which patches go together, in what order.
 - [`tools/inventory.py`](tools/inventory.py) — donor inventory (`apply --check` + donor-only symbol scan).
 - [`tools/check_batch.py`](tools/check_batch.py) — batch conflict test in a scratch copy; target stays read-only.
 
-All 69 patches across the three waves stack together with `0 conflict`.
+All 72 patches across the three waves stack together with `0 conflict`.
 
 ```sh
 cd /path/to/patch-tg
