@@ -1,0 +1,28 @@
+Subject: [PATCH] BorneoGram: settings: the Chats switches actually toggle
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index 7f7966733..bbd10d8b3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -168,6 +168,20 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+             case ID_PREFER_SECRET_CHATS: BorneoSettings.preferSecretChats.toggle(); break;
+             case ID_SECRET_CHAT_ACCESSIBILITY: BorneoSettings.secretChatAccessibility.toggle(); break;
++            case ID_COPYPROFILENAME: BorneoSettings.copyProfileName.toggle(); break;
++            case ID_SELECTALLDIALOGS: BorneoSettings.selectAllDialogs.toggle(); break;
++            case ID_HASHTAGCHANNELTAB: BorneoSettings.hashtagChannelTab.toggle(); break;
++            case ID_KEEPPEERSEARCH: BorneoSettings.keepPeerSearch.toggle(); break;
++            case ID_JOINREQUESTCOUNT: BorneoSettings.joinRequestCount.toggle(); break;
++            case ID_REPLYLONGPRESS: BorneoSettings.replyLongPress.toggle(); break;
++            case ID_HQSTICKERS: BorneoSettings.hqStickers.toggle(); break;
++            case ID_USERDEEPLINK: BorneoSettings.userDeeplink.toggle(); break;
++            case ID_SELECTFAILEDMESSAGES: BorneoSettings.selectFailedMessages.toggle(); break;
++            case ID_SAVETODOWNLOADS: BorneoSettings.saveToDownloads.toggle(); break;
++            case ID_LOOPFOLDERS: BorneoSettings.loopFolders.toggle(); break;
++            case ID_SWITCHACCOUNTMENU: BorneoSettings.switchAccountMenu.toggle(); break;
++            case ID_HIDEBOTTOMTABS: BorneoSettings.hideBottomTabs.toggle(); break;
++            case ID_NOJOINDISCUSS: BorneoSettings.noJoinDiscuss.toggle(); break;
+             default: return;
+         }
+         listView.adapter.update(true);

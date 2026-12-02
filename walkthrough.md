@@ -469,3 +469,26 @@ Menulis ulang empat hal: Tab All Chats, pembersih tracking URL, pisah izin stike
 - Ketiga wave (9 + 10 + 43 = 62): `62/62 stacked, 0 conflict`.
 - Isi terapan: 36 `BorneoSetting`, 36 baris `asCheck`, `BorneoChatHelper` ada dengan 8 pemanggilan, guard `saveToDownloads` 2+3, `loopFolders` 2, `maybeAddAccountsToMenu` 2, `hideBottomTabs` 2.
 - **Kompilasi belum dijalankan.** BorneoGram bersih.
+
+## 2026-12-02 22:55 CET — blokir pesan widget + perbaikan switch mati (patch 44–45)
+
+### Temuan penting
+
+Saat memeriksa handler klik di `BorneoSettingsActivity` untuk menambah switch baru, ternyata **empat belas switch yang digambar oleh patch `28` dan `38` tidak punya `case` di `onClick`** — semuanya jatuh ke `default: return`, jadi baris tampil dan bisa ditekan tetapi nilainya tidak pernah berubah. Patch `28`/`38` hanya menambah `asCheck`, tidak menambah handler.
+
+### Tindakan
+
+1. `44-settings-clicks`: menambahkan `case` untuk ID 23–36 (sembilan switch Chats + lima switch Momogram), termasuk memanggil `WidgetMedia.onKillSwitch()` dan memposting `NotificationCenter.widgetBlockingChanged` untuk switch widget.
+2. `45-block-widgets` (Momogram `4accddf7f`, 6 berkas):
+   - kunci `borneo_block_widgets` + baris **Block widget messages** + handler;
+   - `MessageObject.isWidgetMediaBlocked()` dan lima titik pemakaian (`updateMessageText`, tipe pesan, `checkLayout`, `generateCaption`, `getDisplayRichMessage`);
+   - event `NotificationCenter.widgetBlockingChanged` + penanganan di `ChatActivity` yang me-reset layout pesan widget;
+   - `ChatMessageCell.isWidgetMessage()` mengembalikan false saat diblokir.
+3. Teks blokir memakai literal `"Widget blocked by BorneoGram"`, bukan string resource, sesuai konvensi proyek.
+
+### Verifikasi
+
+- Wave BM: `45/45 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 45 = 64): `64/64 stacked, 0 conflict`.
+- Isi terapan: 37 `BorneoSetting`, 37 baris `asCheck`, 37 `case ID_*`, `blockWidgets` 2 titik di `MessageObject`, 1 di `ChatMessageCell`.
+- **Kompilasi belum dijalankan.** BorneoGram bersih.

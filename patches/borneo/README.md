@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Forty-three patches: thirty-six switches under **Settings → BorneoGram**, per account, one performance backport, and one per-chat action. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Forty-five patches: thirty-seven switches under **Settings → BorneoGram**, per account, one performance backport, and one per-chat action. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -49,8 +49,10 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 41 | `41-switch-account-menu.patch` | 1 | Other accounts listed in the chat-list menu |
 | 42 | `42-hide-bottom-tabs.patch` | 1 | Bottom navigation bar hidden |
 | 43 | `43-no-join-discuss.patch` | 2 | Post in a discussion without joining, via `BorneoChatHelper` |
+| 44 | `44-settings-clicks.patch` | 1 | Wires the tap handlers for switches `23`–`36`, which `28` and `38` drew but never connected |
+| 45 | `45-block-widgets.patch` | 6 | Renders widget messages as a blocked notice |
 
-Verified: `43/43 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **62/62 patches stack with 0 conflict**. Thirty-four patches (`01`, `02`, `04`, `11`–`43`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified: `45/45 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **64/64 patches stack with 0 conflict**. Thirty-six patches (`01`, `02`, `04`, `11`–`45`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -99,6 +101,7 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 | Switch account from chat menu | `borneo_switch_account_menu` | off | [Momogram `5f8da0a37`](https://github.com/im030/Momogram/commit/5f8da0a37) |
 | Hide bottom tabs | `borneo_hide_bottom_tabs` | off | [Momogram `9a537bd2b`](https://github.com/im030/Momogram/commit/9a537bd2b) |
 | Post in discussion without joining | `borneo_no_join_discuss` | off | [Inugram `feature/no-join-discuss`](https://github.com/teidesu/inugram/blob/main/patches/feature/no-join-discuss.patch) |
+| Block widget messages | `borneo_block_widgets` | off | [Momogram `4accddf7f`](https://github.com/im030/Momogram/commit/4accddf7f) |
 
 ### Not ported from this batch
 

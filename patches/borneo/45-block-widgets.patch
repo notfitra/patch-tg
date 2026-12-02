@@ -1,0 +1,191 @@
+Subject: [PATCH] BorneoGram: chat: block widget messages
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+index d3f0e0483..1b6fe2eb4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+@@ -50,6 +50,7 @@ import androidx.annotation.NonNull;
+ import androidx.collection.LongSparseArray;
+ import androidx.core.graphics.ColorUtils;
+ 
++import org.telegram.utils.settings.BorneoSettings;
+ import org.telegram.PhoneFormat.PhoneFormat;
+ import org.telegram.messenger.browser.Browser;
+ import org.telegram.messenger.ringtone.RingtoneDataStore;
+@@ -4810,6 +4811,12 @@ public class MessageObject {
+     }
+ 
+     private void updateMessageText(AbstractMap<Long, TLRPC.User> users, AbstractMap<Long, TLRPC.Chat> chats, LongSparseArray<TLRPC.User> sUsers, LongSparseArray<TLRPC.Chat> sChats) {
++        if (isWidgetMediaBlocked()) {
++            messageText = "Widget blocked by BorneoGram";
++            messageTextShort = messageText;
++            messageTextForReply = messageText;
++            return;
++        }
+         TLRPC.User fromUser = null;
+         TLRPC.Chat fromChat = null;
+         if (messageOwner.from_id instanceof TLRPC.TL_peerUser) {
+@@ -6896,6 +6903,9 @@ public class MessageObject {
+                 type = TYPE_UNSUPPORTED;
+             } else if (isRestrictedMessage) {
+                 type = TYPE_TEXT;
++
++            } else if (isWidgetMediaBlocked()) {
++                type = TYPE_TEXT;
+             } else if (messageOwner.rich_message != null || getMedia(messageOwner) instanceof TLRPC.TL_messageMediaWidget) {
+                 type = TYPE_ARTICLE;
+ //                contentType = 9;
+@@ -7076,6 +7086,9 @@ public class MessageObject {
+     }
+ 
+     public boolean checkLayout() {
++        if (messageOwner != null && org.telegram.utils.twidget.WidgetMedia.isWidget(getMedia(messageOwner)) && (BorneoSettings.blockWidgets.get(currentAccount) != (type == TYPE_TEXT))) {
++            layoutCreated = false;
++        }
+         if (type != TYPE_TEXT && type != TYPE_EMOJIS && type != TYPE_ARTICLE || messageOwner.peer_id == null || messageText == null || messageText.length() == 0 && !isBotPendingDraft) {
+             return false;
+         }
+@@ -7884,6 +7897,10 @@ public class MessageObject {
+     }
+ 
+     public void generateCaption() {
++        if (isWidgetMediaBlocked()) {
++            caption = null;
++            return;
++        }
+         if (isRoundVideo()) return;
+         final boolean hideLinks = shouldHideLinks();
+         if (caption != null &&
+@@ -8966,7 +8983,14 @@ public class MessageObject {
+         }
+     }
+ 
++    private boolean isWidgetMediaBlocked() {
++        return BorneoSettings.blockWidgets.get(currentAccount) && messageOwner != null && org.telegram.utils.twidget.WidgetMedia.isWidget(getMedia(messageOwner));
++    }
++
+     public TL_iv.RichMessage getDisplayRichMessage() {
++        if (isWidgetMediaBlocked()) {
++            return null;
++        }
+         if (messageOwner == null) {
+             return null;
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationCenter.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationCenter.java
+index 12208d3ec..b3d35e401 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationCenter.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationCenter.java
+@@ -141,6 +141,7 @@ public class NotificationCenter {
+     public static final int didUpdateReactions = totalEvents++;
+     public static final int didUpdateExtendedMedia = totalEvents++;
+     public static final int didVerifyMessagesStickers = totalEvents++;
++    public static final int widgetBlockingChanged = totalEvents++;
+     public static final int scheduledMessagesUpdated = totalEvents++;
+     public static final int newSuggestionsAvailable = totalEvents++;
+     public static final int didLoadChatInviter = totalEvents++;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index bbd10d8b3..89d47c8c1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -48,6 +48,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_SWITCHACCOUNTMENU = 34;
+     private static final int ID_HIDEBOTTOMTABS = 35;
+     private static final int ID_NOJOINDISCUSS = 36;
++    private static final int ID_BLOCKWIDGETS = 37;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -132,6 +133,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideBottomTabs.get()));
+         items.add(UItem.asCheck(ID_NOJOINDISCUSS, "Post in discussion without joining")
+                 .setChecked(BorneoSettings.noJoinDiscuss.get()));
++        items.add(UItem.asCheck(ID_BLOCKWIDGETS, "Block widget messages")
++                .setChecked(BorneoSettings.blockWidgets.get()));
+ 
+         items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
+ 
+@@ -182,6 +185,13 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_SWITCHACCOUNTMENU: BorneoSettings.switchAccountMenu.toggle(); break;
+             case ID_HIDEBOTTOMTABS: BorneoSettings.hideBottomTabs.toggle(); break;
+             case ID_NOJOINDISCUSS: BorneoSettings.noJoinDiscuss.toggle(); break;
++            case ID_BLOCKWIDGETS:
++                BorneoSettings.blockWidgets.toggle();
++                if (BorneoSettings.blockWidgets.get()) {
++                    org.telegram.utils.twidget.WidgetMedia.onKillSwitch();
++                }
++                org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.widgetBlockingChanged);
++                break;
+             default: return;
+         }
+         listView.adapter.update(true);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 76dfe8a4d..816ad043f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -101,6 +101,7 @@ import androidx.core.content.ContextCompat;
+ import androidx.core.graphics.ColorUtils;
+ import androidx.core.math.MathUtils;
+ 
++import org.telegram.utils.settings.BorneoSettings;
+ import org.telegram.PhoneFormat.PhoneFormat;
+ import org.telegram.messenger.AccountInstance;
+ import org.telegram.messenger.AndroidUtilities;
+@@ -2388,6 +2389,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+ 
+     /** A widget message (messageMediaWidget) laid out as a rich message: the widget is its only block. */
+     private boolean isWidgetMessage() {
++        if (BorneoSettings.blockWidgets.get(currentAccount)) return false;
+         final RichMessageLayout layout = currentMessageObject.richLayout;
+         return currentMessageObject.type == MessageObject.TYPE_ARTICLE && layout != null
+             && layout.blocks.size() == 1 && layout.blocks.get(0) instanceof RichWidgetBlock;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index f4bd919dc..8bb22c185 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -2986,6 +2986,7 @@ public class ChatActivity extends BaseFragment implements
+             .add(NotificationCenter.savedReactionTagsUpdate)
+             .add(NotificationCenter.updateAllMessages)
+             .add(NotificationCenter.didUpdateExtendedMedia)
++            .add(NotificationCenter.widgetBlockingChanged)
+             .add(NotificationCenter.videoLoadingStateChanged)
+             .add(NotificationCenter.scheduledMessagesUpdated)
+             .add(NotificationCenter.diceStickersDidLoad)
+@@ -24530,6 +24531,21 @@ public class ChatActivity extends BaseFragment implements
+                     chatAdapter.notifyDataSetChanged(false);
+                 }
+             });
++        } else if (id == NotificationCenter.widgetBlockingChanged) {
++            AndroidUtilities.runOnUIThread(() -> {
++                AndroidUtilities.forEachViews(chatListView, view -> {
++                    if (view instanceof ChatMessageCell) {
++                        MessageObject message = ((ChatMessageCell) view).getMessageObject();
++                        if (message != null && org.telegram.utils.twidget.WidgetMedia.isWidget(MessageObject.getMedia(message.messageOwner))) {
++                            message.resetLayout();
++                            message.forceUpdate = true;
++                        }
++                    }
++                });
++                if (chatAdapter != null) {
++                    chatAdapter.notifyDataSetChanged(true);
++                }
++            });
+         } else if (id == NotificationCenter.didVerifyMessagesStickers) {
+             ArrayList<TLRPC.Message> messages = (ArrayList<TLRPC.Message>) args[0];
+             for (int a = 0, N = messages.size(); a < N; a++) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 77f2ba66b..07023cc3b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -155,6 +155,11 @@ public final class BorneoSettings {
+     public static final org.telegram.utils.settings.BorneoSetting noJoinDiscuss =
+             new org.telegram.utils.settings.BorneoSetting("borneo_no_join_discuss", false);
+ 
++
++    /** Shows widget messages as a blocked notice instead of rendering them. */
++    public static final org.telegram.utils.settings.BorneoSetting blockWidgets =
++            new org.telegram.utils.settings.BorneoSetting("borneo_block_widgets", false);
++
+     private BorneoSettings() {
+     }
+ }

@@ -42,3 +42,5 @@
 41-switch-account-menu.patch
 42-hide-bottom-tabs.patch
 43-no-join-discuss.patch
+44-settings-clicks.patch
+45-block-widgets.patch
