@@ -715,3 +715,20 @@ Kasus yang mungkin benar-benar berhasil: config bernilai `premium` pada akun non
 - Ketiga wave (9 + 10 + 56 = 75): `75/75 stacked, 0 conflict`.
 - Pohon terapan: `forceNewsFeed` di `MessagesController` (1), layar (2), `BorneoSettings` (1); 44 kunci total.
 - **Kompilasi belum dijalankan.** Perilaku feed tidak bisa diuji tanpa server dan perangkat.
+
+## 2026-12-03 — tiga switch profil (patch 57–59)
+
+Ketiganya dari Momogram, dijadikan per akun, dan belum pernah ada di wave sebelumnya.
+
+1. `57-hide-phone-number` (`MomoConfig.HidePhone`) — baris nomor telepon tidak dibuat di daftar info profil: `if (!isBot && (hasPhone || !hasInfo) && !hidePhone)` di `ProfileActivity`, plus penjaga `phoneRow >= 0` pada jalur update `UPDATE_MASK_PHONE` karena barisnya sekarang bisa tidak ada.
+2. `58-hide-profile-rating` (`MomoConfig.HideProfileRating`) — seluruh pembuatan `StarRatingView` dibungkus switch, jadi tidak ada objek rating yang dibuat, tidak ada bottom sheet rating yang bisa dibuka lewat nama. Pemakaian lain (`setParentExpanded`, translasi, lebar) sudah null-safe di upstream.
+3. `59-no-profile-blur` (`MomoConfig.EnableAvatarBlur`) — `createBlurEffect()` menyetel `blurEnabled` dari switch; saat mati, `shouldDrawBlur` tidak pernah menyala sehingga `ProfileGalleryBlurView` tidak digambar.
+
+Batas: `57` hanya menyembunyikan nomor di profil orang lain dan diri sendiri, bukan baris nomor di Settings (Momogram juga menyembunyikan yang itu, tetapi itu layar akun, bukan profil).
+
+### Verifikasi
+
+- Wave BM: `59/59 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 59 = 78): `78/78 stacked, 0 conflict`.
+- Pohon terapan: tiap kunci muncul di `ProfileActivity` (1), `BorneoSettings` (1), layar (2); 47 kunci total.
+- **Kompilasi belum dijalankan.**

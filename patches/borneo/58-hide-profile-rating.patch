@@ -1,0 +1,88 @@
+Subject: [PATCH] BorneoGram: profiles: hide the star rating
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index 1590c73e0..db628a901 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -57,6 +57,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_HIDENEWS = 43;
+     private static final int ID_FORCENEWS = 44;
+     private static final int ID_HIDEPHONE = 45;
++    private static final int ID_HIDERATING = 46;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -77,6 +78,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideStories.get()));
+         items.add(UItem.asCheck(ID_HIDEPHONE, "Hide phone numbers")
+                 .setChecked(BorneoSettings.hidePhoneNumber.get()));
++        items.add(UItem.asCheck(ID_HIDERATING, "Hide profile rating")
++                .setChecked(BorneoSettings.hideProfileRating.get()));
+         items.add(UItem.asCheck(ID_HIDENEWS, "Hide News tab")
+                 .setChecked(BorneoSettings.hideNewsFeed.get()));
+         items.add(UItem.asCheck(ID_FORCENEWS, "Show News anyway (experimental)")
+@@ -182,6 +185,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
+                 break;
+             case ID_HIDEPHONE: BorneoSettings.hidePhoneNumber.toggle(); break;
++            case ID_HIDERATING: BorneoSettings.hideProfileRating.toggle(); break;
+             case ID_HIDENEWS:
+                 BorneoSettings.hideNewsFeed.toggle();
+                 org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 400a6f2c0..9ad745fb9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -5625,20 +5625,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         checkPhotoDescriptionAlpha();
+         avatarContainer2.addView(animatedStatusView);
+ 
+-        ratingView = new StarRatingView(context);
+-        ratingView.setLayoutParams(LayoutHelper.createFrame(32, 32, Gravity.LEFT, 109 - 6, -2, 0, 0));
+-        ratingView.setResourcesProvider(resourcesProvider);
+-        checkStarRatingVisible();
+-        ratingView.setDelegate(visibility -> {
+-            onlineTextView.setTranslationX(getOnlineTextViewTranslationXWithOffsets(lastOnlineTextViewX, lastOnlineTextRatingPadding));
+-            onlineTextView.setTranslationY(getOnlineTextViewTranslationYWithOffsets(lastOnlineTextViewY));
+-        });
+-        ratingView.setOnClickListener(this::showStarRatingBottomSheet);
+-        if (userInfo != null) {
+-            ratingView.set(userInfo.stars_rating);
+-        }
++        if (!org.telegram.utils.settings.BorneoSettings.hideProfileRating.get(currentAccount)) {
++            ratingView = new StarRatingView(context);
++            ratingView.setLayoutParams(LayoutHelper.createFrame(32, 32, Gravity.LEFT, 109 - 6, -2, 0, 0));
++            ratingView.setResourcesProvider(resourcesProvider);
++            checkStarRatingVisible();
++            ratingView.setDelegate(visibility -> {
++                onlineTextView.setTranslationX(getOnlineTextViewTranslationXWithOffsets(lastOnlineTextViewX, lastOnlineTextRatingPadding));
++                onlineTextView.setTranslationY(getOnlineTextViewTranslationYWithOffsets(lastOnlineTextViewY));
++            });
++            ratingView.setOnClickListener(this::showStarRatingBottomSheet);
++            if (userInfo != null) {
++                ratingView.set(userInfo.stars_rating);
++            }
+ 
+-        avatarContainer2.addView(ratingView);
++            avatarContainer2.addView(ratingView);
++        }
+ 
+         storyView = new ProfileStoriesView(context, currentAccount, getDialogId(), isTopic, avatarContainer, avatarImage, resourcesProvider) {
+             @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 44e51c9d4..2808f357c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -200,6 +200,11 @@ public final class BorneoSettings {
+     public static final org.telegram.utils.settings.BorneoSetting hidePhoneNumber =
+             new org.telegram.utils.settings.BorneoSetting("borneo_hide_phone", false);
+ 
++
++    /** Hides the star rating next to the name in profiles. */
++    public static final org.telegram.utils.settings.BorneoSetting hideProfileRating =
++            new org.telegram.utils.settings.BorneoSetting("borneo_hide_rating", false);
++
+     private BorneoSettings() {
+     }
+ }

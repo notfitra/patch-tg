@@ -1,0 +1,70 @@
+Subject: [PATCH] BorneoGram: profiles: hide the phone number
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index c0fc788b5..1590c73e0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -56,6 +56,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_HIDESTICKERTIME = 42;
+     private static final int ID_HIDENEWS = 43;
+     private static final int ID_FORCENEWS = 44;
++    private static final int ID_HIDEPHONE = 45;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -74,6 +75,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideTranslateBar.get()));
+         items.add(UItem.asCheck(ID_HIDE_STORIES, "Hide stories")
+                 .setChecked(BorneoSettings.hideStories.get()));
++        items.add(UItem.asCheck(ID_HIDEPHONE, "Hide phone numbers")
++                .setChecked(BorneoSettings.hidePhoneNumber.get()));
+         items.add(UItem.asCheck(ID_HIDENEWS, "Hide News tab")
+                 .setChecked(BorneoSettings.hideNewsFeed.get()));
+         items.add(UItem.asCheck(ID_FORCENEWS, "Show News anyway (experimental)")
+@@ -178,6 +181,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 BorneoSettings.forceNewsFeed.toggle();
+                 org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
+                 break;
++            case ID_HIDEPHONE: BorneoSettings.hidePhoneNumber.toggle(); break;
+             case ID_HIDENEWS:
+                 BorneoSettings.hideNewsFeed.toggle();
+                 org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index f4dc1e06a..400a6f2c0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -9362,7 +9362,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                     updateProfileData(true);
+                 }
+                 if ((mask & MessagesController.UPDATE_MASK_PHONE) != 0) {
+-                    if (listView != null) {
++                    if (listView != null && phoneRow >= 0) {
+                         RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findViewHolderForPosition(phoneRow);
+                         if (holder != null) {
+                             listAdapter.onBindViewHolder(holder, phoneRow);
+@@ -11130,7 +11130,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                     }
+                 }
+                 infoStartRow = rowCount;
+-                if (!isBot && (hasPhone || !hasInfo)) {
++                if (!isBot && (hasPhone || !hasInfo) && !org.telegram.utils.settings.BorneoSettings.hidePhoneNumber.get(currentAccount)) {
+                     phoneRow = rowCount++;
+                 }
+                 if (userInfo != null && !TextUtils.isEmpty(userInfo.about)) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index fdef29d1d..44e51c9d4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -195,6 +195,11 @@ public final class BorneoSettings {
+     public static final org.telegram.utils.settings.BorneoSetting forceNewsFeed =
+             new org.telegram.utils.settings.BorneoSetting("borneo_force_news", false);
+ 
++
++    /** Keeps the phone number out of profiles. */
++    public static final org.telegram.utils.settings.BorneoSetting hidePhoneNumber =
++            new org.telegram.utils.settings.BorneoSetting("borneo_hide_phone", false);
++
+     private BorneoSettings() {
+     }
+ }

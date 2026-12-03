@@ -7,12 +7,12 @@ Patch set and analysis for BorneoGram. Patch files here are prepared for review;
 - [`walkthrough.md`](walkthrough.md) — append-only record of actions, checks, results, and open items.
 - [`patches/inugram/`](patches/inugram/) — Wave A: 9 lifecycle-cleanup patches (stack 9/9).
 - [`patches/mercurygram/`](patches/mercurygram/) — Wave M: 10 Mercurygram commits that apply cleanly (stack 10/10).
-- [`patches/borneo/`](patches/borneo/) — Wave BM: 56 patches adding the **BorneoGram** settings screen with forty-four per-account switches, one performance backport, and two per-chat actions (stack 56/56).
+- [`patches/borneo/`](patches/borneo/) — Wave BM: 59 patches adding the **BorneoGram** settings screen with forty-seven per-account switches, one performance backport, and two per-chat actions (stack 59/59).
 - [`waves/`](waves/) — batch manifests: which patches go together, in what order.
 - [`tools/inventory.py`](tools/inventory.py) — donor inventory (`apply --check` + donor-only symbol scan).
 - [`tools/check_batch.py`](tools/check_batch.py) — batch conflict test in a scratch copy; target stays read-only.
 
-All 75 patches across the three waves stack together with `0 conflict`. Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
+All 78 patches across the three waves stack together with `0 conflict`. Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
 
 ```sh
 cd /path/to/patch-tg
@@ -63,7 +63,7 @@ adb install -r TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
 
 Patch `25` edits `TMessagesProj/jni/Defines.h`, so the native libraries rebuild as part of the Gradle run — do not skip it by reusing an older build directory.
 
-After installing, open **Settings → BorneoGram** for the 44 app-wide switches (Interface, Chats, Privacy, Secret chats), and the chat's **⋮** menu for the two per-chat actions (*Always spoiler media*, *Delete after send*). The full switch table, with keys and defaults, is in [`patches/borneo/README.md`](patches/borneo/README.md).
+After installing, open **Settings → BorneoGram** for the 47 app-wide switches (Interface, Chats, Privacy, Secret chats), and the chat's **⋮** menu for the two per-chat actions (*Always spoiler media*, *Delete after send*). The full switch table, with keys and defaults, is in [`patches/borneo/README.md`](patches/borneo/README.md).
 
 Revert everything (patches add new files, so `checkout` alone is not enough):
 

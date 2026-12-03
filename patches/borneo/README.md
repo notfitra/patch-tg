@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Fifty-six patches: forty-four switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Fifty-nine patches: forty-seven switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -62,8 +62,11 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 54 | `54-hide-sticker-time.patch` | 3 | Keeps the timestamp off stickers |
 | 55 | `55-hide-news-tab.patch` | 3 | Hides the News tab and everything it opens |
 | 56 | `56-force-news-tab.patch` | 3 | Shows the News tab even when the server config does not offer it (experimental) |
+| 57 | `57-hide-phone-number.patch` | 3 | Drops the phone row from profiles |
+| 58 | `58-hide-profile-rating.patch` | 3 | Hides the star rating next to the name |
+| 59 | `59-no-profile-blur.patch` | 3 | Removes the blurred backdrop behind the profile photo |
 
-Verified against BorneoGram **13.4.1 (7382, `f816ca5b0`)** and 13.4.0: `56/56 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **75/75 patches stack with 0 conflict**. Forty-seven patches (`01`, `02`, `04`, `11`–`56`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified against BorneoGram **13.4.1 (7382, `f816ca5b0`)** and 13.4.0: `59/59 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **78/78 patches stack with 0 conflict**. Fifty patches (`01`, `02`, `04`, `11`–`59`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -119,6 +122,9 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 | Show seconds in timestamps | `borneo_show_seconds` | off | [Inugram `feature/show-seconds`](https://github.com/teidesu/inugram/blob/main/patches/feature/show-seconds.patch) |
 | Hide News tab | `borneo_hide_news` | off | BorneoGram (no donor) |
 | Show News anyway (experimental) | `borneo_force_news` | off | BorneoGram (no donor) |
+| Hide phone numbers | `borneo_hide_phone` | off | [Momogram `HidePhone`](https://github.com/im030/Momogram/blob/0e5480992/TMessagesProj/src/main/java/moe/hx030/momogram/MomoConfig.java) |
+| Hide profile rating | `borneo_hide_rating` | off | [Momogram `HideProfileRating`](https://github.com/im030/Momogram/blob/0e5480992/TMessagesProj/src/main/java/moe/hx030/momogram/MomoConfig.java) |
+| No blur behind the profile photo | `borneo_profile_no_blur` | off | [Momogram `EnableAvatarBlur`](https://github.com/im030/Momogram/blob/0e5480992/TMessagesProj/src/main/java/moe/hx030/momogram/MomoConfig.java) |
 | Hide time on stickers | `borneo_hide_sticker_time` | off | [Momogram `HideTimeForSticker`](https://github.com/im030/Momogram/blob/0e5480992/TMessagesProj/src/main/java/moe/hx030/momogram/MomoConfig.java) |
 
 ### Not ported from this batch

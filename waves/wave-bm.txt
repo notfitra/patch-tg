@@ -55,3 +55,6 @@
 54-hide-sticker-time.patch
 55-hide-news-tab.patch
 56-force-news-tab.patch
+57-hide-phone-number.patch
+58-hide-profile-rating.patch
+59-no-profile-blur.patch
