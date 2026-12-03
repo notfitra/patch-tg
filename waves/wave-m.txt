@@ -1,5 +1,6 @@
 # Wave M — Mercurygram commits packaged in patches/mercurygram/, apply in this order.
-# Verified: 10/10 stacked, 0 conflict, 0 external refs.
+# Verified: 11/11 stacked, 0 conflict, 0 external refs.
+mg-memory-leaks.patch
 mg-admin-menu-item.patch
 mg-all-recent-stickers.patch
 mg-dice-cache-fix.patch

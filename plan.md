@@ -49,7 +49,7 @@ Setiap tugas punya id, dependensi, berkas yang boleh ditulis (semua di dalam `pa
 
 Urutan yang disarankan: **T3 dulu** (build pengguna → konfirmasi), baru **T4**, lalu **T5 → T6**.
 
-Status pelaksanaan saat ini: T1 selesai (skrip + laporan), T2 selesai (harness diuji pada Wave A), T3 artefaknya selesai (9 patch tersalin, manifest, README, stack 9/9) tetapi **belum diverifikasi build**. Di luar urutan awal, dua wave tambahan sudah dipaketkan: Wave M (10 commit Mercurygram) dan Wave BM (2 port tulisan sendiri). Ketiganya stack bersama 21/21 tanpa konflik. T4–T7 belum dimulai dan semuanya masih menunggu hasil build pengguna. Wave C tidak dimulai sebelum Wave A terbukti tidak merusak apa pun, karena plumbing preferensi menyentuh jalur yang lebih luas.
+Status pelaksanaan saat ini (diperbarui 3 Desember 2026): T1 selesai (skrip + laporan), T2 selesai (harness diuji pada Wave A), T3 artefaknya selesai tetapi **belum diverifikasi build**. Isinya sekarang: Wave A 4 patch lifecycle, Wave M 11 commit Mercurygram, Wave BM 62 patch; ketiganya stack bersama **77/77** tanpa konflik pada BorneoGram 13.4.0–13.4.3. T4–T7 belum dimulai dan semuanya masih menunggu hasil build pengguna. Wave C tidak dimulai sebelum Wave A terbukti tidak merusak apa pun, karena plumbing preferensi menyentuh jalur yang lebih luas.
 
 ## 5. Kriteria penerimaan
 

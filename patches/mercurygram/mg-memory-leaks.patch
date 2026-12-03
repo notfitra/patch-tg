@@ -1,0 +1,712 @@
+From 832ce3da73b4cfe22b1f0da8afda85ca8bbb555d Mon Sep 17 00:00:00 2001
+From: Timothy Redaelli <timothy@fsfe.org>
+Date: Sat, 7 Nov 2026 17:34:33 +0100
+Subject: [PATCH] [MG] fix upstream memory leaks
+
+Leaks that exist in stock Telegram for Android. Most keep a whole chat or
+viewer screen alive after it is closed, through an observer, a listener
+or a cache entry that is never released:
+
+- ChatAvatarContainer removes its notification observers only on detach,
+  so a container destroyed while attached keeps the chat fragment.
+- ChatAttachAlert and PhotoViewer never destroy their mention adapters.
+- VideoAds stop() keeps the bulletin factory, the popup callback and the
+  premium sheet; it now releases them.
+- ReactionsEffectOverlay keeps running after its fragment is destroyed;
+  active overlays are now tracked and dismissed from onFragmentDestroy.
+- LaunchActivity removes the bulletin delegate for a layout that may
+  never have been created.
+- MusicBrowserService answers the recents query, leaving a system media
+  session behind after playback.
+- Twelve notification observers are never unregistered: five of them are
+  upstream typos calling addObserver from a detach or cleanup path
+  (DialogsRequestedEmptyCell, SelectAnimatedEmojiDialog, BotShareSheet
+  twice) or an inverted attach guard (SelectChatUserSheet); the rest are
+  anonymous delegates in ChatActivity, IntroActivity, BotWebViewContainer,
+  FeedWidgetService, MessagesController, EmojiView and
+  ChatCustomReactionsEditActivity that outlive their owner when the
+  operation they wait for never completes.
+- ImageLoader's per-thread ThreadLocal decode buffers only ever grow, so
+  a single oversized media file pins its whole size in memory on every
+  decode thread forever; buffers larger than 16 MB are now released
+  after use. The video-thumbnail AnimatedFileDrawable is recycled even
+  when frame extraction throws, and a failed video thumbnail no longer
+  falls back to decoding the entire video file as a bitmap.
+
+Backported from Inugram (MIT).
+---
+ .../telegram/messenger/FeedWidgetService.java |  6 +-
+ .../org/telegram/messenger/ImageLoader.java   | 62 ++++++++++---------
+ .../messenger/MessagesController.java         |  7 ++-
+ .../messenger/MusicBrowserService.java        |  4 ++
+ .../telegram/messenger/video/VideoAds.java    |  8 ++-
+ .../telegram/ui/ActionBar/BaseFragment.java   |  2 +
+ .../java/org/telegram/ui/ChatActivity.java    | 10 +++
+ .../org/telegram/ui/Components/Bulletin.java  | 11 +++-
+ .../ui/Components/ChatAttachAlert.java        |  4 ++
+ .../ui/Components/ChatAvatarContainer.java    | 21 +++++--
+ .../org/telegram/ui/Components/EmojiView.java |  2 +
+ .../ChatCustomReactionsEditActivity.java      |  1 +
+ .../Reactions/ReactionsEffectOverlay.java     | 25 ++++++++
+ .../BlurredBackgroundDrawableViewFactory.java |  6 ++
+ .../java/org/telegram/ui/IntroActivity.java   | 12 +++-
+ .../java/org/telegram/ui/LaunchActivity.java  |  5 +-
+ .../java/org/telegram/ui/PhotoViewer.java     | 23 ++++++-
+ .../telegram/ui/web/BotWebViewContainer.java  | 12 +++-
+ 18 files changed, 175 insertions(+), 46 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetService.java b/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetService.java
+index 2ff916af7..99924e927 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetService.java
+@@ -56,7 +56,10 @@ class FeedRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory, N
+     }
+ 
+     public void onDestroy() {
+-
++        if (accountInstance != null) {
++            // called on the widget's binder thread, NotificationCenter is main-thread only
++            AndroidUtilities.runOnUIThread(() -> accountInstance.getNotificationCenter().removeObserver(this, NotificationCenter.messagesDidLoad));
++        }
+     }
+ 
+     public int getCount() {
+@@ -161,6 +164,7 @@ class FeedRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory, N
+                 messages.clear();
+                 ArrayList<MessageObject> messArr = (ArrayList<MessageObject>) args[2];
+                 messages.addAll(messArr);
++                accountInstance.getNotificationCenter().removeObserver(this, NotificationCenter.messagesDidLoad);
+                 countDownLatch.countDown();
+             }
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+index 082cd9d89..176c59a82 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+@@ -137,6 +137,7 @@ public class ImageLoader {
+     private HashMap<String, Integer> forceLoadingImages = new HashMap<>();
+     private static ThreadLocal<byte[]> bytesLocal = new ThreadLocal<>();
+     private static ThreadLocal<byte[]> bytesThumbLocal = new ThreadLocal<>();
++    private static final int MAX_REUSABLE_BYTE_ARRAY_SIZE = 16 * 1024 * 1024;
+     private static byte[] header = new byte[12];
+     private static byte[] headerThumb = new byte[12];
+     private int currentHttpTasksCount = 0;
+@@ -173,6 +174,19 @@ public class ImageLoader {
+         return false;
+     }
+ 
++    private static byte[] getByteArray(ThreadLocal<byte[]> local, int len) {
++        if (len > MAX_REUSABLE_BYTE_ARRAY_SIZE) {
++            local.remove();
++            return new byte[len];
++        }
++        byte[] data = local.get();
++        if (data == null || data.length < len || data.length > MAX_REUSABLE_BYTE_ARRAY_SIZE) {
++            data = new byte[len];
++            local.set(data);
++        }
++        return data;
++    }
++
+     public static Drawable createStripedBitmap(ArrayList<TLRPC.PhotoSize> thumbs) {
+         for (int i = 0; i < thumbs.size(); i++) {
+             if (thumbs.get(i) instanceof TLRPC.TL_photoStrippedSize) {
+@@ -1290,12 +1304,7 @@ public class ImageLoader {
+                                 if (secureDocumentKey != null) {
+                                     RandomAccessFile f = new RandomAccessFile(cacheFileFinal, "r");
+                                     int len = (int) f.length();
+-                                    byte[] bytes = bytesLocal.get();
+-                                    byte[] data = bytes != null && bytes.length >= len ? bytes : null;
+-                                    if (data == null) {
+-                                        bytes = data = new byte[len];
+-                                        bytesLocal.set(bytes);
+-                                    }
++                                    byte[] data = getByteArray(bytesLocal, len);
+                                     f.readFully(data, 0, len);
+                                     f.close();
+                                     EncryptedFileInputStream.decryptBytesWithKeyFile(data, 0, len, secureDocumentKey);
+@@ -1388,12 +1397,7 @@ public class ImageLoader {
+                             RandomAccessFile f = new RandomAccessFile(cacheFileFinal, "r");
+                             int len = (int) f.length();
+                             int offset = 0;
+-                            byte[] bytesThumb = bytesThumbLocal.get();
+-                            byte[] data = bytesThumb != null && bytesThumb.length >= len ? bytesThumb : null;
+-                            if (data == null) {
+-                                bytesThumb = data = new byte[len];
+-                                bytesThumbLocal.set(bytesThumb);
+-                            }
++                            byte[] data = getByteArray(bytesThumbLocal, len);
+                             f.readFully(data, 0, len);
+                             f.close();
+                             boolean error = false;
+@@ -1496,20 +1500,23 @@ public class ImageLoader {
+                         }
+ 
+                         opts.inDither = false;
++                        boolean skipFallbackDecode = false;
+                         if (mediaId != null && mediaThumbPath == null) {
+                             if (mediaIsVideo) {
++                                skipFallbackDecode = true;
+                                 if (mediaId == 0) {
+-                                    AnimatedFileDrawable fileDrawable = new AnimatedFileDrawable(cacheFileFinal, true, 0, 0, null, null, null, 0, 0, true, null);
+-                                    image = fileDrawable.getFrameAtTime(0, true);
+-                                    fileDrawable.recycle();
++                                    image = getVideoFrame(cacheFileFinal);
+                                 } else {
+                                     image = MediaStore.Video.Thumbnails.getThumbnail(ApplicationLoader.applicationContext.getContentResolver(), mediaId, MediaStore.Video.Thumbnails.MINI_KIND, opts);
++                                    if (image == null) {
++                                        image = getVideoFrame(cacheFileFinal);
++                                    }
+                                 }
+                             } else {
+                                 image = MediaStore.Images.Thumbnails.getThumbnail(ApplicationLoader.applicationContext.getContentResolver(), mediaId, MediaStore.Images.Thumbnails.MINI_KIND, opts);
+                             }
+                         }
+-                        if (image == null) {
++                        if (image == null && !skipFallbackDecode) {
+                             if (image == null) {
+                                 FileInputStream is;
+                                 if (secureDocumentKey != null) {
+@@ -1543,12 +1550,7 @@ public class ImageLoader {
+                                     RandomAccessFile f = new RandomAccessFile(cacheFileFinal, "r");
+                                     int len = (int) f.length();
+                                     int offset = 0;
+-                                    byte[] bytes = bytesLocal.get();
+-                                    byte[] data = bytes != null && bytes.length >= len ? bytes : null;
+-                                    if (data == null) {
+-                                        bytes = data = new byte[len];
+-                                        bytesLocal.set(bytes);
+-                                    }
++                                    byte[] data = getByteArray(bytesLocal, len);
+                                     f.readFully(data, 0, len);
+                                     f.close();
+                                     boolean error = false;
+@@ -1693,6 +1695,15 @@ public class ImageLoader {
+             return finalBitmap;
+         }
+ 
++        private Bitmap getVideoFrame(File file) {
++            AnimatedFileDrawable fileDrawable = new AnimatedFileDrawable(file, true, 0, 0, null, null, null, 0, 0, true, null);
++            try {
++                return fileDrawable.getFrameAtTime(0, true);
++            } finally {
++                fileDrawable.recycle();
++            }
++        }
++
+         private void loadLastFrame(RLottieDrawable lottieDrawable, int w, int h, boolean lastFrame, boolean reaction) {
+             Bitmap bitmap;
+             Canvas canvas;
+@@ -1844,12 +1855,7 @@ public class ImageLoader {
+ 
+         try {
+             int len = photoBytes.length - 3 + Bitmaps.header.length + Bitmaps.footer.length;
+-            byte[] bytes = bytesLocal.get();
+-            byte[] data = bytes != null && bytes.length >= len ? bytes : null;
+-            if (data == null) {
+-                bytes = data = new byte[len];
+-                bytesLocal.set(bytes);
+-            }
++            byte[] data = getByteArray(bytesLocal, len);
+             System.arraycopy(Bitmaps.header, 0, data, 0, Bitmaps.header.length);
+             System.arraycopy(photoBytes, 3, data, Bitmaps.header.length, photoBytes.length - 3);
+             System.arraycopy(Bitmaps.footer, 0, data, Bitmaps.header.length + photoBytes.length - 3, Bitmaps.footer.length);
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 576ea91e5..649a3e5a6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -21356,7 +21356,12 @@ public class MessagesController extends BaseController implements NotificationCe
+             loadMessagesInternal(dialogId, 0, true, count, finalMessageId, 0, true, 0, classGuid, 2, 0, 0, 0, -1, 0, 0, 0, false, 0, true, false, false, null, 0L);
+         }
+ 
+-        return () -> getConnectionsManager().cancelRequestsForGuid(classGuid);
++        return () -> {
++            // cancelling the request alone left the delegate registered forever
++            getNotificationCenter().removeObserver(delegate, NotificationCenter.messagesDidLoadWithoutProcess);
++            getNotificationCenter().removeObserver(delegate, NotificationCenter.loadingMessagesFailed);
++            getConnectionsManager().cancelRequestsForGuid(classGuid);
++        };
+     }
+ 
+     public int getChatPendingRequestsOnClosed(long chatId) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MusicBrowserService.java b/TMessagesProj/src/main/java/org/telegram/messenger/MusicBrowserService.java
+index e5c909eca..0579a1e5d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MusicBrowserService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MusicBrowserService.java
+@@ -46,6 +46,10 @@ public class MusicBrowserService extends MediaBrowserService {
+         if (clientPackageName == null) {
+             return null;
+         }
++        // answering the recents query leaves a media session hanging around after playback
++        if (rootHints != null && rootHints.getBoolean(BrowserRoot.EXTRA_RECENT, false)) {
++            return null;
++        }
+         boolean isSelf = Process.SYSTEM_UID == clientUid || Process.myUid() == clientUid;
+         if (!isSelf && !PackageValidator.isKnownCaller(this, clientPackageName, clientUid)) {
+             return null;
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
+index fc84325e6..94da6e271 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
+@@ -266,7 +266,7 @@ public static VideoAds make(
+     private float currentMenuTranslationY;
+ 
+     private void show() {
+-        if (ads.isEmpty()) return;
++        if (ads.isEmpty() || bulletinFactory == null) return;
+         final TLRPC.TL_sponsoredMessage ad = ads.get(0);
+         final long showTime = System.currentTimeMillis() - currentBulletinPassedTime;
+         bulletinShowTime = showTime;
+@@ -572,6 +572,7 @@ public static VideoAds make(
+     }
+ 
+     public void stop() {
++        onPopupCallback = null;
+         if (bulletin != null) {
+             currentBulletinPassedTime = System.currentTimeMillis() - bulletinShowTime;
+             if (!ads.isEmpty()) {
+@@ -591,6 +592,10 @@ public static VideoAds make(
+             currentMenu.dismiss();
+             currentMenu = null;
+         }
++        if (premiumSheet != null) {
++            premiumSheet.dismiss();
++            premiumSheet = null;
++        }
+         bulletin = null;
+         if (loading) {
+             ConnectionsManager.getInstance(currentAccount).cancelRequest(requestId, true);
+@@ -599,6 +604,7 @@ public static VideoAds make(
+         }
+         AndroidUtilities.cancelRunOnUIThread(showRunnable);
+         setWaitingPaused(true);
++        bulletinFactory = null;
+     }
+ 
+     public static class AdOptionsDrawable extends Drawable {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
+index 802ac28f8..03905a85a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
+@@ -641,6 +641,8 @@ public abstract class BaseFragment {
+ 
+     @CallSuper
+     public void onFragmentDestroy() {
++        // a reaction overlay still running holds this fragment alive through its cell
++        org.telegram.ui.Components.Reactions.ReactionsEffectOverlay.dismissByFragment(this);
+         getConnectionsManager().cancelRequestsForGuid(classGuid);
+         getMessagesStorage().cancelTasksForGuid(classGuid);
+         isFinished = true;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index c4ba6b985..9c767ea43 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -3404,6 +3404,11 @@ public class ChatActivity extends BaseFragment implements
+         TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
+         getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
+         super.onFragmentDestroy();
++        // the comments load may still be in flight, its observer holds this fragment
++        if (commentsMessagesObserver != null) {
++            getNotificationCenter().removeObserver(commentsMessagesObserver, NotificationCenter.messagesDidLoad);
++            commentsMessagesObserver = null;
++        }
+         if (messageMetricsView != null) {
+             messageMetricsView.finish();
+         }
+@@ -37568,6 +37573,7 @@ public class ChatActivity extends BaseFragment implements
+     private int commentMessagesRequestId;
+     private int commentLoadingMessageId;
+     private boolean hideCommentLoading;
++    private NotificationCenter.NotificationCenterDelegate commentsMessagesObserver;
+     private long commentLoadingStartedAt;
+     private TLRPC.TL_messages_discussionMessage savedDiscussionMessage;
+     private TLRPC.messages_Messages savedHistory;
+@@ -37665,9 +37671,13 @@ public class ChatActivity extends BaseFragment implements
+                                     chatActivity.didReceivedNotification(id, account, args);
+                                 }, 50);
+                                 NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagesDidLoad);
++                                if (commentsMessagesObserver == this) {
++                                    commentsMessagesObserver = null;
++                                }
+                             }
+                         }
+                     };
++                    commentsMessagesObserver = observer;
+                     NotificationCenter.getInstance(currentAccount).addObserver(observer, NotificationCenter.messagesDidLoad);
+                     Utilities.stageQueue.postRunnable(() -> {
+                         getMessagesController().processLoadedMessages(historyFinal, historyFinal.messages.size(), dialogId, 0, 30, (highlightMsgId > 0 ? highlightMsgId : maxReadId), 0, false, commentsClassGuid, fnidFinal, 0, 0, 0, (highlightMsgId > 0 ? 3 : 2), true, 0, arrayList.get(arrayList.size() - 1).getId(), 1, false, 0, true, isTopic, null);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
+index 7ab574ead..d7f1ce05d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
+@@ -1923,16 +1923,23 @@ public class Bulletin {
+             reactionsContainerLayout.setMessage(null, null, true);
+         }
+ 
++        // the account can change while attached, and then the observer is removed from the wrong one
++        private int savedMessagesForwardedAccount = -1;
++
+         @Override
+         protected void onAttachedToWindow() {
+             super.onAttachedToWindow();
+-            NotificationCenter.getInstance(UserConfig.selectedAccount).addWeakObserver(this, NotificationCenter.savedMessagesForwarded);
++            savedMessagesForwardedAccount = UserConfig.selectedAccount;
++            NotificationCenter.getInstance(savedMessagesForwardedAccount).addWeakObserver(this, NotificationCenter.savedMessagesForwarded);
+         }
+ 
+         @Override
+         protected void onDetachedFromWindow() {
+             super.onDetachedFromWindow();
+-            NotificationCenter.getInstance(UserConfig.selectedAccount).removeObserver(this, NotificationCenter.savedMessagesForwarded);
++            if (savedMessagesForwardedAccount >= 0) {
++                NotificationCenter.getInstance(savedMessagesForwardedAccount).removeObserver(this, NotificationCenter.savedMessagesForwarded);
++                savedMessagesForwardedAccount = -1;
++            }
+         }
+ 
+         public void hideReactionsDialog() {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+index a9cb94ba8..518936ed1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+@@ -7983,6 +7983,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+         if (topCommentTextView != null) {
+             topCommentTextView.onDestroy();
+         }
++        // the mentions adapter holds the chat fragment through its observers
++        if (mentionContainer != null && mentionContainer.getAdapter() != null) {
++            mentionContainer.getAdapter().onDestroy();
++        }
+     }
+ 
+     @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+index f1e5a20ee..2c86bbf5b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+@@ -1050,9 +1050,14 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+     }
+ 
+     public void onDestroy() {
++        // the observers keep this view, and through it the fragment, alive when the container
++        // is destroyed while still attached
++        removeNotificationObservers();
+         if (sharedMediaPreloader != null) {
+             sharedMediaPreloader.onDestroy(parentFragment);
++            sharedMediaPreloader = null;
+         }
++        parentFragment = null;
+     }
+ 
+     private void setTypingAnimation(boolean start) {
+@@ -1561,6 +1566,16 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+     @Override
+     protected void onDetachedFromWindow() {
+         super.onDetachedFromWindow();
++        removeNotificationObservers();
++        if (emojiStatusDrawable != null) {
++            emojiStatusDrawable.detach();
++        }
++        if (botVerificationDrawable != null) {
++            botVerificationDrawable.detach();
++        }
++    }
++
++    private void removeNotificationObservers() {
+         if (parentFragment != null) {
+             NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.didUpdateConnectionState);
+             NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
+@@ -1568,12 +1583,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+                 NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.savedMessagesDialogsUpdate);
+             }
+         }
+-        if (emojiStatusDrawable != null) {
+-            emojiStatusDrawable.detach();
+-        }
+-        if (botVerificationDrawable != null) {
+-            botVerificationDrawable.detach();
+-        }
+     }
+ 
+     @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
+index e9f1d8b59..bbf987d1f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
+@@ -6347,6 +6347,8 @@ public class EmojiView extends FrameLayout implements
+             colorPickerView.dismiss();
+         }
+         ContentPreviewViewer.getInstance().clearDelegate(contentPreviewViewerDelegate);
++        // the observers registered in onAttachedToWindow are only dropped here
++        onDestroy();
+     }
+ 
+     private void checkDocuments(boolean isGif) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
+index 2b0629379..c3189eae2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
+@@ -794,6 +794,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
+         }
+         getNotificationCenter().removeObserver(this, NotificationCenter.reactionsDidLoad);
+         getNotificationCenter().removeObserver(this, NotificationCenter.dialogDeleted);
++        getNotificationCenter().removeObserver(this, NotificationCenter.reactionsDidLoad);
+     }
+ 
+     @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
+index e7a193312..db3037339 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
+@@ -85,6 +85,7 @@ public class ReactionsEffectOverlay {
+     private View cell;
+     private boolean useWindow;
+     private ViewGroup decorView;
++    private BaseFragment baseFragment;
+     private static long lastHapticTime;
+     ArrayList<AvatarParticle> avatars = new ArrayList<>();
+     public long startTime;
+@@ -111,6 +112,7 @@ public class ReactionsEffectOverlay {
+         this.animationType = animationType;
+         this.currentAccount = currentAccount;
+         this.cell = cell;
++        this.baseFragment = fragment;
+         ReactionsLayoutInBubble.ReactionButton reactionButton = null;
+         if (cell instanceof ChatMessageCell) {
+             reactionButton = ((ChatMessageCell) cell).getReactionButton(visibleReaction);
+@@ -611,6 +613,9 @@ public class ReactionsEffectOverlay {
+                 for (int i = 0; i < avatars.size(); i++) {
+                     avatars.get(i).imageReceiver.onDetachedFromWindow();
+                 }
++                // removeCurrentView() only runs from dispatchDraw; without this an overlay whose
++                // window dies mid-animation would stay in the statics holding its fragment
++                forget(ReactionsEffectOverlay.this);
+             }
+         };
+         effectImageView = new AnimationView(context);
+@@ -738,7 +743,17 @@ public class ReactionsEffectOverlay {
+         return sizeForAroundReaction() + "_" + sizeForAroundReaction() + "_nolimit_pcache";
+     }
+ 
++    private static void forget(ReactionsEffectOverlay overlay) {
++        if (currentOverlay == overlay) {
++            currentOverlay = null;
++        }
++        if (currentShortOverlay == overlay) {
++            currentShortOverlay = null;
++        }
++    }
++
+     private void removeCurrentView() {
++        forget(this);
+         try {
+             if (useWindow) {
+                 windowManager.removeView(windowView);
+@@ -750,6 +765,16 @@ public class ReactionsEffectOverlay {
+         }
+     }
+ 
++    // an overlay still running when its fragment goes away keeps the whole fragment alive
++    public static void dismissByFragment(BaseFragment fragment) {
++        for (int i = 0; i < 2; i++) {
++            ReactionsEffectOverlay overlay = i == 0 ? currentOverlay : currentShortOverlay;
++            if (overlay != null && overlay.baseFragment == fragment) {
++                overlay.removeCurrentView();
++            }
++        }
++    }
++
+     public static void show(BaseFragment baseFragment, ReactionsContainerLayout reactionsLayout, View cell, View fromAnimationView, float x, float y, ReactionsLayoutInBubble.VisibleReaction visibleReaction, int currentAccount, int animationType) {
+         if (cell == null || visibleReaction == null || baseFragment == null || baseFragment.getParentActivity() == null) {
+             return;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/BlurredBackgroundDrawableViewFactory.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/BlurredBackgroundDrawableViewFactory.java
+index 2c240a5ff..7799462bd 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/BlurredBackgroundDrawableViewFactory.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/BlurredBackgroundDrawableViewFactory.java
+@@ -82,6 +82,12 @@ public class BlurredBackgroundDrawableViewFactory {
+         this.linkedViews = linkedViews;
+     }
+ 
++    public void unsubscribe(@Nullable View view) {
++        if (viewPositionWatcher != null && view != null) {
++            viewPositionWatcher.unsubscribe(view);
++        }
++    }
++
+     public void setLinkedDrawablesRef(@Nullable ReferenceList<BlurredBackgroundDrawable> linkedDrawables) {
+         this.linkedDrawables = linkedDrawables;
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
+index 9f8f0977b..3a4a49836 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
+@@ -126,6 +126,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
+     private LocaleController.LocaleInfo localeInfo;
+ 
+     private boolean destroyed;
++    private NotificationCenter.NotificationCenterDelegate switchLanguageDelegate;
+ 
+     private boolean isOnLogout;
+ 
+@@ -406,20 +407,22 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
+             loaderDialog.setCanCancel(false);
+             loaderDialog.showDelayed(1000);
+ 
+-            NotificationCenter.getGlobalInstance().addObserver(new NotificationCenter.NotificationCenterDelegate() {
++            switchLanguageDelegate = new NotificationCenter.NotificationCenterDelegate() {
+                 @Override
+                 public void didReceivedNotification(int id, int account, Object... args) {
+                     if (id == NotificationCenter.reloadInterface) {
+                         loaderDialog.dismiss();
+ 
+                         NotificationCenter.getGlobalInstance().removeObserver(this, id);
++                        switchLanguageDelegate = null;
+                         AndroidUtilities.runOnUIThread(()->{
+                             presentFragment(new LoginActivity().setIntroView(frameContainerView, startMessagingButton), true);
+                             destroyed = true;
+                         }, 100);
+                     }
+                 }
+-            }, NotificationCenter.reloadInterface);
++            };
++            NotificationCenter.getGlobalInstance().addObserver(switchLanguageDelegate, NotificationCenter.reloadInterface);
+             LocaleController.getInstance().applyLanguage(localeInfo, true, false, currentAccount);
+         });
+ 
+@@ -474,6 +477,11 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
+         AndroidUtilities.cancelRunOnUIThread(reloadGlTexturesRunnable);
+         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.suggestedLangpack);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.configLoaded);
++        // the language switch never completed, so its observer is still holding this fragment
++        if (switchLanguageDelegate != null) {
++            NotificationCenter.getGlobalInstance().removeObserver(switchLanguageDelegate, NotificationCenter.reloadInterface);
++            switchLanguageDelegate = null;
++        }
+         MessagesController.getGlobalMainSettings().edit().putLong("intro_crashed_time", 0).apply();
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+index 47ee2ada0..6159e24fa 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+@@ -7217,7 +7217,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+                 getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((OnBackInvokedCallback) onBackInvokedCallback);
+             }
+         }
+-        Bulletin.removeDelegate(frameLayout);
++        // onDestroy can run before the layout was ever created
++        if (frameLayout != null) {
++            Bulletin.removeDelegate(frameLayout);
++        }
+         VideoAds.dropCache();
+ 
+         clearFragments();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 689f89199..ebb16108f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -12121,7 +12121,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 animatorX.addUpdateListener(animation -> photoPaintView.setOffsetTranslationX((Float) animation.getAnimatedValue()));
+                 paintingOverlay.showAll();
+                 containerView.invalidate();
+-                photoPaintView.shutdown();
++                shutdownPaintView();
+                 animators.add(animatorY);
+                 animators.add(animatorX);
+                 animators.add(ObjectAnimator.ofFloat(PhotoViewer.this, AnimationProperties.PHOTO_VIEWER_ANIMATION_VALUE, 0, 1));
+@@ -13078,6 +13078,18 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         translateYAnimator.start();
+     }
+ 
++    // the position watcher and the keyboard animator both outlive the paint view
++    private void shutdownPaintView() {
++        if (iBlur3FactoryFrostedLiquidGlass != null) {
++            iBlur3FactoryFrostedLiquidGlass.unsubscribe(photoPaintView.bottomLayout);
++        }
++        if (paintKeyboardAnimator != null) {
++            paintKeyboardAnimator.cancel();
++            paintKeyboardAnimator = null;
++        }
++        photoPaintView.shutdown();
++    }
++
+     private void closePaintMode() {
+         photoPaintView.maybeShowDismissalAlert(PhotoViewer.this, parentActivity, () -> switchToEditMode(EDIT_MODE_NONE));
+     }
+@@ -18195,7 +18207,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 editorDoneLayout.setVisibility(View.GONE);
+                 photoCropView.setVisibility(View.GONE);
+             } else if (currentEditMode == EDIT_MODE_PAINT) {
+-                photoPaintView.shutdown();
++                shutdownPaintView();
+                 containerView.removeView(photoPaintView.getView());
+                 photoPaintView = null;
+                 savedState = null;
+@@ -18729,6 +18741,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             currentThumb = null;
+         }
+         animatingImageView.setImageBitmap(null);
++        // the mentions adapters keep their observers, and through them this viewer, alive
++        if (captionEdit != null && captionEdit.mentionContainer != null && captionEdit.mentionContainer.getAdapter() != null) {
++            captionEdit.mentionContainer.getAdapter().onDestroy();
++        }
++        if (topCaptionEdit != null && topCaptionEdit.mentionContainer != null && topCaptionEdit.mentionContainer.getAdapter() != null) {
++            topCaptionEdit.mentionContainer.getAdapter().onDestroy();
++        }
+ //        if (captionEdit.editText != null) {
+ //            captionEdit.editText.onDestroy();
+ //        }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
+index 03c8b5fe4..03440f4f2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
+@@ -241,6 +241,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
+     private BottomSheet cameraBottomSheet;
+     private boolean hasQRPending;
+     private String lastQrText;
++    private NotificationCenter.NotificationCenterDelegate qrPermissionDelegate;
+ 
+     private BotBiometry biometry;
+     private BotLocation location;
+@@ -1107,6 +1108,11 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
+         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didSetNewTheme);
+         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.onActivityResultReceived);
+         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.onRequestPermissionResultReceived);
++        // the permission request was never answered, its observer still holds this view
++        if (qrPermissionDelegate != null) {
++            NotificationCenter.getGlobalInstance().removeObserver(qrPermissionDelegate, NotificationCenter.onRequestPermissionResultReceived);
++            qrPermissionDelegate = null;
++        }
+ 
+         Bulletin.removeDelegate(this);
+     }
+@@ -1672,7 +1678,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
+                     hasQRPending = true;
+ 
+                     if (Build.VERSION.SDK_INT >= 23 && parentActivity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+-                        NotificationCenter.getGlobalInstance().addObserver(new NotificationCenter.NotificationCenterDelegate() {
++                        qrPermissionDelegate = new NotificationCenter.NotificationCenterDelegate() {
+                             @Override
+                             public void didReceivedNotification(int id, int account, Object... args) {
+                                 if (id == NotificationCenter.onRequestPermissionResultReceived) {
+@@ -1682,6 +1688,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
+ 
+                                     if (requestCode == REQUEST_CODE_QR_CAMERA_PERMISSION) {
+                                         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.onRequestPermissionResultReceived);
++                                        qrPermissionDelegate = null;
+ 
+                                         if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                                             openQrScanActivity();
+@@ -1691,7 +1698,8 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
+                                     }
+                                 }
+                             }
+-                        }, NotificationCenter.onRequestPermissionResultReceived);
++                        };
++                        NotificationCenter.getGlobalInstance().addObserver(qrPermissionDelegate, NotificationCenter.onRequestPermissionResultReceived);
+                         parentActivity.requestPermissions(new String[]{Manifest.permission.CAMERA}, REQUEST_CODE_QR_CAMERA_PERMISSION);
+                         return;
+                     }
+-- 
+2.47.3
+

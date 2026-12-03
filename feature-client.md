@@ -230,21 +230,21 @@ Kolom "Status" hanya menyatakan tahap berkas patch, bukan hasil build: `terpasan
 
 ### 8.1 Wave A — stabilitas lifecycle (sumber: Inugram)
 
-Semua sembilan patch sudah disalin ke [`patches/inugram/`](patches/inugram/), diurutkan di [`waves/wave-a.txt`](waves/wave-a.txt), dan diuji: `9/9 stacked, 0 conflict, 0 external refs`.
+Empat patch tetap di Wave A dan sudah disalin ke [`patches/inugram/`](patches/inugram/), diurutkan di [`waves/wave-a.txt`](waves/wave-a.txt), diuji `4/4 stacked, 0 conflict, 0 external refs`. Lima lainnya — `chat-attach-alert-adapter-leak`, `chat-avatar-leak`, `launch-activity-leaks`, `photo-viewer-leaks`, `reaction-overlay-fragment-leak` — **digantikan** [`mg-memory-leaks.patch`](patches/mercurygram/mg-memory-leaks.patch) (Mercurygram `832ce3da7`) di Wave M, karena commit itu memuat perbaikan yang sama dan lebih luas.
 
 | Patch | Berkas | Ukuran | Yang diubah | Risiko | Status |
 |---|---|---|---|---|---|
 | `chat-hint-runnable-leak` | `ChatActivity.java` | 22 baris | Tiga callback hint disimpan sebagai `Runnable` tetap, dibatalkan saat fragment dihancurkan | Rendah; uji destroy → buka ulang chat | siap build |
-| `chat-attach-alert-adapter-leak` | `ChatAttachAlert.java` | 3 baris | `mentionContainer.getAdapter().onDestroy()` saat teardown | Rendah; pastikan adapter tidak dipakai setelah destroy | siap build |
-| `chat-avatar-leak` | `ChatAvatarContainer.java` | 19 baris | Lepas notification observer, `parentFragment`, dan detach emoji/verification drawable | Sedang; akses setelah `onDestroy` | siap build |
+| `chat-attach-alert-adapter-leak` | `ChatAttachAlert.java` | 3 baris | `mentionContainer.getAdapter().onDestroy()` saat teardown | Rendah; pastikan adapter tidak dipakai setelah destroy | digantikan `mg-memory-leaks` (Wave M) |
+| `chat-avatar-leak` | `ChatAvatarContainer.java` | 19 baris | Lepas notification observer, `parentFragment`, dan detach emoji/verification drawable | Sedang; akses setelah `onDestroy` | digantikan `mg-memory-leaks` (Wave M) |
 | `article-sheet-observers-leak` | `ArticleViewer.java` | 9 baris | Unregister lima observer NotificationCenter dan hancurkan `activityVisibilityController` | Sedang; close → reopen sheet | siap build |
 | `story-viewer-leaks` | `PeerStoriesView.java` | 4 baris | `mentionContainer.getAdapter().onDestroy()` saat viewer dilepas | Rendah | siap build |
-| `launch-activity-leaks` | `LaunchActivity.java` | 4 baris | `Bulletin.removeDelegate(frameLayout)` saat destroy | Rendah | siap build |
-| `photo-viewer-leaks` | `PhotoViewer.java`, `BlurredBackgroundDrawableViewFactory.java` | 26 baris | `unsubscribe(view)` pada position watcher dan blur factory | Sedang; viewer dipakai ulang | siap build |
-| `reaction-overlay-fragment-leak` | `ChatActivity.java`, `ReactionsEffectOverlay.java` | 24 baris | Daftar overlay aktif + `dismissByFragment(this)` saat chat dihancurkan | Sedang; overlay berumur pendek | siap build |
+| `launch-activity-leaks` | `LaunchActivity.java` | 4 baris | `Bulletin.removeDelegate(frameLayout)` saat destroy | Rendah | digantikan `mg-memory-leaks` (Wave M) |
+| `photo-viewer-leaks` | `PhotoViewer.java`, `BlurredBackgroundDrawableViewFactory.java` | 26 baris | `unsubscribe(view)` pada position watcher dan blur factory | Sedang; viewer dipakai ulang | digantikan `mg-memory-leaks` (Wave M) |
+| `reaction-overlay-fragment-leak` | `ChatActivity.java`, `ReactionsEffectOverlay.java` | 24 baris | Daftar overlay aktif + `dismissByFragment(this)` saat chat dihancurkan | Sedang; overlay berumur pendek | digantikan `mg-memory-leaks` (Wave M) |
 | `chat-reply-line-leak` | `ReplyMessageLine.java` | 2 baris | `sticker.detach()` pada baris balasan | Rendah | siap build |
 
-`reaction-overlay-fragment-leak` menambah state statis (`activeOverlays`) dan menyentuh `ChatActivity.java`; patch ini yang paling perlu diawasi saat build, karena memakai daftar overlay tingkat kelas.
+Penggantian ini juga menghapus satu risiko: `reaction-overlay-fragment-leak` menambah daftar statis `activeOverlays`, sedangkan versi Mercurygram memakai `dismissByFragment()` yang dipanggil dari `BaseFragment` dan membersihkan statis di `surfaceDestroyed`, tanpa daftar tambahan. `mg-memory-leaks` bukan toggle dan tidak punya switch BorneoGram; efeknya hanya terlihat lewat heap profile di perangkat.
 
 ### 8.2 Wave C — fitur kecil (sumber: Inugram), menunggu helper preferensi
 
@@ -356,13 +356,13 @@ Notifikasi tetap memakai jalur resmi client (FCM/GMS upstream). Karena itu, dari
 
 ### 10.2 Hasil uji portabilitas
 
-Basis Mercurygram **13.3.1**, BorneoGram **13.4.0**. Dari 107 commit di atas leluhur bersama, **hanya 17 yang lolos `apply --check`**; 90 konflik karena konteks kelas sudah berubah. Kesimpulan penting: Mercurygram bukan donor "apply langsung" kecuali untuk commit kecil yang kebetulan tidak tersentuh refactor 13.4.0.
+**Diperbarui 3 Desember 2026.** Mercurygram sudah rebase ke Telegram 13.4.3, jadi HEAD lokal `556510a84` kini duduk tepat di atas `ac44f6f26` (HEAD BorneoGram) dan tidak ada lagi pergeseran konteks: pengukuran lama "107 commit di atas 13.3.1, 17 lolos `apply --check`" tidak berlaku dan sengaja dihapus. Dari 18 commit sumber patch kita, isi setelah rebase identik kecuali `82762aacd`: dua hunk `AND uid` → `AND +uid` dibuang karena 13.4.x sudah memuatnya — patch 19 memang tidak pernah memuat hunk itu.
 
-Dari 17 yang lolos, 7 adalah dokumentasi/build/push sehingga tidak dihitung sebagai fitur.
+Akibatnya yang membatasi sekarang bukan portabilitas, melainkan pemilihan fitur dan ketersediaan helper preferensi BorneoGram.
 
-### 10.3 Kandidat siap pakai (10 patch, sudah diuji 10/10 stack)
+### 10.3 Kandidat siap pakai (11 patch, sudah diuji 11/11 stack)
 
-Berkas ada di `candidates/mercurygram/`, manifest `waves/wave-m-candidate.txt`.
+Berkas ada di [`patches/mercurygram/`](patches/mercurygram/), manifest [`waves/wave-m.txt`](waves/wave-m.txt). Sepuluh patch asal tetap; `mg-memory-leaks` (lihat 8.1) masuk sebagai patch kesebelas.
 
 | Patch | Commit | Baris | Apa yang didapat |
 |---|---|---|---|
@@ -412,8 +412,8 @@ Ukuran di bawah adalah jumlah berkas yang disentuh commit aslinya; makin banyak,
 
 ### 10.5 Urutan yang saya sarankan
 
-1. Wave A (Inugram, 9 patch) — build dulu.
-2. Wave M (Mercurygram, 10 patch di 10.3) — kecil, tanpa preferensi, 10/10 stack.
+1. Wave A (Inugram, 4 patch) — build dulu.
+2. Wave M (Mercurygram, 11 patch di 10.3) — kecil, tanpa preferensi, 11/11 stack.
 3. T5 helper preferensi, lalu Wave B Inugram (fitur Tier A) — 12/12 stack.
 4. Baru fitur manual berbiaya sedang: pembersih tracking URL, konfirmasi tautan, draft lokal.
 5. Tunda: folder MG, QR login, emoji sistem, batch akun, peta, terjemahan/transkripsi.
@@ -502,7 +502,7 @@ Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi a
 
 - `apply --check` kesepuluh patch berurutan: lolos.
 - Wave BM: `62/62 stacked, 0 conflict, 0 external refs`; lima puluh tiga patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
-- Ketiga wave (9 + 10 + 62 = 81 patch): `81/81 stacked, 0 conflict`.
+- Ketiga wave (4 + 11 + 62 = 77 patch): `77/77 stacked, 0 conflict`, diuji pada 13.4.0, 13.4.1, 13.4.2, dan 13.4.3.
 - Isi hasil terapan diperiksa di scratch: draft 1, open-links 4, accessibility 4 + helper, translate 2 + metode controller, secret compose 1, internal links 2 berkas, stories 3, motion photos 4, global search 1, proximity 1, URL cleaner 5 titik + kelas 323 baris, tombol AI 3 + cabang ringkasan 3, ringkasan Instant View 1, 15 baris centang, 15 setting.
 - **Kompilasi belum dijalankan**; tidak ada JDK/Gradle/SDK. Uji perangkat masih perlu untuk sinkronisasi draft dua perangkat, TalkBack pada secret chat, dan perilaku bar terjemahan.
 

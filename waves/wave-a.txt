@@ -1,10 +1,8 @@
 # Wave A — lifecycle cleanup. Patches are packaged in patches/inugram/, apply in this order.
+# The five leak fixes Mercurygram's 832ce3da7 covers (chat attach adapter, avatar container,
+# LaunchActivity, PhotoViewer, reaction overlays) moved to patches/mercurygram/mg-memory-leaks.patch
+# in Wave M; chat hint runnables are not in that commit and stay here.
 inugram/chat-hint-runnable-leak.patch
-inugram/chat-attach-alert-adapter-leak.patch
-inugram/chat-avatar-leak.patch
 inugram/article-sheet-observers-leak.patch
 inugram/story-viewer-leaks.patch
-inugram/launch-activity-leaks.patch
-inugram/photo-viewer-leaks.patch
-inugram/reaction-overlay-fragment-leak.patch
 inugram/chat-reply-line-leak.patch

@@ -795,3 +795,37 @@ Wallpaper bawaan Telegram disimpan di `themeconfig` dengan key `<tema>_owp` (ata
 - Ketiga wave (9 + 10 + 62 = 81): `81/81 stacked, 0 conflict`.
 - Pohon terapan: 2 key berakhiran `_owp + suffix`, `reloadWallpapersForBorneo` ada dan dipanggil di `LaunchActivity`, label switch menjadi "Theme and wallpaper per account".
 - **Kompilasi belum dijalankan.**
+
+
+## 2026-12-03 — donor diperiksa ulang: Mercurygram, Momogram, Telegram X
+
+### Temuan
+
+- **Mercurygram** HEAD lokal `556510a84` dan HEAD lama `81c1adee4` punya subjek sama → repo di-rebase. `merge-base HEAD ac44f6f26` = `ac44f6f26`, 106 commit di atas, 0 di belakang: donor sekarang duduk **tepat di HEAD BorneoGram (13.4.3)**. SHA lama masih ada, jadi provenance patch tidak hilang.
+- 18 commit yang jadi sumber patch kita dibandingkan isinya (old vs new, nomor baris diabaikan): 16 identik walau SHA berubah, 2 SHA tidak berubah (`73579f24f`, `82e82e847`), 1 berbeda 5 baris — `a22e41fe9` → `82762aacd` membuang dua hunk `AND uid` → `AND +uid` karena 13.4.x sudah memuatnya; patch `19` kita memang tidak pernah memuat hunk itu (dicek: `grep '+uid'` = 0 baris di patch).
+- **Duplikasi terdeteksi:** `832ce3da7` "fix upstream memory leaks" (19 berkas) memuat perbaikan yang sama dengan 6 patch Wave A. Uji: Wave A terpasang → commit itu gagal di 7 berkas, dan 3 baris `mentionContainer.getAdapter().onDestroy()` identik.
+- **Momogram** tidak rebase (basis 13.2.2); 11 SHA sumber patch tetap, isinya tidak berubah. Tiga commit baru (2026-12-03) spesifik Momogram — NPE `PrivacyUsersActivity` (API `SimpleActionBarMenu`), `ChatMessageCell` stack overflow (`onHoverEvent` → `dispatchHoverEvent` + workaround Waydroid), bump versi. Base 13.4.3 masih memakai `onHoverEvent`; tidak ada patch kita yang menyentuhnya.
+- **Telegram X** (`TGX-Android/Telegram-X`, HEAD `85316ba2`) bukan donor patch: Kotlin/TDLib dengan modul `tdlib`/`tgcalls`/`vkryl`. Rujukan desain patch 61–62 masih ada: `TdlibSettingsManager.getThemeId(Settings, accountId, isDark)` (`telegram/TdlibSettingsManager.java:351`) dan key `wallpaper_<accountId>` (`theme/TGBackground.java:611,730`).
+
+### Catatan
+
+- Pengukuran lama "107 commit di atas 13.3.1, 17 lolos `apply --check`" tidak berlaku lagi dan dihapus dari `feature-client.md` §10.2.
+- **Kompilasi tetap belum dijalankan.**
+
+## 2026-12-03 — lima perbaikan leak Inugram diganti `mg-memory-leaks`
+
+### Tindakan
+
+1. `patches/mercurygram/mg-memory-leaks.patch` dibuat dari Mercurygram `832ce3da7`: blok `README.md` dibuang (18 berkas, 175 tambah / 46 hapus), ringkasan baris diperbaiki, pemindaian simbol donor-only bersih.
+2. Lima patch Wave A dihapus dari `patches/inugram/` dan `waves/wave-a.txt`: `chat-attach-alert-adapter-leak`, `chat-avatar-leak`, `launch-activity-leaks`, `photo-viewer-leaks`, `reaction-overlay-fragment-leak`. Pemetaannya dicek per berkas: `ChatAttachAlert`/`LaunchActivity` identik, `ChatAvatarContainer` superset, `PhotoViewer` memakai helper `shutdownPaintView()` di dua titik yang sama, `ReactionsEffectOverlay` memakai `forget()` + `dismissByFragment()` yang dipanggil dari `BaseFragment` (bukan hanya `ChatActivity`).
+3. `chat-hint-runnable-leak` **tetap** di Wave A: commit MG tidak menyentuh tiga runnable hint (`inu_check*`).
+4. `mg-memory-leaks.patch` masuk `waves/wave-m.txt` sebagai patch pertama; Wave M kini 11 patch.
+5. README root, README `patches/inugram`, README `patches/mercurygram`, README `patches/borneo`, `feature-client.md`, dan `plan.md` disesuaikan: 4 + 11 + 62 = **77**, pin 13.4.3 `ac44f6f26`.
+
+### Verifikasi
+
+- Wave A: `4/4`, Wave M: `11/11`, Wave BM: `62/62`, ketiga wave: `77/77 stacked, 0 conflict` di 13.4.3 (`ac44f6f26`).
+- Diuji ulang di 13.4.2 (`c5bb77e51`), 13.4.1 (`f816ca5b0`), dan 13.4.0 (`378037ad3`): juga `77/77, 0 conflict`.
+- Pohon terapan: `mentionContainer.getAdapter().onDestroy()` 1× di `ChatAttachAlert`; `removeNotificationObservers` 3× di `ChatAvatarContainer`; `shutdownPaintView` 3× (1 definisi + 2 panggilan) di `PhotoViewer`; `dismissByFragment` ada di `ReactionsEffectOverlay` dan dipanggil dari `BaseFragment`; guard `frameLayout != null` di `LaunchActivity`; `inu_check` 14× di `ChatActivity`.
+- BorneoGram dan workbench bersih setelah uji (`git status` kosong).
+- **Kompilasi belum dijalankan**; uji leak butuh heap profile di perangkat.
