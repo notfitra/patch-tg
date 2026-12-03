@@ -774,3 +774,24 @@ Hanya **theme id** (tema bawaan/terpasang). Wallpaper per akun adalah tahap 2; w
 - Ketiga wave (9 + 10 + 61 = 80): `80/80 stacked, 0 conflict`.
 - Pohon terapan: `BorneoThemeStore` ada, 5 pemanggilan di `Theme.java` (2 baca + 3 tulis), 1 di `LaunchActivity`; 48 kunci total.
 - **Kompilasi belum dijalankan.**
+
+## 2026-12-03 — wallpaper per akun, tahap 2 (patch 62)
+
+### Desain
+
+Wallpaper bawaan Telegram disimpan di `themeconfig` dengan key `<tema>_owp` (atau `<tema>_<accentId>_owp`), jadi hanya ada satu slot per tema, bukan per akun. Alih-alih menyimpan JSON terpisah, key itu diberi akhiran akun saat switch menyala:
+
+- simpan: `OverrideWallpaperInfo.getKey()` menambahkan `_a<N>` bila `borneo_per_account_theme` menyala;
+- muat: `loadWallpapers()` memakai key berakhiran bila ada, dan **jatuh kembali ke key lama** bila belum ada — wallpaper yang sudah dipasang sebelum switch dinyalakan tetap muncul di semua akun;
+- ganti akun: setelah tema diterapkan, `reloadWallpapersForBorneo(account)` memuat ulang slot akun tujuan lalu `Theme.reloadWallpaper(true)`.
+
+### Perbaikan atas patch 61
+
+`Theme` membaca tema di dalam blok `static {}`, dan blok itu bisa berjalan **sebelum** `UserConfig.loadConfig()`. Patch 61 memakai `UserConfig.selectedAccount`, yang saat itu masih 0 — pada akun kedua tema bisa salah saat start. Patch 62 menggantinya dengan helper `borneoThemeAccount()` yang membaca `selectedAccount` langsung dari preferensi `userconfing`, jadi urutan inisialisasi tidak lagi berpengaruh.
+
+### Verifikasi
+
+- Wave BM: `62/62 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 62 = 81): `81/81 stacked, 0 conflict`.
+- Pohon terapan: 2 key berakhiran `_owp + suffix`, `reloadWallpapersForBorneo` ada dan dipanggil di `LaunchActivity`, label switch menjadi "Theme and wallpaper per account".
+- **Kompilasi belum dijalankan.**

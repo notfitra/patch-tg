@@ -1,0 +1,113 @@
+Subject: [PATCH] BorneoGram: one wallpaper per account
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
+index 91f245ba9..7f5e51d60 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
+@@ -1003,10 +1003,13 @@ public class Theme {
+         }
+ 
+         private String getKey() {
++            final int storeAccount = borneoThemeAccount();
++            final boolean perAccount = org.telegram.utils.settings.BorneoSettings.perAccountTheme.get(storeAccount);
++            final String suffix = perAccount ? "_a" + storeAccount : "";
+             if (parentAccent != null) {
+-                return parentTheme.name + "_" + parentAccent.id + "_owp";
++                return parentTheme.name + "_" + parentAccent.id + "_owp" + suffix;
+             } else {
+-                return parentTheme.name + "_owp";
++                return parentTheme.name + "_owp" + suffix;
+             }
+         }
+ 
+@@ -1175,13 +1178,30 @@ public class Theme {
+         }
+ 
+         private void loadWallpapers(SharedPreferences sharedPreferences) {
++            loadWallpapers(sharedPreferences, borneoThemeAccount());
++        }
++
++        private void loadWallpapers(SharedPreferences sharedPreferences, int storeAccount) {
++            final boolean perAccount = org.telegram.utils.settings.BorneoSettings.perAccountTheme.get(storeAccount);
++            final String suffix = perAccount ? "_a" + storeAccount : "";
+             if (themeAccents != null && !themeAccents.isEmpty()) {
+                 for (int a = 0, N = themeAccents.size(); a < N; a++) {
+                     ThemeAccent accent = themeAccents.get(a);
+-                    loadOverrideWallpaper(sharedPreferences, accent, name + "_" + accent.id + "_owp");
++                    final String base = name + "_" + accent.id + "_owp";
++                    loadOverrideWallpaper(sharedPreferences, accent, perAccount && sharedPreferences.contains(base + suffix) ? base + suffix : base);
+                 }
+             } else {
+-                loadOverrideWallpaper(sharedPreferences, null, name + "_owp");
++                final String base = name + "_owp";
++                loadOverrideWallpaper(sharedPreferences, null, perAccount && sharedPreferences.contains(base + suffix) ? base + suffix : base);
++            }
++        }
++
++        /** BorneoGram: re-read this theme's wallpapers after the account changed. */
++        public void reloadWallpapersForBorneo(int account) {
++            try {
++                loadWallpapers(ApplicationLoader.applicationContext.getSharedPreferences("themeconfig", Activity.MODE_PRIVATE), account);
++            } catch (Exception e) {
++                FileLog.e(e);
+             }
+         }
+ 
+@@ -3842,7 +3862,7 @@ public class Theme {
+             final ThemeInfo themeDarkBlue = themesDict.get("Dark Blue");
+ 
+             String theme = preferences.getString("theme", null);
+-            final int themeAccount = org.telegram.messenger.UserConfig.selectedAccount;
++            final int themeAccount = borneoThemeAccount();
+             if (org.telegram.utils.settings.BorneoSettings.perAccountTheme.get(themeAccount)) {
+                 final String storedTheme = org.telegram.messenger.borneo.BorneoThemeStore.get(themeAccount, false);
+                 if (storedTheme != null && themesDict.containsKey(storedTheme)) {
+@@ -5403,6 +5423,18 @@ public class Theme {
+         return null;
+     }
+ 
++    /**
++     * BorneoGram: the account whose theme is being loaded. This is read from preferences rather than
++     * UserConfig because the theme block runs during class initialisation, before the configs load.
++     */
++    private static int borneoThemeAccount() {
++        try {
++            return ApplicationLoader.applicationContext.getSharedPreferences("userconfing", Activity.MODE_PRIVATE).getInt("selectedAccount", 0);
++        } catch (Throwable e) {
++            return 0;
++        }
++    }
++
+     public static ThemeInfo getTheme(String key) {
+         return themesDict.get(key);
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index d3f5dd5da..c3df4a55d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -84,7 +84,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideProfileRating.get()));
+         items.add(UItem.asCheck(ID_NOBLUR, "No blur behind the profile photo")
+                 .setChecked(BorneoSettings.disableProfileBlur.get()));
+-        items.add(UItem.asCheck(ID_PERACCOUNTTHEME, "Different theme per account")
++        items.add(UItem.asCheck(ID_PERACCOUNTTHEME, "Theme and wallpaper per account")
+                 .setChecked(BorneoSettings.perAccountTheme.get()));
+         items.add(UItem.asCheck(ID_HIDENEWS, "Hide News tab")
+                 .setChecked(BorneoSettings.hideNewsFeed.get()));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+index 486632eb6..6721e72a9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+@@ -1247,6 +1247,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+             if (themeInfo != null && themeInfo != Theme.getCurrentTheme()) {
+                 Theme.applyTheme(themeInfo, dark);
+             }
++            final Theme.ThemeInfo wallpapered = Theme.getCurrentTheme();
++            if (wallpapered != null) {
++                wallpapered.reloadWallpapersForBorneo(account);
++            }
++            Theme.reloadWallpaper(true);
+         }
+ 
+         checkCurrentAccount();

@@ -60,3 +60,4 @@
 59-no-profile-blur.patch
 60-hide-account-phone.patch
 61-per-account-theme.patch
+62-per-account-wallpaper.patch
