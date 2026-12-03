@@ -667,3 +667,28 @@ Berbeda dari Momogram yang memakai setelan global `MomoConfig`, di sini switch m
 - Ketiga wave (9 + 10 + 54 = 73): `73/73 stacked, 0 conflict`.
 - Pohon terapan: `hideStickerTime` ada di `ChatMessageCell` (1), layar (2), `BorneoSettings` (1); 42 kunci total.
 - **Kompilasi belum dijalankan.**
+
+## 2026-12-03 — tab News (fitur resmi 13.4) bisa dimatikan (patch 55)
+
+### Cara fitur ini bekerja di BorneoGram
+
+`MessagesController.newsFeedAllowed()` membaca app config `news_feed` (`premium` / `enabled` / `disabled`). Nilai itu dipakai `MainTabsActivity` untuk menentukan apakah halaman pertama tab adalah News atau Chats, `checkOptionalTabs()` untuk membangun ulang tab saat config berubah, dan `DialogsActivity` untuk aturan geser folder `[NEWS-FIRST]`. `callsTabShown()` adalah kebalikannya: Calls hanya tampil bila News tidak tampil. `NewsActivity` sendiri tidak bisa dibuka dari tempat lain.
+
+### Port
+
+- kunci per akun `borneo_hide_news`, default mati (artinya tetap mengikuti server);
+- baris **Hide News tab** di bagian Interface + `case` yang juga memposting `NotificationCenter.appConfigUpdated`, sehingga `checkOptionalTabs()` langsung menyusun ulang tab tanpa restart;
+- `newsFeedAllowed()` mengembalikan false lebih dulu saat switch menyala.
+
+Efek samping yang disengaja: bila pengguna pernah mengaktifkan tab Calls, mematikan News membuat tab Calls muncul — persis logika upstream bahwa keduanya saling menggantikan.
+
+### Batas
+
+Switch ini hanya bisa **mematikan**. Memaksa News tampil saat server menyatakan `disabled` tidak dibuat: `NewsActivity` memerlukan data feed dan kanal `in_news` dari server, jadi tab kosong atau galat lebih mungkin daripada manfaat.
+
+### Verifikasi
+
+- Wave BM: `55/55 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 55 = 74): `74/74 stacked, 0 conflict`.
+- Pohon terapan: `hideNewsFeed` di `MessagesController` (1), layar (2), `BorneoSettings` (1); 43 kunci total.
+- **Kompilasi belum dijalankan.**

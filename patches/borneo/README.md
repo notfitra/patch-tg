@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Fifty-four patches: forty-two switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Fifty-five patches: forty-three switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -60,8 +60,9 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 52 | `52-long-tap-mention.patch` | 3 | Long-press a mention to insert it through a small editor |
 | 53 | `53-show-seconds.patch` | 3 | Seconds in timestamps |
 | 54 | `54-hide-sticker-time.patch` | 3 | Keeps the timestamp off stickers |
+| 55 | `55-hide-news-tab.patch` | 3 | Hides the News tab and everything it opens |
 
-Verified against BorneoGram **13.4.1 (7382, `f816ca5b0`)** and 13.4.0: `54/54 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **73/73 patches stack with 0 conflict**. Forty-five patches (`01`, `02`, `04`, `11`–`54`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified against BorneoGram **13.4.1 (7382, `f816ca5b0`)** and 13.4.0: `55/55 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **74/74 patches stack with 0 conflict**. Forty-six patches (`01`, `02`, `04`, `11`–`55`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -115,6 +116,7 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 | Never fetch link previews | `borneo_disable_link_previews` | off | [MG `c007ceff1`](https://github.com/Mercurygram/Mercurygram/commit/c007ceff1) |
 | Edit a mention on long press | `borneo_long_tap_mention` | off | [Inugram `feature/long-tap-mention-name`](https://github.com/teidesu/inugram/blob/main/patches/feature/long-tap-mention-name.patch) |
 | Show seconds in timestamps | `borneo_show_seconds` | off | [Inugram `feature/show-seconds`](https://github.com/teidesu/inugram/blob/main/patches/feature/show-seconds.patch) |
+| Hide News tab | `borneo_hide_news` | off | BorneoGram (no donor) |
 | Hide time on stickers | `borneo_hide_sticker_time` | off | [Momogram `HideTimeForSticker`](https://github.com/im030/Momogram/blob/0e5480992/TMessagesProj/src/main/java/moe/hx030/momogram/MomoConfig.java) |
 
 ### Not ported from this batch

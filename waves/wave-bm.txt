@@ -53,3 +53,4 @@
 52-long-tap-mention.patch
 53-show-seconds.patch
 54-hide-sticker-time.patch
+55-hide-news-tab.patch

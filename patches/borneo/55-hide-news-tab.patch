@@ -1,0 +1,65 @@
+Subject: [PATCH] BorneoGram: hide the News tab
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 414d86f29..2956125c0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -22021,6 +22021,9 @@ public class MessagesController extends BaseController implements NotificationCe
+ 
+     /** The news_feed app config: the News main tab offered to this user (else Contacts, and the optional Calls tab, as before it). */
+     public boolean newsFeedAllowed() {
++        if (org.telegram.utils.settings.BorneoSettings.hideNewsFeed.get(currentAccount)) {
++            return false;
++        }
+         final String v = config.newsFeed.get();
+         if (v == null) return false;
+         switch (v) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index 1893253fe..4dafd62ff 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -54,6 +54,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_LONGTAPMENTION = 40;
+     private static final int ID_SHOWSECONDS = 41;
+     private static final int ID_HIDESTICKERTIME = 42;
++    private static final int ID_HIDENEWS = 43;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -72,6 +73,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideTranslateBar.get()));
+         items.add(UItem.asCheck(ID_HIDE_STORIES, "Hide stories")
+                 .setChecked(BorneoSettings.hideStories.get()));
++        items.add(UItem.asCheck(ID_HIDENEWS, "Hide News tab")
++                .setChecked(BorneoSettings.hideNewsFeed.get()));
+         items.add(UItem.asCheck(ID_DISABLE_MOTION_PHOTOS, "Disable motion photos")
+                 .setChecked(BorneoSettings.disableMotionPhotos.get()));
+         items.add(UItem.asCheck(ID_DISABLE_AI_EDITOR, "Disable AI text editor")
+@@ -168,6 +171,10 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_CHAR_COUNTER: BorneoSettings.showCharCounter.toggle(); break;
+             case ID_HIDE_TRANSLATE_BAR: BorneoSettings.hideTranslateBar.toggle(); break;
+             case ID_HIDE_STORIES: BorneoSettings.hideStories.toggle(); break;
++            case ID_HIDENEWS:
++                BorneoSettings.hideNewsFeed.toggle();
++                org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
++                break;
+             case ID_DISABLE_MOTION_PHOTOS: BorneoSettings.disableMotionPhotos.toggle(); break;
+             case ID_DISABLE_GLOBAL_SEARCH: BorneoSettings.disableGlobalSearch.toggle(); break;
+             case ID_DISABLE_PROXIMITY: BorneoSettings.disableProximitySensor.toggle(); break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 64bec9cac..5c5e79f96 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -185,6 +185,11 @@ public final class BorneoSettings {
+     public static final org.telegram.utils.settings.BorneoSetting hideStickerTime =
+             new org.telegram.utils.settings.BorneoSetting("borneo_hide_sticker_time", false);
+ 
++
++    /** Hides the News tab and everything it opens. */
++    public static final org.telegram.utils.settings.BorneoSetting hideNewsFeed =
++            new org.telegram.utils.settings.BorneoSetting("borneo_hide_news", false);
++
+     private BorneoSettings() {
+     }
+ }
