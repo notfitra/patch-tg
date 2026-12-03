@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Sixty patches: forty-seven switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Sixty-one patches: forty-eight switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -66,8 +66,9 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 58 | `58-hide-profile-rating.patch` | 3 | Hides the star rating next to the name |
 | 59 | `59-no-profile-blur.patch` | 3 | Removes the blurred backdrop behind the profile photo |
 | 60 | `60-hide-account-phone.patch` | 1 | Same switch also drops the number from the Settings header |
+| 61 | `61-per-account-theme.patch` | 5 | Each account keeps its own theme, applied on start and on account switch |
 
-Verified against BorneoGram **13.4.1 (7382, `f816ca5b0`)** and 13.4.0: `60/60 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **79/79 patches stack with 0 conflict**. Fifty-one patches (`01`, `02`, `04`, `11`–`60`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified against BorneoGram **13.4.1 (7382, `f816ca5b0`)** and 13.4.0: `61/61 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **80/80 patches stack with 0 conflict**. Fifty-two patches (`01`, `02`, `04`, `11`–`61`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -123,6 +124,7 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 | Show seconds in timestamps | `borneo_show_seconds` | off | [Inugram `feature/show-seconds`](https://github.com/teidesu/inugram/blob/main/patches/feature/show-seconds.patch) |
 | Hide News tab | `borneo_hide_news` | off | BorneoGram (no donor) |
 | Show News anyway (experimental) | `borneo_force_news` | off | BorneoGram (no donor) |
+| Different theme per account | `borneo_per_account_theme` | off | BorneoGram (no donor) |
 | Hide phone numbers | `borneo_hide_phone` | off | [Momogram `HidePhone`](https://github.com/im030/Momogram/blob/0e5480992/TMessagesProj/src/main/java/moe/hx030/momogram/MomoConfig.java) |
 | Hide profile rating | `borneo_hide_rating` | off | [Momogram `HideProfileRating`](https://github.com/im030/Momogram/blob/0e5480992/TMessagesProj/src/main/java/moe/hx030/momogram/MomoConfig.java) |
 | No blur behind the profile photo | `borneo_profile_no_blur` | off | [Momogram `EnableAvatarBlur`](https://github.com/im030/Momogram/blob/0e5480992/TMessagesProj/src/main/java/moe/hx030/momogram/MomoConfig.java) |

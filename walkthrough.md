@@ -745,3 +745,32 @@ Tidak ada kunci baru: patch ini memakai `borneo_hide_phone` dari `57`, jadi juml
 - Ketiga wave (9 + 10 + 60 = 79): `79/79 stacked, 0 conflict`.
 - Pohon terapan: guard ada di `SettingsActivity` baris 532; 47 kunci.
 - **Kompilasi belum dijalankan.**
+
+## 2026-12-03 — tema per akun, tahap 1 (patch 61)
+
+### Dasar
+
+Telegram Android menyimpan tema global di `mainconfig` (`theme`, `nighttheme`) dan membacanya sekali di `Theme.loadThemes()`. `LaunchActivity.switchToAccount()` tidak menyentuh tema. Telegram X menyimpan theme id per akun lewat `TdlibSettingsManager.getThemeId(settings, accountId, isDark)`; itulah yang ditiru.
+
+### Port
+
+1. `BorneoThemeStore`: `borneo_theme` / `borneo_theme_night` di preferensi akun (`userconfing`/`userconfigN`).
+2. Baca: di `Theme.loadThemes()`, nilai `theme` dan `nighttheme` ditimpa dari akun terpilih bila switch menyala dan kuncinya ada di `themesDict`.
+3. Tulis: dua titik `editor.putString("theme", ...)` dan satu titik `putString("nighttheme", ...)` juga menulis ke penyimpanan akun.
+4. Ganti akun: `switchToAccount()` menerapkan tema akun tujuan sebelum fragment dibangun ulang, memilih kunci siang/malam sesuai `Theme.isCurrentThemeDark()`.
+5. Switch `borneo_per_account_theme` ("Different theme per account"), default mati — saat mati, semuanya tetap seperti upstream.
+
+### Batas tahap ini
+
+Hanya **theme id** (tema bawaan/terpasang). Wallpaper per akun adalah tahap 2; warna kustom per akun (array `ThemeColors` statis) tahap 3 dan belum disentuh.
+
+### Risiko
+
+`Theme` adalah keadaan statis global yang dibaca ratusan layar. Titik paling rawan: `Theme.applyTheme()` di tengah `switchToAccount()` — upstream memanggilnya bersama `rebuildAllFragmentViews`. Di sini fragment memang dibuang setelahnya, tetapi urutan itu belum bisa dibuktikan tanpa perangkat.
+
+### Verifikasi
+
+- Wave BM: `61/61 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 61 = 80): `80/80 stacked, 0 conflict`.
+- Pohon terapan: `BorneoThemeStore` ada, 5 pemanggilan di `Theme.java` (2 baca + 3 tulis), 1 di `LaunchActivity`; 48 kunci total.
+- **Kompilasi belum dijalankan.**

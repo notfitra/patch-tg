@@ -1,0 +1,182 @@
+Subject: [PATCH] BorneoGram: one theme per account
+
+---
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoThemeStore.java b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoThemeStore.java
+new file mode 100644
+index 000000000..0188ce0fb
+--- /dev/null
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoThemeStore.java
+@@ -0,0 +1,45 @@
++package org.telegram.messenger.borneo;
++
++import android.content.Context;
++import android.content.SharedPreferences;
++
++import org.telegram.messenger.ApplicationLoader;
++import org.telegram.messenger.UserConfig;
++
++/** The theme each account picked, stored in that account's own preferences. */
++public final class BorneoThemeStore {
++
++    private static final String KEY_DAY = "borneo_theme";
++    private static final String KEY_NIGHT = "borneo_theme_night";
++
++    private BorneoThemeStore() {
++    }
++
++    private static SharedPreferences prefs(int account) {
++        final Context context = ApplicationLoader.applicationContext;
++        if (context == null || account < 0 || account >= UserConfig.MAX_ACCOUNT_COUNT) {
++            return null;
++        }
++        return context.getSharedPreferences(account == 0 ? "userconfing" : "userconfig" + account, Context.MODE_PRIVATE);
++    }
++
++    /** @return the theme key this account uses, or null when it never picked one. */
++    public static String get(int account, boolean night) {
++        final SharedPreferences preferences = prefs(account);
++        return preferences == null ? null : preferences.getString(night ? KEY_NIGHT : KEY_DAY, null);
++    }
++
++    public static void put(int account, String key, boolean night) {
++        final SharedPreferences preferences = prefs(account);
++        if (preferences == null) {
++            return;
++        }
++        final SharedPreferences.Editor editor = preferences.edit();
++        if (key == null) {
++            editor.remove(night ? KEY_NIGHT : KEY_DAY);
++        } else {
++            editor.putString(night ? KEY_NIGHT : KEY_DAY, key);
++        }
++        editor.apply();
++    }
++}
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
+index 43d062e3a..91f245ba9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
+@@ -3842,6 +3842,13 @@ public class Theme {
+             final ThemeInfo themeDarkBlue = themesDict.get("Dark Blue");
+ 
+             String theme = preferences.getString("theme", null);
++            final int themeAccount = org.telegram.messenger.UserConfig.selectedAccount;
++            if (org.telegram.utils.settings.BorneoSettings.perAccountTheme.get(themeAccount)) {
++                final String storedTheme = org.telegram.messenger.borneo.BorneoThemeStore.get(themeAccount, false);
++                if (storedTheme != null && themesDict.containsKey(storedTheme)) {
++                    theme = storedTheme;
++                }
++            }
+             if ("Default".equals(theme)) {
+                 applyingTheme = themesDict.get("Blue");
+                 applyingTheme.currentAccentId = DEFALT_THEME_ACCENT_ID;
+@@ -3858,6 +3865,12 @@ public class Theme {
+             }
+ 
+             theme = preferences.getString("nighttheme", null);
++            if (org.telegram.utils.settings.BorneoSettings.perAccountTheme.get(themeAccount)) {
++                final String storedNight = org.telegram.messenger.borneo.BorneoThemeStore.get(themeAccount, true);
++                if (storedNight != null && themesDict.containsKey(storedNight)) {
++                    theme = storedNight;
++                }
++            }
+             if ("Default".equals(theme)) {
+                 applyingTheme = themesDict.get("Blue");
+                 applyingTheme.currentAccentId = DEFALT_THEME_ACCENT_ID;
+@@ -4153,6 +4166,9 @@ public class Theme {
+         editor.putInt("autoNightLastSunCheckDay", autoNightLastSunCheckDay);
+         if (currentNightTheme != null) {
+             editor.putString("nighttheme", currentNightTheme.getKey());
++            if (org.telegram.utils.settings.BorneoSettings.perAccountTheme.get(org.telegram.messenger.UserConfig.selectedAccount)) {
++                org.telegram.messenger.borneo.BorneoThemeStore.put(org.telegram.messenger.UserConfig.selectedAccount, currentNightTheme.getKey(), true);
++            }
+         } else {
+             editor.remove("nighttheme");
+         }
+@@ -5425,6 +5441,9 @@ public class Theme {
+                     SharedPreferences preferences = MessagesController.getGlobalMainSettings();
+                     SharedPreferences.Editor editor = preferences.edit();
+                     editor.putString("theme", themeInfo.getKey());
++                    if (org.telegram.utils.settings.BorneoSettings.perAccountTheme.get(org.telegram.messenger.UserConfig.selectedAccount)) {
++                        org.telegram.messenger.borneo.BorneoThemeStore.put(org.telegram.messenger.UserConfig.selectedAccount, themeInfo.getKey(), false);
++                    }
+                     editor.apply();
+                 }
+                 String[] wallpaperLink = new String[1];
+@@ -5553,6 +5572,9 @@ public class Theme {
+                     SharedPreferences preferences = MessagesController.getGlobalMainSettings();
+                     SharedPreferences.Editor editor = preferences.edit();
+                     editor.putString("theme", themeInfo.getKey());
++                    if (org.telegram.utils.settings.BorneoSettings.perAccountTheme.get(org.telegram.messenger.UserConfig.selectedAccount)) {
++                        org.telegram.messenger.borneo.BorneoThemeStore.put(org.telegram.messenger.UserConfig.selectedAccount, themeInfo.getKey(), false);
++                    }
+                     editor.apply();
+                 }
+                 String[] wallpaperLink = new String[1];
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+index f41456ffb..d3f5dd5da 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
+@@ -59,6 +59,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+     private static final int ID_HIDEPHONE = 45;
+     private static final int ID_HIDERATING = 46;
+     private static final int ID_NOBLUR = 47;
++    private static final int ID_PERACCOUNTTHEME = 48;
+ 
+     @Override
+     protected CharSequence getTitle() {
+@@ -83,6 +84,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideProfileRating.get()));
+         items.add(UItem.asCheck(ID_NOBLUR, "No blur behind the profile photo")
+                 .setChecked(BorneoSettings.disableProfileBlur.get()));
++        items.add(UItem.asCheck(ID_PERACCOUNTTHEME, "Different theme per account")
++                .setChecked(BorneoSettings.perAccountTheme.get()));
+         items.add(UItem.asCheck(ID_HIDENEWS, "Hide News tab")
+                 .setChecked(BorneoSettings.hideNewsFeed.get()));
+         items.add(UItem.asCheck(ID_FORCENEWS, "Show News anyway (experimental)")
+@@ -190,6 +193,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_HIDEPHONE: BorneoSettings.hidePhoneNumber.toggle(); break;
+             case ID_HIDERATING: BorneoSettings.hideProfileRating.toggle(); break;
+             case ID_NOBLUR: BorneoSettings.disableProfileBlur.toggle(); break;
++            case ID_PERACCOUNTTHEME: BorneoSettings.perAccountTheme.toggle(); break;
+             case ID_HIDENEWS:
+                 BorneoSettings.hideNewsFeed.toggle();
+                 org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+index 51e93eda2..486632eb6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+@@ -1238,6 +1238,17 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+         UserConfig.selectedAccount = account;
+         UserConfig.getInstance(0).saveConfig(false);
+ 
++        // BorneoGram: each account keeps its own theme. Apply it before the fragments are rebuilt,
++        // otherwise the new account renders with the previous one's colours.
++        if (org.telegram.utils.settings.BorneoSettings.perAccountTheme.get(account)) {
++            final boolean dark = Theme.isCurrentThemeDark();
++            final String themeKey = org.telegram.messenger.borneo.BorneoThemeStore.get(account, dark);
++            final Theme.ThemeInfo themeInfo = themeKey == null ? null : Theme.getTheme(themeKey);
++            if (themeInfo != null && themeInfo != Theme.getCurrentTheme()) {
++                Theme.applyTheme(themeInfo, dark);
++            }
++        }
++
+         checkCurrentAccount();
+         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.activeAccountChanged, account);
+         if (AndroidUtilities.isTablet()) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+index 38c85d290..38ad25704 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
+@@ -210,6 +210,11 @@ public final class BorneoSettings {
+     public static final org.telegram.utils.settings.BorneoSetting disableProfileBlur =
+             new org.telegram.utils.settings.BorneoSetting("borneo_profile_no_blur", false);
+ 
++
++    /** Lets each account keep the theme it picked instead of one theme for the app. */
++    public static final org.telegram.utils.settings.BorneoSetting perAccountTheme =
++            new org.telegram.utils.settings.BorneoSetting("borneo_per_account_theme", false);
++
+     private BorneoSettings() {
+     }
+ }

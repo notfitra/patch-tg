@@ -420,7 +420,7 @@ Ukuran di bawah adalah jumlah berkas yang disentuh commit aslinya; makin banyak,
 
 ## 11. Port manual dengan toggle di dalam app
 
-Wave BM kini berisi **60 patch** dan **47 toggle** di layar **BorneoGram** (Settings → BorneoGram). Sepuluh ditulis dari Mercurygram, empat memakai versi Inugram yang lebih murah, satu mengadaptasi ide Momogram, sisanya infrastruktur.
+Wave BM kini berisi **61 patch** dan **48 toggle** di layar **BorneoGram** (Settings → BorneoGram). Sepuluh ditulis dari Mercurygram, empat memakai versi Inugram yang lebih murah, satu mengadaptasi ide Momogram, sisanya infrastruktur.
 
 | Patch | Asal | Isi | Default |
 |---|---|---|---|
@@ -484,6 +484,7 @@ Wave BM kini berisi **60 patch** dan **47 toggle** di layar **BorneoGram** (Sett
 | `58-hide-profile-rating` | Momogram `HideProfileRating` | Rating bintang di profil disembunyikan | off |
 | `59-no-profile-blur` | Momogram `EnableAvatarBlur` | Latar blur di belakang foto profil mati | off |
 | `60-hide-account-phone` | Momogram `HidePhone` (bagian Settings) | Nomor akun di header Settings ikut hilang | ikut `57` |
+| `61-per-account-theme` | baru (ide TGX) | Tema disimpan per akun, diterapkan saat start dan saat ganti akun | off |
 
 Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi atau perilaku tautan bersifat opt-in agar instalasi baru tetap seperti upstream sampai pengguna membuka layar itu.
 
@@ -499,8 +500,8 @@ Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi a
 ### 11.2 Verifikasi
 
 - `apply --check` kesepuluh patch berurutan: lolos.
-- Wave BM: `60/60 stacked, 0 conflict, 0 external refs`; lima puluh satu patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
-- Ketiga wave (9 + 10 + 60 = 79 patch): `79/79 stacked, 0 conflict`.
+- Wave BM: `61/61 stacked, 0 conflict, 0 external refs`; lima puluh dua patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
+- Ketiga wave (9 + 10 + 61 = 80 patch): `80/80 stacked, 0 conflict`.
 - Isi hasil terapan diperiksa di scratch: draft 1, open-links 4, accessibility 4 + helper, translate 2 + metode controller, secret compose 1, internal links 2 berkas, stories 3, motion photos 4, global search 1, proximity 1, URL cleaner 5 titik + kelas 323 baris, tombol AI 3 + cabang ringkasan 3, ringkasan Instant View 1, 15 baris centang, 15 setting.
 - **Kompilasi belum dijalankan**; tidak ada JDK/Gradle/SDK. Uji perangkat masih perlu untuk sinkronisasi draft dua perangkat, TalkBack pada secret chat, dan perilaku bar terjemahan.
 
