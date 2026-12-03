@@ -193,25 +193,6 @@ index 6e080ea..9d3fe73 100644
          return () -> getMessagesController().processLoadedMessages(res, finalMessagesCount, dialogId, mergeDialogId, countQueryFinal, maxIdOverrideFinal, offset_date, true, classGuid, minUnreadIdFinal, lastMessageIdFinal, countUnreadFinal, maxUnreadDateFinal, load_type, isEndFinal, mode, threadMessageId, loadIndex, queryFromServerFinal, mentionsUnreadFinal, processMessages, isTopic, loaderLogger);
          //}
      }
-@@ -15055,7 +15068,8 @@ public class MessagesStorage extends BaseController {
-                 for (int i = 0; i < 5; i++) {
-                     if (i == 0) {
-                         if (dialogId != 0) {
--                            state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_v2 SET replydata = ? WHERE reply_to_message_id IN(?) AND uid = ?");
-+                            // +uid keeps SQLite on the reply_to index instead of scanning the whole chat by uid
-+                            state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_v2 SET replydata = ? WHERE reply_to_message_id IN(?) AND +uid = ?");
-                         } else {
-                             state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_v2 SET replydata = ? WHERE reply_to_message_id IN(?) AND is_channel = 0");
-                         }
-@@ -15073,7 +15087,7 @@ public class MessagesStorage extends BaseController {
-                         if (dialogId == 0) {
-                             continue;
-                         }
--                        state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_topics SET replydata = ? WHERE reply_to_message_id IN(?) AND uid = ?");
-+                        state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_topics SET replydata = ? WHERE reply_to_message_id IN(?) AND +uid = ?");
-                     }
-                     TLRPC.TL_messageEmpty emptyMessage = new TLRPC.TL_messageEmpty();
-                     NativeByteBuffer data = new NativeByteBuffer(emptyMessage.getObjectSize());
 @@ -15088,14 +15102,19 @@ public class MessagesStorage extends BaseController {
                      state.step();
                      state.dispose();

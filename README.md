@@ -23,7 +23,7 @@ python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/bo
 
 ## Applying the patches
 
-Prerequisites: a **clean BorneoGram 13.4.0** checkout (`378037ad3`), git, JDK 17 and the Android SDK. The patches only apply to that tree — they carry exact context lines from it.
+Prerequisites: a **clean BorneoGram 13.4.1** checkout (`f816ca5b0`), git, JDK 17 and the Android SDK. The patches only apply to that tree — they carry exact context lines from it. (The 13.4.0 tree `378037ad3` also works for every wave except the two hunks removed from patch `19`.)
 
 ```sh
 PATCH_ROOT=/path/to/patch-tg
@@ -75,7 +75,7 @@ git clean -fd TMessagesProj/src
 Notes:
 
 - The settings screen is `BorneoSettingsActivity`; values are stored per account in the account's own preferences.
-- If an apply stops, the failing patch names the file and hunk. Compare against the tree version: `git -C /path/to/BorneoGram log -1` should be `378037ad3 update to 13.4.0 (7371)`.
+- If an apply stops, the failing patch names the file and hunk. Compare the tree version: `git -C /path/to/BorneoGram log -1` should be `f816ca5b0 update to 13.4.1 (7382)`.
 - `tools/check_batch.py` reproduces this stacking in a scratch copy without touching BorneoGram; see the commands above.
 
 ## Repositories

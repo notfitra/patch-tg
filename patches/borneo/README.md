@@ -60,7 +60,7 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 52 | `52-long-tap-mention.patch` | 3 | Long-press a mention to insert it through a small editor |
 | 53 | `53-show-seconds.patch` | 3 | Seconds in timestamps |
 
-Verified: `53/53 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **72/72 patches stack with 0 conflict**. Forty-four patches (`01`, `02`, `04`, `11`–`53`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified against BorneoGram **13.4.1 (7382, `f816ca5b0`)** and 13.4.0: `53/53 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **72/72 patches stack with 0 conflict**. Forty-four patches (`01`, `02`, `04`, `11`–`53`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
@@ -159,18 +159,16 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 
 ## Patch 19 has no switch
 
-`19-large-account-performance` is a backport of [Mercurygram a22e41fe9](https://github.com/Mercurygram/Mercurygram/commit/a22e41fe9): deletion transactions, the `reply_to_message_id` query plan, badge recount from memory, one delete-task loop per account, stalled-download timeout, and mark-all-as-read sending only unread requests. It changes behaviour and SQL, so it needs a build and a large account to judge. Details: `PERFORMANCE.md`.
+`19-large-account-performance` is a backport of [Mercurygram a22e41fe9](https://github.com/Mercurygram/Mercurygram/commit/a22e41fe9): deletion transactions, the `reply_to_message_id` query plan (upstream 13.4.1 adopted the `+uid` form itself, so those two hunks are no longer in the patch), badge recount from memory, one delete-task loop per account, stalled-download timeout, and mark-all-as-read sending only unread requests. It changes behaviour and SQL, so it needs a build and a large account to judge. Details: `PERFORMANCE.md`.
 
 ## Not ported here
 
-Mercurygram commits that need more than a mechanical port, with the reason each was left out:
+Commits that need more than a mechanical port, with the reason each was left out:
 
-- **System font** (`77a5b5b37`) — needs `MgSystemFont`, a mapping from asset path to system fontface; not a one-line gate.
 - **Hide All Chats tab** (`f6060dba9`) — attempted then stopped: 13.4.0 has no `FilterTabsView.showAllChatsTab` and no `selectTabWithStableId`, and the no-folder branch resets `viewPages[0].selectedType` to `filterTabsView.getDefaultTabId()`, which assumes the default tab exists. Hiding it safely means changing folder paging, tab ids and that fallback together, then verifying on a device.
 - **Default launch folder** (`9d284c46f`) — needs a stable-id tab lookup plus a stored folder id and a launch hook; also built on the pre-13.4 tab bar.
-- **Disable link previews** (`c007ceff1`) — six files across the send path.
-- **Default-permission screen** — `ChatUsersActivity` still has the combined "Stickers & GIFs" toggle; only the per-user rights editor was split. Splitting the defaults screen is the next increment.
 - **System emoji renderer** (`514ae0fe1`) — 222 lines in the emoji pipeline; separate from a toggle.
+- **Momogram folder cosmetics** — icon-only tabs, folder icons in the chat list, select-all inside a folder, custom "All chats" name. They sit on Neko's `NekoConfig`/`FolderIconHelper` and a set of PNG assets that BorneoGram does not have; see `feature-client.md` §9.5.
 
 ## Limits of this verification
 

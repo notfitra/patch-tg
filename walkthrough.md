@@ -600,3 +600,27 @@ Snippet dijalankan apa adanya pada clone `--shared` dari `378037ad3`:
 - clone uji dihapus sesudahnya; BorneoGram tetap bersih.
 
 Perintah Gradle dan `adb` belum diuji (tidak ada JDK/SDK di mesin ini).
+
+## 2026-12-03 00:20 CET (sesi lanjutan) — cek ulang setelah BorneoGram naik ke 13.4.1
+
+### Yang berubah di target
+
+`378037ad3 update to 13.4.0 (7371)` → `f816ca5b0 update to 13.4.1 (7382)`: 236 berkas, +19.482 / −13.047. Enam belas berkas yang disentuh patch ikut berubah.
+
+### Hasil cek
+
+- Wave A: `9/9 stacked`.
+- Wave M: `10/10 stacked`.
+- Wave BM: `52/53` — **`19-large-account-performance` gagal** pada `MessagesStorage.java`.
+
+### Penyebab dan perbaikan
+
+Dua hunk patch `19` mengubah `UPDATE messages_v2/messages_topics ... AND uid = ?` menjadi `AND +uid = ?` agar SQLite memakai indeks `reply_to`. Upstream 13.4.1 **sudah** memakai bentuk `+uid` itu di kedua query, jadi hunk tersebut tidak punya konteks lagi. Keduanya dihapus dari patch; sisa perubahan (transaksi, recount badge, timeout unduhan, mark-as-read) tetap utuh.
+
+### Verifikasi
+
+- Ketiga wave (72 patch) terhadap 13.4.1: `72/72 stacked, 0 conflict, 0 external refs`.
+- Pohon terapan: `BorneoSettingsActivity`, `BorneoChatHelper`, `BorneoSettings` (41 kunci), `messenger/borneo/*` lengkap.
+- Simbol host yang dipakai patch dicek ada di 13.4.1: `replaceWithText`, `WidgetMedia.isWidget`, `getFormatterDayWithSeconds()`, `switchToAccount`, `FilterTabsView.getTab/getTabsCount`, `MessagesController.deleteMessages(..., topicId, forAll, mode)`.
+- README diperbarui ke prasyarat 13.4.1; bagian "Not ported here" dibersihkan (system font, link previews, dan izin default sudah diport).
+- **Kompilasi tetap belum dijalankan.**
