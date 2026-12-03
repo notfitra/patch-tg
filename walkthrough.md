@@ -692,3 +692,26 @@ Switch ini hanya bisa **mematikan**. Memaksa News tampil saat server menyatakan 
 - Ketiga wave (9 + 10 + 55 = 74): `74/74 stacked, 0 conflict`.
 - Pohon terapan: `hideNewsFeed` di `MessagesController` (1), layar (2), `BorneoSettings` (1); 43 kunci total.
 - **Kompilasi belum dijalankan.**
+
+## 2026-12-03 — memaksa tab News saat server menonaktifkan (patch 56)
+
+### Apa yang sebenarnya diminta server
+
+`NewsActivity.loadFeed()` memanggil `feed.getForYou` (halaman "For You", termasuk pencarian) dan `feed.getFeed` (halaman berikutnya), bukan dialog biasa. Respons yang bukan `TL_feed.ForYouFeed` / `TL_feed.TL_feedMessages` / `NotModified` menandai `state.error = true`, lalu layar menampilkan empty view dengan tombol coba lagi.
+
+Artinya: memaksa tab tampil **bisa** dilakukan di sisi UI, tetapi isinya bergantung pada apakah `feed.*` dilayani untuk akun itu. Pada config `disabled` kemungkinan besar yang muncul adalah layar galat, bukan feed.
+
+### Port
+
+- kunci per akun `borneo_force_news` ("Show News anyway (experimental)"), default mati;
+- `newsFeedAllowed()` mengembalikan true bila switch ini menyala, kecuali `borneo_hide_news` menyala — urutannya: **hide menang atas force**;
+- handler memposting `appConfigUpdated` agar tab langsung disusun ulang.
+
+Kasus yang mungkin benar-benar berhasil: config bernilai `premium` pada akun non-Premium, bila `feed.getForYou` tidak ikut dibatasi Premium di server. Config `disabled` kemungkinan besar berakhir di layar galat.
+
+### Verifikasi
+
+- Wave BM: `56/56 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 56 = 75): `75/75 stacked, 0 conflict`.
+- Pohon terapan: `forceNewsFeed` di `MessagesController` (1), layar (2), `BorneoSettings` (1); 44 kunci total.
+- **Kompilasi belum dijalankan.** Perilaku feed tidak bisa diuji tanpa server dan perangkat.
