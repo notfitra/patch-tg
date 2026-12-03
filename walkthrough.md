@@ -624,3 +624,25 @@ Dua hunk patch `19` mengubah `UPDATE messages_v2/messages_topics ... AND uid = ?
 - Simbol host yang dipakai patch dicek ada di 13.4.1: `replaceWithText`, `WidgetMedia.isWidget`, `getFormatterDayWithSeconds()`, `switchToAccount`, `FilterTabsView.getTab/getTabsCount`, `MessagesController.deleteMessages(..., topicId, forAll, mode)`.
 - README diperbarui ke prasyarat 13.4.1; bagian "Not ported here" dibersihkan (system font, link previews, dan izin default sudah diport).
 - **Kompilasi tetap belum dijalankan.**
+
+## 2026-12-03 (lanjutan) — donor diperbarui: Momogram dan Inugram
+
+### Keadaan donor
+
+- Momogram `0e5480992` (2026-12-03 10:55 +0800). Commit baru sejak 2 Des: bump versi, `fix: NPE in PrivacyUsersActivity`, `fix: ChatMessageCell stack overflow`, `hak: workaround waydroid stack overflow`.
+- Inugram `65b25bd0` (2026-12-02 23:47 +0400). `592407f9 rebase to 7371` meregenerasi seluruh berkas patch; sesudahnya ada `96edb37d` (bottom tabs kustom, regenerasi 74 berkas patch), `bf5694f4` (floating drawer), `4c01b92c`, `8b07174c` (memindahkan `select-failed-messages` di bawah plugins).
+
+### Dampak ke patch kita
+
+Tidak ada. Patch kita menempel pada BorneoGram, bukan pada donor; 72/72 tetap terpasang di 13.4.1. Pemeriksaan tambahan:
+
+- `patches/feature/{select-all-dialogs,profile-copy-name,select-failed-messages}.patch` di Inugram tidak berubah isinya pada rebuild 12-02 (diff kosong selain nomor baris).
+- `select-failed-messages` versi donor tetap 11 hunk di tiga berkas yang sama seperti port kita (patch `37`).
+- Dua commit Momogram yang menyentuh `ChatMessageCell` adalah soal hover widget (`onHoverEvent` → `dispatchHoverEvent`, EnvUtil Waydroid) — tidak bersinggungan dengan `isWidgetMessage()` yang kita pakai di patch `45`.
+- Perbaikan "del after send" Momogram (`0a1857576`, `ba77f96d2`, `1ee4e5da9`, `1b5c162cb`, `5fcdf8e26`) semuanya lebih tua dari port kita (Okt 2026). Desain kita sudah menyimpan daftar per chat seperti versi "persist" mereka, tetapi belum punya loop retry.
+
+### Bahan baru yang tersedia
+
+74 berkas patch Inugram berubah pada commit 12-02; **45 lolos `apply --check` terhadap BorneoGram 13.4.1**, 30 di antaranya ≤25 baris dan 22 menyentuh satu berkas (`community-picker-avatar-npe`, `profile-menu-duplicate-actions`, `dialogs-switch-account-after-search`, `saved-music-dont-restart`, `case-insensitive-settings-search`, `profile-post-button-flicker`, dst).
+
+Belum ada yang diambil; menunggu keputusan.
