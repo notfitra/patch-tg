@@ -58,3 +58,4 @@
 57-hide-phone-number.patch
 58-hide-profile-rating.patch
 59-no-profile-blur.patch
+60-hide-account-phone.patch

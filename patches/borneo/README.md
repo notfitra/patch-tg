@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Fifty-nine patches: forty-seven switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Sixty patches: forty-seven switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -65,8 +65,9 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 57 | `57-hide-phone-number.patch` | 3 | Drops the phone row from profiles |
 | 58 | `58-hide-profile-rating.patch` | 3 | Hides the star rating next to the name |
 | 59 | `59-no-profile-blur.patch` | 3 | Removes the blurred backdrop behind the profile photo |
+| 60 | `60-hide-account-phone.patch` | 1 | Same switch also drops the number from the Settings header |
 
-Verified against BorneoGram **13.4.1 (7382, `f816ca5b0`)** and 13.4.0: `59/59 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **78/78 patches stack with 0 conflict**. Fifty patches (`01`, `02`, `04`, `11`–`59`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified against BorneoGram **13.4.1 (7382, `f816ca5b0`)** and 13.4.0: `60/60 stacked, 0 conflict, 0 external refs`; with Wave A and Wave M, **79/79 patches stack with 0 conflict**. Fifty-one patches (`01`, `02`, `04`, `11`–`60`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 

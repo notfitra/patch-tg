@@ -732,3 +732,16 @@ Batas: `57` hanya menyembunyikan nomor di profil orang lain dan diri sendiri, bu
 - Ketiga wave (9 + 10 + 59 = 78): `78/78 stacked, 0 conflict`.
 - Pohon terapan: tiap kunci muncul di `ProfileActivity` (1), `BorneoSettings` (1), layar (2); 47 kunci total.
 - **Kompilasi belum dijalankan.**
+
+## 2026-12-03 — nomor akun di Settings ikut switch yang sama (patch 60)
+
+`SettingsActivity.setInfo()` menyusun subtitle header dari nomor telepon + username. Sekarang nomor hanya ditambahkan bila `borneo_hide_phone` mati; pemisah `" • "` dibuat kondisional supaya tidak ada titik pemisah menggantung saat nomor disembunyikan dan username tetap tampil.
+
+Tidak ada kunci baru: patch ini memakai `borneo_hide_phone` dari `57`, jadi jumlah switch tetap 47.
+
+### Verifikasi
+
+- Wave BM: `60/60 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 60 = 79): `79/79 stacked, 0 conflict`.
+- Pohon terapan: guard ada di `SettingsActivity` baris 532; 47 kunci.
+- **Kompilasi belum dijalankan.**
