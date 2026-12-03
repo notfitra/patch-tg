@@ -646,3 +646,24 @@ Tidak ada. Patch kita menempel pada BorneoGram, bukan pada donor; 72/72 tetap te
 74 berkas patch Inugram berubah pada commit 12-02; **45 lolos `apply --check` terhadap BorneoGram 13.4.1**, 30 di antaranya ≤25 baris dan 22 menyentuh satu berkas (`community-picker-avatar-npe`, `profile-menu-duplicate-actions`, `dialogs-switch-account-after-search`, `saved-music-dont-restart`, `case-insensitive-settings-search`, `profile-post-button-flicker`, dst).
 
 Belum ada yang diambil; menunggu keputusan.
+
+## 2026-12-03 — hide time on stickers (patch 54)
+
+### Sumber
+
+Momogram `MomoConfig.hideTimeForSticker` (`R.string.HideTimeForSticker`, default false). Pemakaiannya satu baris di `ChatMessageCell`: kondisi gambar waktu diberi tambahan `(!isAnyKindOfSticker() || !hideTimeForSticker)`.
+
+### Port
+
+- kunci per akun `borneo_hide_sticker_time`, default mati;
+- baris **Hide time on stickers** di bagian Chats + `case` di `onClick`;
+- `ChatMessageCell` baris 17690 (13.4.1): kondisi `drawTime` diberi tambahan `(!BorneoSettings.hideStickerTime.get(currentAccount) || !currentMessageObject.isAnyKindOfSticker())`.
+
+Berbeda dari Momogram yang memakai setelan global `MomoConfig`, di sini switch mengikuti akun seperti switch lain di layar BorneoGram.
+
+### Verifikasi
+
+- Wave BM: `54/54 stacked, 0 conflict, 0 external refs`.
+- Ketiga wave (9 + 10 + 54 = 73): `73/73 stacked, 0 conflict`.
+- Pohon terapan: `hideStickerTime` ada di `ChatMessageCell` (1), layar (2), `BorneoSettings` (1); 42 kunci total.
+- **Kompilasi belum dijalankan.**
