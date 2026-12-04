@@ -30,8 +30,8 @@ index 17a6a4d..1dc0c00 100644
      }
  
      public boolean isDocument() {
--        return getDocument() != null && !isVideo() && !isMusic() && !isVoice() && !isAnyKindOfSticker();
-+        return getDocument() != null && !isVideo() && !isMusic() && !isVoice() && !isAnyKindOfSticker()
+-        return getDocumentFast() != null && !isVideo() && !isMusic() && !isVoice() && !isAnyKindOfSticker();
++        return getDocumentFast() != null && !isVideo() && !isMusic() && !isVoice() && !isAnyKindOfSticker()
 +                && !(org.telegram.utils.settings.BorneoSettings.disableMotionPhotos.get() && getMedia(this) != null && getMedia(this).live_photo);
      }
  

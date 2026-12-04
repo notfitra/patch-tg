@@ -829,3 +829,27 @@ Wallpaper bawaan Telegram disimpan di `themeconfig` dengan key `<tema>_owp` (ata
 - Pohon terapan: `mentionContainer.getAdapter().onDestroy()` 1× di `ChatAttachAlert`; `removeNotificationObservers` 3× di `ChatAvatarContainer`; `shutdownPaintView` 3× (1 definisi + 2 panggilan) di `PhotoViewer`; `dismissByFragment` ada di `ReactionsEffectOverlay` dan dipanggil dari `BaseFragment`; guard `frameLayout != null` di `LaunchActivity`; `inu_check` 14× di `ChatActivity`.
 - BorneoGram dan workbench bersih setelah uji (`git status` kosong).
 - **Kompilasi belum dijalankan**; uji leak butuh heap profile di perangkat.
+
+
+## 2026-12-04 — BorneoGram naik ke 13.4.4, patch 12 diperbaiki
+
+### Yang berubah di base
+
+- HEAD `7606ec2c4` = `update to 13.4.4 (7407)`. Diff `ac44f6f26..HEAD`: 721 berkas, tetapi 234.981 baris yang dihapus adalah sumber `jni/third_party/breakpad` (build native), bukan kode aplikasi.
+- Java yang berubah di berkas yang disentuh patch: `MessageObject` (35+/31−), `MessagesStorage` (DB 186 + tabel `dialog_filter_cache`), `MessagesController` (cache filter dialog), `ChatActivity` (60 baris menu baru), `ProfileActivity` (107, rework gift), `DialogsActivity` (search field embedded), `AndroidUtilities` (PixelCopy handler sendiri + timeout 1 detik), `ChatActivityEnterView` (margin lingkaran kirim), `ConnectionsManager.cpp`.
+- `MessageObject.isDocument()` kini memakai `getDocumentFast()` (24 pemanggilan di seluruh kelas), sebelumnya `getDocument()`.
+
+### Dampak dan perbaikan
+
+- Patch `12-disable-motion-photos` gagal karena hunk `isDocument()` membawa baris lama `getDocument()`. 26 patch sesudahnya ikut gagal (semua menambah baris switch di `BorneoSettingsActivity` yang dibuat patch 12).
+- Patch 12 diregenerasi: baris `getDocument()` → `getDocumentFast()` pada kondisi baru. Konsekuensinya patch 12 sekarang khusus 13.4.4; di 13.4.0–13.4.3 baris itu masih `getDocument()` dan rantai berhenti di patch 12. Catatan ini masuk README.
+- Tidak ada perubahan lain yang diperlukan: `MessagesStorage`, `MessagesController`, `ProfileActivity`, `DialogsActivity`, dan `AndroidUtilities` berubah di area yang tidak disentuh anchor patch kita.
+
+### Verifikasi
+
+- Wave A `4/4`, Wave M `11/11`, Wave BM `62/62`, gabungan `77/77 stacked, 0 conflict`.
+- Anchor patch 19 dicek ulang: `takeFromMemory` di `calcUnreadCounters`, `commitTransaction` pindah keluar loop dan `unreadCountersChanged` di `markMessagesAsDeletedInternal`.
+- Guard `ProfileActivity` (nomor telepon, rating, blur, salin nama) berada di `createView`/`updateRowsIds`; 48 switch dan 48 baris centang utuh.
+- Perbaikan leak tetap ada: `mentionContainer...onDestroy()` 1×, `removeNotificationObservers` 3×, `shutdownPaintView` 3×, `dismissByFragment` di `BaseFragment`, `inu_check` 14×.
+- Pohon terapan dicek: `isDocument()` mengembalikan false untuk live photo saat switch menyala.
+- **Kompilasi belum dijalankan.**

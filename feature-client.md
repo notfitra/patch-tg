@@ -356,7 +356,7 @@ Notifikasi tetap memakai jalur resmi client (FCM/GMS upstream). Karena itu, dari
 
 ### 10.2 Hasil uji portabilitas
 
-**Diperbarui 3 Desember 2026.** Mercurygram sudah rebase ke Telegram 13.4.3, jadi HEAD lokal `556510a84` kini duduk tepat di atas `ac44f6f26` (HEAD BorneoGram) dan tidak ada lagi pergeseran konteks: pengukuran lama "107 commit di atas 13.3.1, 17 lolos `apply --check`" tidak berlaku dan sengaja dihapus. Dari 18 commit sumber patch kita, isi setelah rebase identik kecuali `82762aacd`: dua hunk `AND uid` → `AND +uid` dibuang karena 13.4.x sudah memuatnya — patch 19 memang tidak pernah memuat hunk itu.
+**Diperbarui 4 Desember 2026.** Mercurygram sudah rebase ke Telegram 13.4.3, jadi HEAD lokal `556510a84` duduk di atas `ac44f6f26` — satu rilis di belakang BorneoGram yang kini di 13.4.4 (`7606ec2c4`), tetapi isi patch tetap berlaku. Pergeseran konteks besar sudah tidak ada: pengukuran lama "107 commit di atas 13.3.1, 17 lolos `apply --check`" tidak berlaku dan sengaja dihapus. Dari 18 commit sumber patch kita, isi setelah rebase identik kecuali `82762aacd`: dua hunk `AND uid` → `AND +uid` dibuang karena 13.4.x sudah memuatnya — patch 19 memang tidak pernah memuat hunk itu.
 
 Akibatnya yang membatasi sekarang bukan portabilitas, melainkan pemilihan fitur dan ketersediaan helper preferensi BorneoGram.
 
@@ -502,7 +502,7 @@ Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi a
 
 - `apply --check` kesepuluh patch berurutan: lolos.
 - Wave BM: `62/62 stacked, 0 conflict, 0 external refs`; lima puluh tiga patch di antaranya hanya bisa diperiksa berurutan karena mengedit berkas yang dibuat patch sebelumnya.
-- Ketiga wave (4 + 11 + 62 = 77 patch): `77/77 stacked, 0 conflict`, diuji pada 13.4.0, 13.4.1, 13.4.2, dan 13.4.3.
+- Ketiga wave (4 + 11 + 62 = 77 patch): `77/77 stacked, 0 conflict` pada 13.4.4; patch `12` kini khusus 13.4.4 karena `isDocument()` di sana memakai `getDocumentFast()`.
 - Isi hasil terapan diperiksa di scratch: draft 1, open-links 4, accessibility 4 + helper, translate 2 + metode controller, secret compose 1, internal links 2 berkas, stories 3, motion photos 4, global search 1, proximity 1, URL cleaner 5 titik + kelas 323 baris, tombol AI 3 + cabang ringkasan 3, ringkasan Instant View 1, 15 baris centang, 15 setting.
 - **Kompilasi belum dijalankan**; tidak ada JDK/Gradle/SDK. Uji perangkat masih perlu untuk sinkronisasi draft dua perangkat, TalkBack pada secret chat, dan perilaku bar terjemahan.
 

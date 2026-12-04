@@ -23,7 +23,7 @@ python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/bo
 
 ## Applying the patches
 
-Prerequisites: a **clean BorneoGram 13.4.x** checkout — 13.4.3 `ac44f6f26` is current and what `git log -1` should show; 13.4.0 `378037ad3`, 13.4.1 `f816ca5b0` (the packaging base) and 13.4.2 `c5bb77e51` were all re-tested and stack too. You also need git, JDK 17 and the Android SDK. The patches carry exact context lines from those trees.
+Prerequisites: a **clean BorneoGram 13.4.4** checkout (`7606ec2c4`, what `git log -1` should show), git, JDK 17 and the Android SDK. The patches carry exact context lines from it. 13.4.4 changed `MessageObject.isDocument()` to `getDocumentFast()`, so patch `12` (and therefore everything after it) does not stack on 13.4.0–13.4.3 any more; those trees need the pre-13.4.4 revision of that patch.
 
 ```sh
 PATCH_ROOT=/path/to/patch-tg
@@ -75,13 +75,13 @@ git clean -fd TMessagesProj/src
 Notes:
 
 - The settings screen is `BorneoSettingsActivity`; values are stored per account in the account's own preferences.
-- If an apply stops, the failing patch names the file and hunk. Compare the tree version: `git -C /path/to/BorneoGram log -1` should be `ac44f6f26 update to 13.4.3 (7403)`.
+- If an apply stops, the failing patch names the file and hunk. Compare the tree version: `git -C /path/to/BorneoGram log -1` should be `7606ec2c4 update to 13.4.4 (7407)`.
 - `tools/check_batch.py` reproduces this stacking in a scratch copy without touching BorneoGram; see the commands above.
 
 ## Repositories
 
-- [BorneoGram](https://github.com/notfitra/BorneoGram) — the base client these patches target (kept read-only here); current HEAD `ac44f6f26`, Telegram 13.4.3
-- [Mercurygram](https://github.com/Mercurygram/Mercurygram) — Wave M donor, rebased onto Telegram 13.4.3; local HEAD `556510a84` sits directly on BorneoGram's `ac44f6f26`
+- [BorneoGram](https://github.com/notfitra/BorneoGram) — the base client these patches target (kept read-only here); current HEAD `7606ec2c4`, Telegram 13.4.4
+- [Mercurygram](https://github.com/Mercurygram/Mercurygram) — Wave M donor, rebased onto Telegram 13.4.3; local HEAD `556510a84` sits on `ac44f6f26`, one release behind BorneoGram, and its patches still stack
 - [Momogram](https://github.com/im030/Momogram) — idea donor for Waves BM 17 and 20–24; local HEAD `0e5480992`, still based on its own 13.2.2 fork
 - [Inugram](https://github.com/teidesu/inugram) — Wave A donor and patch-set reference
 - [Telegram X](https://github.com/TGX-Android/Telegram-X) — reference only (Kotlin/TDLib client; local HEAD `85316ba2`). Its per-account theme and wallpaper keying informed patches 61–62; no X code can be applied to BorneoGram

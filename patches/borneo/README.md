@@ -69,7 +69,7 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 61 | `61-per-account-theme.patch` | 5 | Each account keeps its own theme, applied on start and on account switch |
 | 62 | `62-per-account-wallpaper.patch` | 3 | Wallpapers are stored per account (`<theme>_owp_a<N>`) and reloaded on switch |
 
-Verified against BorneoGram **13.4.3 (7403, `ac44f6f26`)**, and re-tested on 13.4.2 (`c5bb77e51`), 13.4.1 (`f816ca5b0`, the packaging base) and 13.4.0 (`378037ad3`): `62/62 stacked, 0 conflict, 0 external refs`; with Wave A (4) and Wave M (11), **77/77 patches stack with 0 conflict** on all four trees. Fifty-three patches (`01`, `02`, `04`, `11`–`62`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified against BorneoGram **13.4.4 (7407, `7606ec2c4`)**: `62/62 stacked, 0 conflict, 0 external refs`; with Wave A (4) and Wave M (11), **77/77 patches stack with 0 conflict**. 13.4.4 moved `MessageObject.isDocument()` to `getDocumentFast()`, so patch `12` was regenerated against it and no longer applies to 13.4.0–13.4.3. Fifty-three patches (`01`, `02`, `04`, `11`–`62`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
 ## Switches and defaults
 
