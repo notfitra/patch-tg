@@ -853,3 +853,25 @@ Wallpaper bawaan Telegram disimpan di `themeconfig` dengan key `<tema>_owp` (ata
 - Perbaikan leak tetap ada: `mentionContainer...onDestroy()` 1×, `removeNotificationObservers` 3×, `shutdownPaintView` 3×, `dismissByFragment` di `BaseFragment`, `inu_check` 14×.
 - Pohon terapan dicek: `isDocument()` mengembalikan false untuk live photo saat switch menyala.
 - **Kompilasi belum dijalankan.**
+
+
+## 2026-12-06 — donor dibaca ulang terhadap BorneoGram 13.4.4
+
+### Donor
+
+- **Mercurygram** `556510a84` → `2374ce85c`: rebase lagi, subjek HEAD tetap sama, `merge-base` masih `ac44f6f26` (13.4.3), 106 commit. 19 commit sumber patch kita dibandingkan isinya: 18 identik; `a22e41fe9` → `1d552ad02` hanya membuang dua hunk `AND uid` → `AND +uid` dan satu baris README, yang memang tidak pernah ikut di patch 19.
+- **Inugram** `65b25bd0` → `db745ba8`, dan `upstream-commit` naik ke `7606ec2c4` — sekarang se-base dengan BorneoGram 13.4.4. Patch bugfix-nya diregenerasi untuk 13.4.4.
+- **Momogram** tetap `0e5480992`; SHA sumber patch tidak berubah.
+
+### Pemeriksaan patch
+
+- Empat patch Wave A dibandingkan dengan donor sekarang: `article-sheet-observers-leak`, `story-viewer-leaks`, `chat-reply-line-leak` byte-identik; `chat-hint-runnable-leak` hanya beda nomor baris hunk (isi sama) — disalin ulang dari donor supaya identik.
+- Seluruh 77 patch dipasang lagi di salinan 13.4.4: `applied=77`, 0 gagal (Wave A 4/4, Wave M 11/11, Wave BM 62/62).
+- Audit tumpang tindih: setiap hunk patch dibandingkan dengan rentang hunk perubahan 13.4.4 di berkas yang sama. Hanya satu irisan — `12-disable-motion-photos` pada `MessageObject.isDocument()` (13.4.4 memakai `getDocumentFast()`), yang sudah diperbaiki 2026-12-04. Tidak ada patch lain yang menyentuh wilayah yang diubah 13.4.4.
+- `getDocument()` masih ada (21 pemanggilan) di `MessageObject` 13.4.4, jadi satu-satunya pemakaian di patch `37` tetap valid. Deklarasi metode yang hilang di 13.4.4 (`applyClip`, `checkUpdateImpl`, `setupNativeCrashesListener`) tidak dipakai patch mana pun.
+
+### Catatan
+
+- 13.4.4 menambah fitur baru di jalur yang tidak dipakai patch: gesture exclusion untuk tombol kirim (`ChatActivity`), cache filter dialog (`MessagesController`/`MessagesStorage`, DB 186), search field embedded (`DialogsActivity`), rework gift (`ProfileActivity`).
+- Inugram punya commit baru `5ed12715` "option to hide ai rewrite in send menu" — belum dinilai.
+- **Kompilasi belum dijalankan.**

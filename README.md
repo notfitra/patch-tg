@@ -81,8 +81,8 @@ Notes:
 ## Repositories
 
 - [BorneoGram](https://github.com/notfitra/BorneoGram) — the base client these patches target (kept read-only here); current HEAD `7606ec2c4`, Telegram 13.4.4
-- [Mercurygram](https://github.com/Mercurygram/Mercurygram) — Wave M donor, rebased onto Telegram 13.4.3; local HEAD `556510a84` sits on `ac44f6f26`, one release behind BorneoGram, and its patches still stack
+- [Mercurygram](https://github.com/Mercurygram/Mercurygram) — Wave M donor, rebased onto Telegram 13.4.3; local HEAD `2374ce85c` sits on `ac44f6f26`, one release behind BorneoGram, and its patches still stack
 - [Momogram](https://github.com/im030/Momogram) — idea donor for Waves BM 17 and 20–24; local HEAD `0e5480992`, still based on its own 13.2.2 fork
-- [Inugram](https://github.com/teidesu/inugram) — Wave A donor and patch-set reference
+- [Inugram](https://github.com/teidesu/inugram) — Wave A donor and patch-set reference; local HEAD `db745ba8`, `upstream-commit` = BorneoGram's `7606ec2c4` (13.4.4)
 - [Telegram X](https://github.com/TGX-Android/Telegram-X) — reference only (Kotlin/TDLib client; local HEAD `85316ba2`). Its per-account theme and wallpaper keying informed patches 61–62; no X code can be applied to BorneoGram
 - [patch-tg](https://github.com/notfitra/patch-tg) — this repository

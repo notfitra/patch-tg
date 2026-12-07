@@ -4,7 +4,7 @@ Eleven Mercurygram commits that apply cleanly to BorneoGram 13.4.x and add no Me
 
 Verified: `11/11 stacked, 0 conflict, 0 external refs` via `tools/check_batch.py --patch-dir patches/mercurygram --list waves/wave-m.txt`.
 
-Mercurygram was rebased onto Telegram 13.4.3, so its local HEAD `556510a84` sits on `ac44f6f26` — one release behind BorneoGram's 13.4.4, which does not affect these patches. Every commit below still carries the same content as the copy packaged earlier from the pre-rebase history; only `832ce3da7` lost two `AND +uid` hunks that 13.4.x already contains upstream.
+Mercurygram was rebased onto Telegram 13.4.3, so its local HEAD `2374ce85c` sits on `ac44f6f26` — one release behind BorneoGram's 13.4.4, which does not affect these patches. The 2026-12-05 rebase kept every commit this wave packages byte-identical in content. Every commit below still carries the same content as the copy packaged earlier from the pre-rebase history; only `832ce3da7` lost two `AND +uid` hunks that 13.4.x already contains upstream.
 
 ## Which commit each patch is
 

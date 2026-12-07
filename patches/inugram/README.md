@@ -17,9 +17,9 @@ Lima perbaikan leak lain di Inugram (`chat-attach-alert-adapter-leak`, `chat-ava
 
 ## Provenance and compatibility
 
-- Source: `/home/fitra/inugram/patches/bugfix/` at [Inugram 26b262014fec56b8dcbe2b5facf70ed28d0ff964](https://github.com/teidesu/inugram/commit/26b262014fec56b8dcbe2b5facf70ed28d0ff964).
-- Inugram's `upstream-commit` is `378037ad3c81fe838d8e16fbf3af0b4b58e9f0df` (Telegram 13.4.0 / 7371).
-- Copies are byte-identical to the donor files (SHA-256 checked).
+- Source: `/home/fitra/inugram/patches/bugfix/`, donor HEAD `db745ba8`.
+- Inugram's `upstream-commit` is now `7606ec2c479e52973bb7f6bee76ce30dfa925370` (Telegram 13.4.4 / 7407) — the same commit as BorneoGram's HEAD, so the donor files are cut from the target tree.
+- Copies are byte-identical to the current donor files (`cmp` checked); `chat-hint-runnable-leak` was refreshed on 2026-12-06 after the donor regenerated it for 13.4.4 — only hunk line numbers moved.
 - `apply --check` proves textual applicability only. Compilation, runtime behavior, and absence of leaks are unverified; Android build and device/heap testing happen on the user's machine.
 
 ## Commands
