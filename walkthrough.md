@@ -897,3 +897,15 @@ Wallpaper bawaan Telegram disimpan di `themeconfig` dengan key `<tema>_owp` (ata
 
 - `25` konflik di Wave BM bukan hasil port: BorneoGram sekarang di 13.5.0 (`6121048fa`) dan patch-wave BM di-pin ke 13.4.4; dengan file patch versi HEAD tetap `30/62`. Python dan Node melaporkan angka yang sama persis, jadi ini kondisi target/adaptasi patch, bukan perbedaan implementasi. README dan `patches/borneo/README.md` sudah mencatat gap ini.
 - `--work` default tetap `/tmp/patch-stack-test` dan laporan tetap di parent-nya, seperti versi Python.
+
+
+### Addendum 2026-12-31 — ukuran batch setelah re-pin donor
+
+Setelah `941f3c7` (donor 13.5.0 dan adaptasi patch yang terpengaruh), diukur ulang dengan perintah yang sama. Node dan Python masih identik per karakter output dan `batch-report.json`:
+
+- Wave A: `4/4`, 0 conflict (exit 0).
+- Wave M: `11/11`, 0 conflict (exit 0).
+- Wave BM: `39/62`, 23 conflict, 36 depend (exit 2) — sebelumnya `37/62`/25 saat target 13.4.4.
+- Gabungan 77 entri: `54/77`, 23 conflict, 36 depend (exit 2) — sebelumnya `52/77`/25.
+
+Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pembanding Python dan Node melaporkan angka yang sama persis.
