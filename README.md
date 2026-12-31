@@ -5,16 +5,17 @@ Patch set and analysis for BorneoGram. Patch files here are prepared for review;
 - [`feature-client.md`](feature-client.md) — feature catalog, patch backlog, and per-wave notes for Inugram, Mercurygram, and Momogram.
 - [`plan.md`](plan.md) — roadmap: goals, measured baseline, tasks T1–T7, acceptance criteria.
 - [`walkthrough.md`](walkthrough.md) — append-only record of actions, checks, results, and open items.
+- [`docs/build-universal.md`](docs/build-universal.md) — universal APK (one APK for all four ABIs), Docker vs `Without Docker` builds, tooling/SDK/NDK versions, logo/adaptive-icon prep, and APK size/compression checks.
 - [`patches/inugram/`](patches/inugram/) — Wave A: 4 lifecycle-cleanup patches (stack 4/4).
 - [`patches/mercurygram/`](patches/mercurygram/) — Wave M: 11 Mercurygram commits that apply cleanly (stack 11/11), including one memory-leak commit that replaces five smaller Inugram leak fixes.
-- [`patches/borneo/`](patches/borneo/) — Wave BM: 62 patches adding the **BorneoGram** settings screen with forty-seven per-account switches, one performance backport, and two per-chat actions (stack 62/62).
+- [`patches/borneo/`](patches/borneo/) — Wave BM: 63 patches adding the **BorneoGram** settings screen with forty-seven per-account switches, one performance backport, two per-chat actions, and the app label set to **BorneoGram** (stack 63/63).
 - [`waves/`](waves/) — batch manifests: which patches go together, in what order.
 - [`tools/inventory.py`](tools/inventory.py) — donor inventory (`apply --check` + donor-only symbol scan); the primary tool.
 - [`tools/check_batch.py`](tools/check_batch.py) — batch conflict test in a scratch copy (Python standard library, no dependencies); the primary tool. Target stays read-only.
 
 The inventory is a snapshot, not a gate. The checked-in [`tools/inventory.json`](tools/inventory.json) is the 526-entry snapshot from Inugram `4a379d80` against BorneoGram `6121048fa`: 304 apply, 222 fail, 90 external, 214 clean. Regenerate it after a donor or target change with `python3 tools/inventory.py --donor /path/to/inugram --target /path/to/BorneoGram --series series --out tools/inventory.json`; its output must match the checked-in file byte for byte. An entry with `"ok": false` does not apply textually to the target, and an entry with non-empty `external_symbols` applies but adds Inugram-only symbols, so it can still fail to compile — both are gaps to triage, not a reason to distrust the other entries.
 
-All 77 patches across the three waves are prepared for review; on BorneoGram 13.5.0 (`6121048fa20114a8a44534ffad0758a5587be63d`) Wave A stacks `4/4` and Wave M `11/11`, while Wave BM stacks `62/62` with `0 conflict` (23 patches re-anchored or rewritten; see [`tools/wave-bm-report.txt`](tools/wave-bm-report.txt) and [`walkthrough.md`](walkthrough.md)). Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
+All 78 patches across the three waves are prepared for review; on BorneoGram 13.5.0 (`6121048fa20114a8a44534ffad0758a5587be63d`) Wave A stacks `4/4` and Wave M `11/11`, while Wave BM stacks `63/63` with `0 conflict` (23 patches re-anchored or rewritten; see [`tools/wave-bm-report.txt`](tools/wave-bm-report.txt) and [`walkthrough.md`](walkthrough.md)). Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
 
 ## Applying the patches
 
@@ -66,6 +67,8 @@ Build and install:
 ./gradlew TMessagesProj_App:assembleAfatDebug
 adb install -r TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
 ```
+
+Untuk varian universal (satu APK untuk empat ABI), opsi Docker, persiapan logo/adaptive icon, dan cara mengukur/mengurangi ukuran APK, lihat [docs/build-universal.md](docs/build-universal.md). Dokumen itu tidak menjalankan build; ikuti perintahnya di mesin Anda dan catat hasilnya di `walkthrough.md`.
 
 Patch `25` edits `TMessagesProj/jni/Defines.h`, so the native libraries rebuild as part of the Gradle run — do not skip it by reusing an older build directory.
 

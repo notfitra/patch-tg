@@ -1013,3 +1013,27 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 - `check_batch` adalah uji tumpukan teks, bukan compiler: tidak ada build Gradle/Android dijalankan untuk kartu ini (lingkup kartu adalah preparasi patch). Kalau butuh bukti kompilasi, itu langkah terpisah di mesin dengan Android SDK.
 - `18`/`25`/`45` kehilangan blok UI bersama, bukan logika; `26` kehilangan blok UI/settings yang kini dimiliki patch lain. Tidak ada patch yang dihapus dan tidak ada patch valid yang dibatalkan.
 - Push tetap terkekang kebijakan OMH (push `main` di luar prefiks bot butuh persetujuan orang), seperti catatan `7d7e8d0`; publikasi menunggu keputusan orang.
+
+
+## 2027-01-01 — dokumentasi build universal, Docker, logo, dan kompresi APK
+
+### Tindakan
+
+1. Menulis `docs/build-universal.md`: (a) varian universal — tidak ada task/varian `universal`; flavor `afat`/`bundleAfat` dengan `abiFilters` empat ABI dan tanpa blok `splits` menghasilkan satu APK multi-ABI; digit version code 74949/74941; AAB bukan APK universal; (b) tabel versi tooling/SDK/NDK dibaca dari Dockerfile, `build.gradle`, `gradle.properties`, wrapper, dan `buildSrc`; (c) langkah Docker (image, mount `/home/source`, tiga task di `CMD`, output staging) dan bagian `Without Docker` (prasyarat SDK, `local.properties`, perintah build, cek APK dengan `unzip -l`/`zipalign`/`apksigner`); (d) persiapan logo/adaptive icon — larangan memakai/logo menyalin aset Telegram, daftar file, langkah ekspor/ganti, dan uji launcher; (e) mengukur/mengurangi ukuran APK — yang sudah aktif, pegangan simbol native/`useLegacyPackaging`/shrink, cara mengukur, dan yang tidak mengurangi ukuran.
+2. README: menambah entri `docs/build-universal.md` di daftar file dan rujukan di bagian "Build and install".
+3. Menambah entri ini (append-only).
+
+### Verifikasi
+
+- `git grep -q "Without Docker" docs/build-universal.md` → exit 0 setelah file di-commit. Sebelum commit exit 1 karena `git grep` hanya mencari file tracked.
+- `grep -n "build-universal" README.md` → dua rujukan: daftar file (baris 8) dan bagian "Build and install" (baris 71).
+- Tidak ada build Gradle/Docker dijalankan (constraint kartu), sehingga tidak ada ukuran APK atau daftar ABI hasil build yang diklaim.
+- `omh coding verify-task --board default --task-id t_b5626eb3` → lihat addendum di bawah.
+
+### Catatan
+
+- Versi di dokumen dibaca dari file build, bukan hasil build.
+- Dockerfile hanya membangun AAB `bundleAfat`, APK standalone, dan APK Huawei; tidak membangun APK regular `:TMessagesProj_App:assembleAfatRelease`. Itu disorot di doc agar tidak salah ambil output.
+- Logo: prosedur dan larangan menyalin aset Telegram; tidak ada file icon diubah (lingkup kartu dokumentasi).
+- Tidak ada dependency baru; hanya Markdown dan dua rujukan di README.
+- Saat ini ada perubahan kerja lain di workspace yang bukan hasil kartu ini (`patches/borneo/63-app-name.patch` dan baris `63-app-name.patch` di `waves/wave-bm.txt`). Tidak di-commit di sini dan tidak diubah.
