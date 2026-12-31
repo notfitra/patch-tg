@@ -15,9 +15,9 @@ Kumpulan patch dan analisis untuk BorneoGram. File patch di sini disiapkan untuk
 
 Dokumen bahasa Inggris ada di `docs/en/` dan README di root; versi Indonesia dari dokumen-dokumen itu ada di `docs/id/`. `patches/borneo/README.md` tetap bahasa Inggris karena berisi tautan relatif ke berkas patch dan tidak dipindah.
 
-Inventaris ini adalah snapshot, bukan gate. [`tools/inventory.json`](tools/inventory.json) yang di-commit adalah snapshot 526 entri dari Inugram `4a379d80` terhadap BorneoGram `6121048fa`: 304 apply, 222 fail, 90 external, 214 clean. Hasilkannya dipakai ulang setelah donor/target berubah dengan `python3 tools/inventory.py --donor /path/to/inugram --target /path/to/BorneoGram --series series --out tools/inventory.json`; outputnya harus sama persis dengan file yang di-commit. Entri dengan `"ok": false` tidak terapkan teks terhadap target, dan entri dengan `external_symbols` tidak kosong tetap terapkan tetapi menambahkan simbol khas Inugram, sehingga bisa tetap gagal dikompilasi — keduanya celah yang perlu triase, bukan alasan meragukan entri lain.
+Inventaris ini adalah snapshot, bukan gate. [`tools/inventory.json`](tools/inventory.json) yang di-commit adalah snapshot 526 entri dari Inugram [`4a379d80`](https://github.com/teidesu/inugram/commit/4a379d80) terhadap BorneoGram [`6121048fa`](https://github.com/notfitra/BorneoGram/commit/6121048fa): 304 apply, 222 fail, 90 external, 214 clean. Hasilkannya dipakai ulang setelah donor/target berubah dengan `python3 tools/inventory.py --donor /path/to/inugram --target /path/to/BorneoGram --series series --out tools/inventory.json`; outputnya harus sama persis dengan file yang di-commit. Entri dengan `"ok": false` tidak terapkan teks terhadap target, dan entri dengan `external_symbols` tidak kosong tetap terapkan tetapi menambahkan simbol khas Inugram, sehingga bisa tetap gagal dikompilasi — keduanya celah yang perlu triase, bukan alasan meragukan entri lain.
 
-Seluruh 79 patch di tiga wave disiapkan untuk tinjauan; di BorneoGram 13.5.0 (`6121048fa20114a8a44534ffad0758a5587be63d`) Wave A stack `4/4` dan Wave M `11/11`, sedangkan Wave BM stack `64/64` dengan `0 conflict` (23 patch di-anchor ulang atau ditulis ulang; lihat [`tools/wave-bm-report.txt`](tools/wave-bm-report.txt) dan [`docs/id/walkthrough.md`](docs/id/walkthrough.md)). Cakupan: hanya preparasi patch — BorneoGram dipertahankan read-only di sini, sedangkan build Android, uji perangkat, dan profiling heap dilakukan di mesin Anda.
+Seluruh 79 patch di tiga wave disiapkan untuk tinjauan; di BorneoGram 13.5.0 ([`6121048fa20114a8a44534ffad0758a5587be63d`](https://github.com/notfitra/BorneoGram/commit/6121048fa20114a8a44534ffad0758a5587be63d)) Wave A stack `4/4` dan Wave M `11/11`, sedangkan Wave BM stack `64/64` dengan `0 conflict` (23 patch di-anchor ulang atau ditulis ulang; lihat [`tools/wave-bm-report.txt`](tools/wave-bm-report.txt) dan [`docs/id/walkthrough.md`](docs/id/walkthrough.md)). Cakupan: hanya preparasi patch — BorneoGram dipertahankan read-only di sini, sedangkan build Android, uji perangkat, dan profiling heap dilakukan di mesin Anda.
 
 ## Menerapkan patch
 
@@ -32,7 +32,7 @@ python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/bo
 
 Alat ini murni Python standar (tanpa dependensi): mencetak ringkasan yang sama, menulis `batch-report.json` yang sama, dan keluar 0 tanpa konflik atau 2 bila ada konflik. Alat ini tidak pernah menulis ke target; semua penyusunan bertumpuk terjadi di salinan scratch.
 
-Prasyarat: checkout BorneoGram 13.5.0 yang **bersih** (`6121048fa20114a8a44534ffad0758a5587be63d`, yang harus muncul dari `git log -1`), git, JDK 17, dan Android SDK. Patch membawa baris konteks persis dari checkout itu. 13.5.0 mengubah `MessageObject.isDocument()` menjadi `getDocumentFast()` dan menamai banyak jenis `TLRPC.*` generik menjadi `TLGen_*` (mis. `TLRPC.Dialog` → `TLGen_Dialog`), sehingga patch yang ditulis terhadap 13.4.0–13.4.4 butuh salinan yang sudah beradaptasi di repo ini; patch `12` dan sesudahnya tidak menumpuk di 13.4.0–13.4.3, dan revisi 13.4.4 patch `12` sudah digantikan di sini.
+Prasyarat: checkout BorneoGram 13.5.0 yang **bersih** ([`6121048fa20114a8a44534ffad0758a5587be63d`](https://github.com/notfitra/BorneoGram/commit/6121048fa20114a8a44534ffad0758a5587be63d), yang harus muncul dari `git log -1`), git, JDK 17, dan Android SDK. Patch membawa baris konteks persis dari checkout itu. 13.5.0 mengubah `MessageObject.isDocument()` menjadi `getDocumentFast()` dan menamai banyak jenis `TLRPC.*` generik menjadi `TLGen_*` (mis. `TLRPC.Dialog` → `TLGen_Dialog`), sehingga patch yang ditulis terhadap 13.4.0–13.4.4 butuh salinan yang sudah beradaptasi di repo ini; patch `12` dan sesudahnya tidak menumpuk di 13.4.0–13.4.3, dan revisi 13.4.4 patch `12` sudah digantikan di sini.
 
 ```sh
 PATCH_ROOT=/path/to/patch-tg
@@ -88,7 +88,7 @@ git clean -fd TMessagesProj/src
 Catatan:
 
 - Layar pengaturan adalah `BorneoSettingsActivity`; nilai disimpan per akun di preferensi akun itu sendiri.
-- Bila apply berhenti, patch yang gagal menyebut berkas dan hunknya. Bandingkan versi tree: `git -C /path/to/BorneoGram log -1` seharusnya `6121048fa update to 13.5.0 (7494)`.
+- Bila apply berhenti, patch yang gagal menyebut berkas dan hunknya. Bandingkan versi tree: `git -C /path/to/BorneoGram log -1` seharusnya [`6121048fa`](https://github.com/notfitra/BorneoGram/commit/6121048fa) update to 13.5.0 (7494).
 - `tools/check_batch.py` mereproduksi penyusunan bertumpuk di salinan scratch tanpa menyentuh BorneoGram; lihat perintah di atas.
 
 ## Committing
@@ -122,9 +122,9 @@ Bila `git push` berhenti di autentikasi, periksa kuncinya dengan `ssh -T git@git
 
 ## Repositories
 
-- [BorneoGram](https://github.com/notfitra/BorneoGram) — klien dasar yang ditargetkan patch ini (tetap read-only di sini); HEAD `6121048fa20114a8a44534ffad0758a5587be63d`, Telegram 13.5.0 (7494)
-- [Mercurygram](https://github.com/Mercurygram/Mercurygram) — donor Wave M; HEAD lokal `7d6969498` (`[MG] add Simplified Chinese translation`), bersih, dan 11 commit-nya tetap stack 11/11
-- [Momogram](https://github.com/im030/Momogram) — donor ide untuk Wave BM 17 dan 20–24; HEAD lokal `dfb0c8f1e` (`misc: relicense`), bersih
-- [Inugram](https://github.com/teidesu/inugram) — donor Wave A dan rujukan set patch; HEAD lokal `4a379d80` (`changelog and strings`), bersih; Wave A stack 4/4 di 13.5.0
-- [Telegram X](https://github.com/TGX-Android/Telegram-X) — rujukan saja (klien Kotlin/TDLib; HEAD lokal `85316ba2`). Tema per-akun dan pengikatan key wallpaper-nya menginspirasi patch 61–62; tidak ada kode X yang bisa diterapkan ke BorneoGram
+- [BorneoGram](https://github.com/notfitra/BorneoGram) — klien dasar yang ditargetkan patch ini (tetap read-only di sini); HEAD [`6121048fa20114a8a44534ffad0758a5587be63d`](https://github.com/notfitra/BorneoGram/commit/6121048fa20114a8a44534ffad0758a5587be63d), Telegram 13.5.0 (7494)
+- [Mercurygram](https://github.com/Mercurygram/Mercurygram) — donor Wave M; HEAD lokal [`7d6969498`](https://github.com/Mercurygram/Mercurygram/commit/7d6969498) (`[MG] add Simplified Chinese translation`), bersih, dan 11 commit-nya tetap stack 11/11
+- [Momogram](https://github.com/im030/Momogram) — donor ide untuk Wave BM 17 dan 20–24; HEAD lokal [`dfb0c8f1e`](https://github.com/im030/Momogram/commit/dfb0c8f1e) (`misc: relicense`), bersih
+- [Inugram](https://github.com/teidesu/inugram) — donor Wave A dan rujukan set patch; HEAD lokal [`4a379d80`](https://github.com/teidesu/inugram/commit/4a379d80) (`changelog and strings`), bersih; Wave A stack 4/4 di 13.5.0
+- [Telegram X](https://github.com/TGX-Android/Telegram-X) — rujukan saja (klien Kotlin/TDLib; HEAD lokal [`85316ba2`](https://github.com/TGX-Android/Telegram-X/commit/85316ba2)). Tema per-akun dan pengikatan key wallpaper-nya menginspirasi patch 61–62; tidak ada kode X yang bisa diterapkan ke BorneoGram
 - [patch-tg](https://github.com/notfitra/patch-tg) — repo ini

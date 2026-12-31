@@ -16,7 +16,7 @@ Status: **draft, awaiting approval**. No patch has been applied to BorneoGram an
 
 All numbers below come from local checks against the current checkout.
 
-- BorneoGram HEAD `378037ad3c81fe838d8e16fbf3af0b4b58e9f0df` (Telegram 13.4.0 / 7371); `inugram/upstream-commit` contains the same commit, so the two repos have an identical base.
+- BorneoGram HEAD [`378037ad3c81fe838d8e16fbf3af0b4b58e9f0df`](https://github.com/notfitra/BorneoGram/commit/378037ad3c81fe838d8e16fbf3af0b4b58e9f0df) (Telegram 13.4.0 / 7371); `inugram/upstream-commit` contains the same commit, so the two repos have an identical base.
 - `inugram/series` contains **475 patches**: 266 bugfix, 141 feature, 38 debloat, 16 misc, 14 hooks.
 - `git apply --check` per patch against BorneoGram: **376 pass, 99 fail**. Failures mean different context (e.g. `feature/id-in-profile.patch`, `misc/remove-play.patch`, `feature/web-preview.patch`).
 - Of the 376 that pass, **142 add references to Inugram-only symbols** (`desu.inugram`, `InuConfig`, `R.string.Inu*`, `InuUtils`, `InuHooks`). Such patches **pass apply but will not compile** on BorneoGram because those classes/strings do not exist. The remaining **234 patches are clean** of external references.

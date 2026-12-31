@@ -17,8 +17,8 @@ This file is an append-only activity record for the patch preparation in this di
 ### Scope
 
 - Donor: Inugram patchset.
-- Target context for read-only compatibility checks: BorneoGram HEAD `378037ad3c81fe838d8e16fbf3af0b4b58e9f0df`.
-- Inugram pin: `upstream-commit` is the same commit; Inugram checkout HEAD is `26b262014fec56b8dcbe2b5facf70ed28d0ff964`.
+- Target context for read-only compatibility checks: BorneoGram HEAD [`378037ad3c81fe838d8e16fbf3af0b4b58e9f0df`](https://github.com/notfitra/BorneoGram/commit/378037ad3c81fe838d8e16fbf3af0b4b58e9f0df).
+- Inugram pin: `upstream-commit` is the same commit; Inugram checkout HEAD is [`26b262014fec56b8dcbe2b5facf70ed28d0ff964`](https://github.com/teidesu/inugram/commit/26b262014fec56b8dcbe2b5facf70ed28d0ff964).
 - The requested work was confined to `/home/fitra/patch-tg`. BorneoGram was not to be edited.
 
 ### Actions
@@ -60,7 +60,7 @@ This file is an append-only activity record for the patch preparation in this di
 ### Verification
 
 - `test -f docs/id/plan.md` → present (done-when condition).
-- Link check over all Markdown files: 195 links checked. Only two links remain broken, both pre-existing and historical in `docs/en/walkthrough.md`: `patches/inugram/chat-attach-alert-adapter-leak.patch` was created in `544ce4d` and replaced by `mg-memory-leaks.patch` in `5c49a86`; it is not present today. All new and relocated links resolve.
+- Link check over all Markdown files: 195 links checked. Only two links remain broken, both pre-existing and historical in `docs/en/walkthrough.md`: `patches/inugram/chat-attach-alert-adapter-leak.patch` was created in [`544ce4d`](https://github.com/notfitra/patch-tg/commit/544ce4d) and replaced by `mg-memory-leaks.patch` in [`5c49a86`](https://github.com/notfitra/patch-tg/commit/5c49a86); it is not present today. All new and relocated links resolve.
 - Language check: every file under `docs/en/` is English-dominant, every file under `docs/id/` is Indonesian-dominant, `README.md` is English, and `README.id.md` is Indonesian. No docs file mixes two languages.
 - `git status --short` after the move/split shows the three renames, the deleted flat `walkthrough.md`, `README.id.md`, and the `docs/en/`/`docs/id/walkthrough.md` additions.
 - No Gradle/Android build was run; this is a documentation-only change.
@@ -72,6 +72,6 @@ This file is an append-only activity record for the patch preparation in this di
 
 ### Addendum — commit and verify-task
 
-- Documentation split commit: `94070c2ae442` ("patch-tg: split docs into English and Indonesian").
-- `omh coding verify-task --board default --task-id t_170a9300` → PASSED for `94070c2ae442`.
+- Documentation split commit: [`94070c2ae442`](https://github.com/notfitra/patch-tg/commit/94070c2ae442) ("patch-tg: split docs into English and Indonesian").
+- `omh coding verify-task --board default --task-id t_170a9300` → PASSED for [`94070c2ae442`](https://github.com/notfitra/patch-tg/commit/94070c2ae442).
 - This entry is appended in a follow-up commit so the log stays append-only; no amend and no force push were used.

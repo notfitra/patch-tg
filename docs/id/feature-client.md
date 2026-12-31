@@ -230,7 +230,7 @@ Kolom "Status" hanya menyatakan tahap berkas patch, bukan hasil build: `terpasan
 
 ### 8.1 Wave A — stabilitas lifecycle (sumber: Inugram)
 
-Empat patch tetap di Wave A dan sudah disalin ke [`patches/inugram/`](../../patches/inugram/), diurutkan di [`waves/wave-a.txt`](../../waves/wave-a.txt), diuji `4/4 stacked, 0 conflict, 0 external refs`. Lima lainnya — `chat-attach-alert-adapter-leak`, `chat-avatar-leak`, `launch-activity-leaks`, `photo-viewer-leaks`, `reaction-overlay-fragment-leak` — **digantikan** [`mg-memory-leaks.patch`](../../patches/mercurygram/mg-memory-leaks.patch) (Mercurygram `832ce3da7`) di Wave M, karena commit itu memuat perbaikan yang sama dan lebih luas.
+Empat patch tetap di Wave A dan sudah disalin ke [`patches/inugram/`](../../patches/inugram/), diurutkan di [`waves/wave-a.txt`](../../waves/wave-a.txt), diuji `4/4 stacked, 0 conflict, 0 external refs`. Lima lainnya — `chat-attach-alert-adapter-leak`, `chat-avatar-leak`, `launch-activity-leaks`, `photo-viewer-leaks`, `reaction-overlay-fragment-leak` — **digantikan** [`mg-memory-leaks.patch`](../../patches/mercurygram/mg-memory-leaks.patch) (Mercurygram [`832ce3da7`](https://github.com/Mercurygram/Mercurygram/commit/832ce3da7)) di Wave M, karena commit itu memuat perbaikan yang sama dan lebih luas.
 
 | Patch | Berkas | Ukuran | Yang diubah | Risiko | Status |
 |---|---|---|---|---|---|
@@ -356,7 +356,7 @@ Notifikasi tetap memakai jalur resmi client (FCM/GMS upstream). Karena itu, dari
 
 ### 10.2 Hasil uji portabilitas
 
-**Diperbarui 4 Desember 2026.** Mercurygram sudah rebase ke Telegram 13.4.3, jadi HEAD lokal `556510a84` duduk di atas `ac44f6f26` — satu rilis di belakang BorneoGram yang kini di 13.4.4 (`7606ec2c4`), tetapi isi patch tetap berlaku. Pergeseran konteks besar sudah tidak ada: pengukuran lama "107 commit di atas 13.3.1, 17 lolos `apply --check`" tidak berlaku dan sengaja dihapus. Dari 18 commit sumber patch kita, isi setelah rebase identik kecuali `82762aacd`: dua hunk `AND uid` → `AND +uid` dibuang karena 13.4.x sudah memuatnya — patch 19 memang tidak pernah memuat hunk itu.
+**Diperbarui 4 Desember 2026.** Mercurygram sudah rebase ke Telegram 13.4.3, jadi HEAD lokal [`556510a84`](https://github.com/Mercurygram/Mercurygram/commit/556510a84) duduk di atas [`ac44f6f26`](https://github.com/Mercurygram/Mercurygram/commit/ac44f6f26) — satu rilis di belakang BorneoGram yang kini di 13.4.4 ([`7606ec2c4`](https://github.com/notfitra/BorneoGram/commit/7606ec2c4)), tetapi isi patch tetap berlaku. Pergeseran konteks besar sudah tidak ada: pengukuran lama "107 commit di atas 13.3.1, 17 lolos `apply --check`" tidak berlaku dan sengaja dihapus. Dari 18 commit sumber patch kita, isi setelah rebase identik kecuali [`82762aacd`](https://github.com/Mercurygram/Mercurygram/commit/82762aacd): dua hunk `AND uid` → `AND +uid` dibuang karena 13.4.x sudah memuatnya — patch 19 memang tidak pernah memuat hunk itu.
 
 Akibatnya yang membatasi sekarang bukan portabilitas, melainkan pemilihan fitur dan ketersediaan helper preferensi BorneoGram.
 
@@ -450,7 +450,7 @@ Wave BM kini berisi **62 patch** dan **48 toggle** di layar **BorneoGram** (Sett
 | `24-ban-from-join-requests` | [Momogram 7cf482b80](https://github.com/im030/Momogram/commit/7cf482b80) | Tombol Ban di daftar join request | mati |
 | `25-unlock-eight-accounts` | Inugram `multi-account`, [MG 2bf58edb1](https://github.com/Mercurygram/Mercurygram/commit/2bf58edb1) | Batas akun 8 dan gate Premium dilewati | mati |
 | `26-per-account-settings` | baru | Semua switch disimpan per akun | — |
-| `27-per-chat-spoiler` | Momogram `f1618f48d` | Aksi menu chat: media di chat ini selalu spoiler | per chat |
+| `27-per-chat-spoiler` | Momogram [`f1618f48d`](https://github.com/im030/Momogram/commit/f1618f48d) | Aksi menu chat: media di chat ini selalu spoiler | per chat |
 | `28-more-settings` | baru | Sembilan switch bagian `Chats` | — |
 | `29-copy-profile-name` | Inugram `feature/profile-copy-name` | Tekan lama nama profil → salin | on |
 | `30-select-all-chats` | Inugram `feature/select-all-dialogs` | "Pilih semua" di menu daftar chat | on |
@@ -462,19 +462,19 @@ Wave BM kini berisi **62 patch** dan **48 toggle** di layar **BorneoGram** (Sett
 | `36-user-deeplink` | Inugram `feature/user-deeplink` | `tg:user` membuka profil | on |
 | `37-select-failed-messages` | Inugram `feature/select-failed-messages` | Pesan gagal bisa dipilih, disimpan, dihapus | on |
 | `38-more-settings` | baru | Lima switch tambahan | — |
-| `39-save-to-downloads` | Momogram `a8f2f64b0` | Media disimpan ke Downloads | off |
-| `40-loop-folder-swipe` | Momogram `00c9c4652` | Geser folder berputar di ujung | off |
-| `41-switch-account-menu` | Momogram `5f8da0a37` | Akun lain muncul di menu daftar chat | off |
-| `42-hide-bottom-tabs` | Momogram `9a537bd2b` | Tab bawah disembunyikan | off |
+| `39-save-to-downloads` | Momogram [`a8f2f64b0`](https://github.com/im030/Momogram/commit/a8f2f64b0) | Media disimpan ke Downloads | off |
+| `40-loop-folder-swipe` | Momogram [`00c9c4652`](https://github.com/im030/Momogram/commit/00c9c4652) | Geser folder berputar di ujung | off |
+| `41-switch-account-menu` | Momogram [`5f8da0a37`](https://github.com/im030/Momogram/commit/5f8da0a37) | Akun lain muncul di menu daftar chat | off |
+| `42-hide-bottom-tabs` | Momogram [`9a537bd2b`](https://github.com/im030/Momogram/commit/9a537bd2b) | Tab bawah disembunyikan | off |
 | `43-no-join-discuss` | Inugram `feature/no-join-discuss` + `BorneoChatHelper` | Kirim ke diskusi tanpa join | off |
 | `44-settings-clicks` | perbaikan | Menyambungkan tap untuk switch 23–36 | — |
-| `45-block-widgets` | Momogram `4accddf7f` | Pesan widget tampil sebagai blokir | off |
-| `46-delete-after-send-store` | Momogram `952f80085` | Penyimpanan daftar chat hapus-setelah-kirim | per chat |
-| `47-delete-after-send-wiring` | Momogram `952f80085` | Pesan dihapus setelah server menerima | per chat |
-| `48-delete-after-send-menu` | Momogram `952f80085` | Aksi menu chat | per chat |
-| `49-system-font` | MG `77a5b5b37` | Font sistem perangkat | off |
-| `50-no-link-previews` | MG `c007ceff1` | Tidak pernah minta pratinjau tautan | off |
-| `51-chat-default-permissions` | MG `ab14b6c53` (bagian `ChatUsersActivity`) | Izin default grup dipecah empat | ikut `18` |
+| `45-block-widgets` | Momogram [`4accddf7f`](https://github.com/im030/Momogram/commit/4accddf7f) | Pesan widget tampil sebagai blokir | off |
+| `46-delete-after-send-store` | Momogram [`952f80085`](https://github.com/im030/Momogram/commit/952f80085) | Penyimpanan daftar chat hapus-setelah-kirim | per chat |
+| `47-delete-after-send-wiring` | Momogram [`952f80085`](https://github.com/im030/Momogram/commit/952f80085) | Pesan dihapus setelah server menerima | per chat |
+| `48-delete-after-send-menu` | Momogram [`952f80085`](https://github.com/im030/Momogram/commit/952f80085) | Aksi menu chat | per chat |
+| `49-system-font` | MG [`77a5b5b37`](https://github.com/Mercurygram/Mercurygram/commit/77a5b5b37) | Font sistem perangkat | off |
+| `50-no-link-previews` | MG [`c007ceff1`](https://github.com/Mercurygram/Mercurygram/commit/c007ceff1) | Tidak pernah minta pratinjau tautan | off |
+| `51-chat-default-permissions` | MG [`ab14b6c53`](https://github.com/Mercurygram/Mercurygram/commit/ab14b6c53) (bagian `ChatUsersActivity`) | Izin default grup dipecah empat | ikut `18` |
 | `52-long-tap-mention` | Inugram `feature/long-tap-mention-name` | Tekan lama mention membuka editor kecil | off |
 | `53-show-seconds` | Inugram `feature/show-seconds` | Detik di timestamp | off |
 | `54-hide-sticker-time` | Momogram `HideTimeForSticker` | Jam di stiker disembunyikan | off |
@@ -531,10 +531,10 @@ Artinya Momogram adalah donor **ide**, bukan donor patch. Yang sudah diambil dan
 
 | Fitur | Commit | Berkas inti | Status |
 |---|---|---|---|
-| Sembunyikan blok "Cocoon AI Summary" di Instant View | [`d79a61003`](https://github.com/Mercurygram/Mercurygram/commit/d79a61003) | 1 | jadi, patch 17 |
-| Angka penuh dengan pemisah ribuan | [`0217a8a68`](https://github.com/Mercurygram/Mercurygram/commit/0217a8a68) | 1 | jadi, patch 20 |
-| Sembunyikan tombol tulis chat list | [`d8de1e078`](https://github.com/Mercurygram/Mercurygram/commit/d8de1e078) | 1 | jadi, patch 21 |
-| Sembunyikan tombol samping media | [`582c27783`](https://github.com/Mercurygram/Mercurygram/commit/582c27783) | 1 | jadi, patch 22 |
+| Sembunyikan blok "Cocoon AI Summary" di Instant View | [`d79a61003`](https://github.com/im030/Momogram/commit/d79a61003) | 1 | jadi, patch 17 |
+| Angka penuh dengan pemisah ribuan | [`0217a8a68`](https://github.com/im030/Momogram/commit/0217a8a68) | 1 | jadi, patch 20 |
+| Sembunyikan tombol tulis chat list | [`d8de1e078`](https://github.com/im030/Momogram/commit/d8de1e078) | 1 | jadi, patch 21 |
+| Sembunyikan tombol samping media | [`582c27783`](https://github.com/im030/Momogram/commit/582c27783) | 1 | jadi, patch 22 |
 
 Sudah diambil: [`53caa997e`](https://github.com/im030/Momogram/commit/53caa997e) (patch 23), [`7cf482b80`](https://github.com/im030/Momogram/commit/7cf482b80) (patch 24), dan [`f1618f48d`](https://github.com/im030/Momogram/commit/f1618f48d) (patch 27).
 

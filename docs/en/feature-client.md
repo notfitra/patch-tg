@@ -230,7 +230,7 @@ The “Status” column states only the patch-file stage, not a build result: `p
 
 ### 8.1 Wave A — lifecycle stability (source: Inugram)
 
-Four patches remain in Wave A and have been copied to [`patches/inugram/`](../../patches/inugram/), ordered in [`waves/wave-a.txt`](../../waves/wave-a.txt), tested `4/4 stacked, 0 conflict, 0 external refs`. Five others — `chat-attach-alert-adapter-leak`, `chat-avatar-leak`, `launch-activity-leaks`, `photo-viewer-leaks`, `reaction-overlay-fragment-leak` — are **superseded** by [`mg-memory-leaks.patch`](../../patches/mercurygram/mg-memory-leaks.patch) (Mercurygram `832ce3da7`) in Wave M, because that commit contains the same fixes more broadly.
+Four patches remain in Wave A and have been copied to [`patches/inugram/`](../../patches/inugram/), ordered in [`waves/wave-a.txt`](../../waves/wave-a.txt), tested `4/4 stacked, 0 conflict, 0 external refs`. Five others — `chat-attach-alert-adapter-leak`, `chat-avatar-leak`, `launch-activity-leaks`, `photo-viewer-leaks`, `reaction-overlay-fragment-leak` — are **superseded** by [`mg-memory-leaks.patch`](../../patches/mercurygram/mg-memory-leaks.patch) (Mercurygram [`832ce3da7`](https://github.com/Mercurygram/Mercurygram/commit/832ce3da7)) in Wave M, because that commit contains the same fixes more broadly.
 
 | Patch | File | Size | What it changes | Risk | Status |
 |---|---|---|---|---|---|
@@ -355,7 +355,7 @@ Notifications keep using the official client path (upstream FCM/GMS). Therefore,
 
 ### 10.2 Portability test results
 
-**Updated 4 December 2026.** Mercurygram has been rebased to Telegram 13.4.3, so local HEAD `556510a84` sits on top of `ac44f6f26` — one release behind BorneoGram, now at 13.4.4 (`7606ec2c4`) — but the patch contents still apply. The large context shift is gone: the old measurement of “107 commits over 13.3.1, 17 pass `apply --check`” no longer applies and was deliberately removed. Of the 18 source patch commits, the contents are identical after the rebase except `82762aacd`: two hunks `AND uid` → `AND +uid` were dropped because 13.4.x already includes them — patch 19 never loaded that hunk anyway.
+**Updated 4 December 2026.** Mercurygram has been rebased to Telegram 13.4.3, so local HEAD [`556510a84`](https://github.com/Mercurygram/Mercurygram/commit/556510a84) sits on top of [`ac44f6f26`](https://github.com/Mercurygram/Mercurygram/commit/ac44f6f26) — one release behind BorneoGram, now at 13.4.4 ([`7606ec2c4`](https://github.com/notfitra/BorneoGram/commit/7606ec2c4)) — but the patch contents still apply. The large context shift is gone: the old measurement of “107 commits over 13.3.1, 17 pass `apply --check`” no longer applies and was deliberately removed. Of the 18 source patch commits, the contents are identical after the rebase except [`82762aacd`](https://github.com/Mercurygram/Mercurygram/commit/82762aacd): two hunks `AND uid` → `AND +uid` were dropped because 13.4.x already includes them — patch 19 never loaded that hunk anyway.
 
 The limiter now is not portability but feature selection and the availability of BorneoGram preference helpers.
 
@@ -449,7 +449,7 @@ Wave BM now contains **62 patches** and **48 toggles** on the **BorneoGram** scr
 | `24-ban-from-join-requests` | [Momogram 7cf482b80](https://github.com/im030/Momogram/commit/7cf482b80) | Ban button on the join-request list | off |
 | `25-unlock-eight-accounts` | Inugram `multi-account`, [MG 2bf58edb1](https://github.com/Mercurygram/Mercurygram/commit/2bf58edb1) | 8-account limit and the Premium gate are bypassed | off |
 | `26-per-account-settings` | new | Every switch is stored per account | — |
-| `27-per-chat-spoiler` | Momogram `f1618f48d` | Chat menu action: media in this chat is always a spoiler | per chat |
+| `27-per-chat-spoiler` | Momogram [`f1618f48d`](https://github.com/im030/Momogram/commit/f1618f48d) | Chat menu action: media in this chat is always a spoiler | per chat |
 | `28-more-settings` | new | Nine `Chats` switches | — |
 | `29-copy-profile-name` | Inugram `feature/profile-copy-name` | Long-press the profile name → copy | on |
 | `30-select-all-chats` | Inugram `feature/select-all-dialogs` | “Select all” in the chat-list menu | on |
@@ -461,19 +461,19 @@ Wave BM now contains **62 patches** and **48 toggles** on the **BorneoGram** scr
 | `36-user-deeplink` | Inugram `feature/user-deeplink` | `tg:user` opens the profile | on |
 | `37-select-failed-messages` | Inugram `feature/select-failed-messages` | Failed messages can be selected, saved, deleted | on |
 | `38-more-settings` | new | Five additional switches | — |
-| `39-save-to-downloads` | Momogram `a8f2f64b0` | Media is saved to Downloads | off |
-| `40-loop-folder-swipe` | Momogram `00c9c4652` | Folder swiping loops at the end | off |
-| `41-switch-account-menu` | Momogram `5f8da0a37` | Other accounts appear in the chat-list menu | off |
-| `42-hide-bottom-tabs` | Momogram `9a537bd2b` | Bottom tabs are hidden | off |
+| `39-save-to-downloads` | Momogram [`a8f2f64b0`](https://github.com/im030/Momogram/commit/a8f2f64b0) | Media is saved to Downloads | off |
+| `40-loop-folder-swipe` | Momogram [`00c9c4652`](https://github.com/im030/Momogram/commit/00c9c4652) | Folder swiping loops at the end | off |
+| `41-switch-account-menu` | Momogram [`5f8da0a37`](https://github.com/im030/Momogram/commit/5f8da0a37) | Other accounts appear in the chat-list menu | off |
+| `42-hide-bottom-tabs` | Momogram [`9a537bd2b`](https://github.com/im030/Momogram/commit/9a537bd2b) | Bottom tabs are hidden | off |
 | `43-no-join-discuss` | Inugram `feature/no-join-discuss` + `BorneoChatHelper` | Send to a discussion without joining | off |
 | `44-settings-clicks` | fix | Wires up taps for switches 23–36 | — |
-| `45-block-widgets` | Momogram `4accddf7f` | Widget messages appear as blocked | off |
-| `46-delete-after-send-store` | Momogram `952f80085` | Chat-list storage for delete-after-send | per chat |
-| `47-delete-after-send-wiring` | Momogram `952f80085` | Messages are deleted after the server accepts them | per chat |
-| `48-delete-after-send-menu` | Momogram `952f80085` | Chat menu action | per chat |
-| `49-system-font` | MG `77a5b5b37` | Device system font | off |
-| `50-no-link-previews` | MG `c007ceff1` | Never request a link preview | off |
-| `51-chat-default-permissions` | MG `ab14b6c53` (part of `ChatUsersActivity`) | Group default permissions split four ways | follows `18` |
+| `45-block-widgets` | Momogram [`4accddf7f`](https://github.com/im030/Momogram/commit/4accddf7f) | Widget messages appear as blocked | off |
+| `46-delete-after-send-store` | Momogram [`952f80085`](https://github.com/im030/Momogram/commit/952f80085) | Chat-list storage for delete-after-send | per chat |
+| `47-delete-after-send-wiring` | Momogram [`952f80085`](https://github.com/im030/Momogram/commit/952f80085) | Messages are deleted after the server accepts them | per chat |
+| `48-delete-after-send-menu` | Momogram [`952f80085`](https://github.com/im030/Momogram/commit/952f80085) | Chat menu action | per chat |
+| `49-system-font` | MG [`77a5b5b37`](https://github.com/Mercurygram/Mercurygram/commit/77a5b5b37) | Device system font | off |
+| `50-no-link-previews` | MG [`c007ceff1`](https://github.com/Mercurygram/Mercurygram/commit/c007ceff1) | Never request a link preview | off |
+| `51-chat-default-permissions` | MG [`ab14b6c53`](https://github.com/Mercurygram/Mercurygram/commit/ab14b6c53) (part of `ChatUsersActivity`) | Group default permissions split four ways | follows `18` |
 | `52-long-tap-mention` | Inugram `feature/long-tap-mention-name` | Long-press a mention opens a small editor | off |
 | `53-show-seconds` | Inugram `feature/show-seconds` | Seconds in timestamps | off |
 | `54-hide-sticker-time` | Momogram `HideTimeForSticker` | The time on stickers is hidden | off |
@@ -530,8 +530,8 @@ So Momogram is an **idea** donor, not a patch donor. What was taken and rewritte
 
 | Feature | Commit | Core files | Status |
 |---|---|---|---|
-| Hide the “Cocoon AI Summary” block in Instant View | [`d79a61003`](https://github.com/Mercurygram/Mercurygram/commit/d79a61003) | 1 | done, patch 17 |
-| Full numbers with thousands separators | [`0217a8a68`](https://github.com/Mercurygram/Mercurygram/commit/0217a8a68) | 1 | done, patch 20 |
+| Hide the “Cocoon AI Summary” block in Instant View | [`d79a61003`](https://github.com/im030/Momogram/commit/d79a61003) | 1 | done, patch 17 |
+| Full numbers with thousands separators | [`0217a8a68`](https://github.com/im030/Momogram/commit/0217a8a68) | 1 | done, patch 20 |
 | Hide the chat-list write button | [`d8de1e078`](https://github.com/im030/Momogram/commit/d8de1e078) | 1 | done, patch 21 |
 | Hide the media side buttons | [`582c27783`](https://github.com/im030/Momogram/commit/582c27783) | 1 | done, patch 22 |
 

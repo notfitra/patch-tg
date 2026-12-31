@@ -16,7 +16,7 @@ Status: **draft, menunggu persetujuan**. Belum ada patch yang diterapkan ke Born
 
 Semua angka di bawah dihasilkan dari pemeriksaan lokal terhadap checkout saat ini.
 
-- BorneoGram HEAD `378037ad3c81fe838d8e16fbf3af0b4b58e9f0df` (Telegram 13.4.0 / 7371); `inugram/upstream-commit` berisi commit yang sama, sehingga basis kedua repo identik.
+- BorneoGram HEAD [`378037ad3c81fe838d8e16fbf3af0b4b58e9f0df`](https://github.com/notfitra/BorneoGram/commit/378037ad3c81fe838d8e16fbf3af0b4b58e9f0df) (Telegram 13.4.0 / 7371); `inugram/upstream-commit` berisi commit yang sama, sehingga basis kedua repo identik.
 - `inugram/series` berisi **475 patch**: 266 bugfix, 141 feature, 38 debloat, 16 misc, 14 hooks.
 - `git apply --check` per patch terhadap BorneoGram: **376 lolos, 99 gagal**. Yang gagal berarti konteks berbeda (mis. `feature/id-in-profile.patch`, `misc/remove-play.patch`, `feature/web-preview.patch`).
 - Dari 376 yang lolos, **142 menambahkan referensi ke simbol khusus Inugram** (`desu.inugram`, `InuConfig`, `R.string.Inu*`, `InuUtils`, `InuHooks`). Patch seperti ini **lolos apply tetapi tidak akan kompilasi** di BorneoGram karena kelas/string tersebut tidak ada. Sisanya **234 patch bersih** dari referensi eksternal.
