@@ -1055,7 +1055,7 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 - `python3 tools/check_batch.py --target /home/fitra/BorneoGram --patch-dir patches/borneo --list waves/wave-bm.txt` → `63/63 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches`, exit 0.
 - Daftar 62 entri tanpa 63 → `62/62 stacked, 0 conflict, 0 external refs, 36 depend`, exit 0 (hasil lama tetap bersih).
 - Ukuran standalone 63 patch: 33 lolos `apply --check`, 30 butuh patch sebelumnya (63 termasuk yang lolos).
-- `omh coding verify-task --board default --task-id t_e43f0e3c` → lihat hasil di kartu.
+- `omh coding verify-task --board default --task-id t_e43f0e3c` → PASSED, commit `508f90aee340`.
 
 ### Catatan
 
