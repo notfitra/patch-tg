@@ -83,6 +83,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 3402c39..115a56b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -7640,7 +7640,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
+             });
+             aiItem = true;
+-        } else if (canOpenAiEditor()) {
++        } else if (canOpenAiEditor() && !org.telegram.utils.settings.BorneoSettings.disableAiEditor.get()) {
+             options.add(0, menuAiIcon(), getString(R.string.AIRewriteWithAI), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
+                 if (messageSendPreview != null) {
+                     messageSendPreview.dismiss(false);
 @@ -8801,7 +8801,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private boolean shownAiButton;
