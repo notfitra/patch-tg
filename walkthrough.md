@@ -1037,3 +1037,28 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 - Logo: prosedur dan larangan menyalin aset Telegram; tidak ada file icon diubah (lingkup kartu dokumentasi).
 - Tidak ada dependency baru; hanya Markdown dan dua rujukan di README.
 - Saat ini ada perubahan kerja lain di workspace yang bukan hasil kartu ini (`patches/borneo/63-app-name.patch` dan baris `63-app-name.patch` di `waves/wave-bm.txt`). Tidak di-commit di sini dan tidak diubah.
+
+
+## 2027-01-01 — patch 63: label aplikasi "BorneoGram"
+
+### Tindakan
+
+1. Membuat `patches/borneo/63-app-name.patch` dari scratch clone BorneoGram @ `6121048fa` (13.5.0), bukan dari donor. Lima berkas config manifest yang dipakai build berubah satu baris masing-masing: `android:label` dari `@string/AppName` (`release/AndroidManifest.xml`, `release/AndroidManifest_SDK23.xml`, `release/AndroidManifest_standalone.xml`) dan dari `@string/AppNameBeta` (`debug/AndroidManifest.xml`, `debug/AndroidManifest_SDK23.xml`) menjadi literal `BorneoGram`.
+2. Tidak ada string resource baru, tidak ada aset/logo, tidak ada perubahan donor, remote, atau patch lain.
+3. Menambah `63-app-name.patch` di akhir `waves/wave-bm.txt` (63 entri), memperbarui tabel dan bagian verifikasi `patches/borneo/README.md`, root README dan `feature-client.md` (63/63 dan 78/78), serta `tools/wave-bm-report.txt`.
+4. Memperbaiki angka standalone yang salah di dokumentasi: 30 patch (bukan 53) hanya bisa diperiksa berurutan; 33 termasuk 63 bisa diperiksa sendiri.
+
+### Verifikasi
+
+- `test -f patches/borneo/63-app-name.patch` → ada.
+- `git -C /home/fitra/BorneoGram apply --check patches/borneo/63-app-name.patch` → pass; `git status --porcelain` BorneoGram tetap kosong.
+- `python3 tools/check_batch.py --target /home/fitra/BorneoGram --patch-dir patches/borneo --list waves/wave-bm.txt` → `63/63 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches`, exit 0.
+- Daftar 62 entri tanpa 63 → `62/62 stacked, 0 conflict, 0 external refs, 36 depend`, exit 0 (hasil lama tetap bersih).
+- Ukuran standalone 63 patch: 33 lolos `apply --check`, 30 butuh patch sebelumnya (63 termasuk yang lolos).
+- `omh coding verify-task --board default --task-id t_e43f0e3c` → lihat hasil di kartu.
+
+### Catatan
+
+- Patch 63 hanya mengubah label launcher. Notifikasi dan judul lain masih memakai `R.string.AppName`; tidak diubah karena itu masuk lewat `values/strings.xml` dan translasi lokal, yang di luar batas kartu ini.
+- Build Gradle/Android tidak dijalankan (lingkup preparasi patch); label hanya bisa dikonfirmasi dengan build di mesin berisi Android SDK.
+- Push masih terkekang kebijakan OMH seperti catatan `7d7e8d0`; commit dibuat lokal dan publikasi menunggu keputusan orang.

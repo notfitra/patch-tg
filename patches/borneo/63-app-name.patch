@@ -1,0 +1,68 @@
+Subject: [PATCH] BorneoGram: app label "BorneoGram"
+
+---
+diff --git a/TMessagesProj/config/debug/AndroidManifest.xml b/TMessagesProj/config/debug/AndroidManifest.xml
+index bd5fe417c..3a88fed6e 100644
+--- a/TMessagesProj/config/debug/AndroidManifest.xml
++++ b/TMessagesProj/config/debug/AndroidManifest.xml
+@@ -22,7 +22,7 @@
+     <application
+         android:icon="@mipmap/ic_launcher"
+         android:roundIcon="@mipmap/ic_launcher_round"
+-        android:label="@string/AppNameBeta"
++        android:label="BorneoGram"
+         android:theme="@style/Theme.TMessages.Start"
+         android:hardwareAccelerated="true"
+         android:largeHeap="true"
+diff --git a/TMessagesProj/config/debug/AndroidManifest_SDK23.xml b/TMessagesProj/config/debug/AndroidManifest_SDK23.xml
+index 6f23df282..60ac8ca93 100644
+--- a/TMessagesProj/config/debug/AndroidManifest_SDK23.xml
++++ b/TMessagesProj/config/debug/AndroidManifest_SDK23.xml
+@@ -29,7 +29,7 @@
+     <application
+         android:icon="@mipmap/ic_launcher"
+         android:roundIcon="@mipmap/ic_launcher_round"
+-        android:label="@string/AppNameBeta"
++        android:label="BorneoGram"
+         android:theme="@style/Theme.TMessages.Start"
+         android:hardwareAccelerated="true"
+         android:largeHeap="true"
+diff --git a/TMessagesProj/config/release/AndroidManifest.xml b/TMessagesProj/config/release/AndroidManifest.xml
+index 970518a5a..3a88fed6e 100644
+--- a/TMessagesProj/config/release/AndroidManifest.xml
++++ b/TMessagesProj/config/release/AndroidManifest.xml
+@@ -22,7 +22,7 @@
+     <application
+         android:icon="@mipmap/ic_launcher"
+         android:roundIcon="@mipmap/ic_launcher_round"
+-        android:label="@string/AppName"
++        android:label="BorneoGram"
+         android:theme="@style/Theme.TMessages.Start"
+         android:hardwareAccelerated="true"
+         android:largeHeap="true"
+diff --git a/TMessagesProj/config/release/AndroidManifest_SDK23.xml b/TMessagesProj/config/release/AndroidManifest_SDK23.xml
+index 4e250e0a0..0414593d3 100644
+--- a/TMessagesProj/config/release/AndroidManifest_SDK23.xml
++++ b/TMessagesProj/config/release/AndroidManifest_SDK23.xml
+@@ -30,7 +30,7 @@
+     <application
+         android:icon="@mipmap/ic_launcher"
+         android:roundIcon="@mipmap/ic_launcher_round"
+-        android:label="@string/AppName"
++        android:label="BorneoGram"
+         android:theme="@style/Theme.TMessages.Start"
+         android:hardwareAccelerated="true"
+         android:largeHeap="true"
+diff --git a/TMessagesProj/config/release/AndroidManifest_standalone.xml b/TMessagesProj/config/release/AndroidManifest_standalone.xml
+index 53e0fa790..c3e35b672 100644
+--- a/TMessagesProj/config/release/AndroidManifest_standalone.xml
++++ b/TMessagesProj/config/release/AndroidManifest_standalone.xml
+@@ -36,7 +36,7 @@
+     <application
+         android:icon="@mipmap/ic_launcher_sa"
+         android:roundIcon="@mipmap/ic_launcher_sa"
+-        android:label="@string/AppName"
++        android:label="BorneoGram"
+         android:theme="@style/Theme.TMessages.Start"
+         android:hardwareAccelerated="true"
+         android:largeHeap="true"

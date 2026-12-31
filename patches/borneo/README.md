@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Sixty-two patches: forty-eight switches under **Settings → BorneoGram**, per account, one performance backport, and two per-chat actions. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Sixty-three patches: forty-eight switches under **Settings → BorneoGram**, per account, one performance backport, two per-chat actions, and the app label set to **BorneoGram**. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -67,9 +67,10 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 59 | `59-no-profile-blur.patch` | 3 | Removes the blurred backdrop behind the profile photo |
 | 60 | `60-hide-account-phone.patch` | 1 | Same switch also drops the number from the Settings header |
 | 61 | `61-per-account-theme.patch` | 5 | Each account keeps its own theme, applied on start and on account switch |
-| 62 | `62-per-account-wallpaper.patch` | 3 | Wallpapers are stored per account (`<theme>_owp_a<N>`) and reloaded on switch |
+| 62 | [`62-per-account-wallpaper.patch`](62-per-account-wallpaper.patch) | 3 | Wallpapers are stored per account (`<theme>_owp_a<N>`) and reloaded on switch |
+| 63 | [`63-app-name.patch`](63-app-name.patch) | 5 manifests | Sets the launcher label to **BorneoGram** in the release, debug, SDK23 and standalone config manifests (literal, no new string resource, no assets) |
 
-Verified against BorneoGram **13.4.4 (7407, `7606ec2c4`)**: `62/62 stacked, 0 conflict, 0 external refs`; with Wave A (4) and Wave M (11), **77/77 patches stack with 0 conflict**. 13.4.4 moved `MessageObject.isDocument()` to `getDocumentFast()`, so patch `12` was regenerated against it and no longer applies to 13.4.0–13.4.3. Fifty-three patches (`01`, `02`, `04`, `11`–`62`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
+Verified against BorneoGram **13.5.0 (`6121048fa`)**: `63/63 stacked, 0 conflict, 0 external refs`; with Wave A (4) and Wave M (11), **78/78 patches stack with 0 conflict**. Against 13.4.4 (7407, `7606ec2c4`) the same series was `62/62` and `77/77`; 13.4.4 moved `MessageObject.isDocument()` to `getDocumentFast()`, so patch `12` was regenerated against it and no longer applies to 13.4.0–13.4.3. Thirty patches (`11`–`16`, `18`, `20`–`23`, `25`, `26`, `28`, `38`, `44`, `45`, `48`–`50`, `52`–`59`, `61`, `62`) cannot be checked standalone — they fail `apply --check` on the pristine tree and stack only after earlier patches; the other 33, including `63`, apply alone and are verified by the sequential stack only.
 
 ## Adaptation to BorneoGram 13.5.0 (`6121048fa`)
 
@@ -77,7 +78,7 @@ The series was written against 13.4.0. 13.5.0 changed `MessageObject.isDocument(
 
 Nineteen patches were re-anchored or rewritten in the follow-up pass: `16`, `18`, `25`, `26`, `28`, `38`, `45`, `49`, `50`, `52`–`59`, `61`, `62`. `20`–`23` need no edit: their conflicts were the shared `BorneoSettingsActivity` block that `18`/`25`/`26` no longer carry, and each of those patches still adds its own switch, case and settings key. The rewrites keep each patch's logic files and drop only the shared settings-screen block, so every switch is added by exactly one patch; the final stack has 48 settings, 48 IDs and 48 case handlers with no duplicate IDs. Patch `26` now only changes the three per-account call sites it owns (`keepDraftsLocal`, `splitStickerPermissions`, `disableAiSummary`) to `.get(currentAccount)`. Patch `50` keeps the `BorneoLinkPreview` helper, its UI row and its setting, and restores the `ChatActivity` suppression before `TLMethod_messages_getWebPagePreview` is created; the 13.4 `WebPageLoader`/`BotShareSheet` sites are obsolete because those classes no longer exist in 13.5.0.
 
-Measured on BorneoGram `6121048fa` with `python3 tools/check_batch.py --patch-dir patches/borneo --list waves/wave-bm.txt`: `62/62 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches`, exit 0. Wave A is `4/4` and Wave M `11/11` with 0 conflict. The full command output and the per-patch notes are in [`tools/wave-bm-report.txt`](../tools/wave-bm-report.txt). `check_batch` is a textual stacking test, not a compiler; no Gradle/Android build was run for this card.
+Measured on BorneoGram `6121048fa` with `python3 tools/check_batch.py --patch-dir patches/borneo --list waves/wave-bm.txt`: `63/63 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches`, exit 0. Wave A is `4/4` and Wave M `11/11` with 0 conflict. The first 62 patches still stack `62/62` with 0 conflict before `63` is added; `63` is one of the 33 patches that apply standalone. The full command output and the per-patch notes are in [`tools/wave-bm-report.txt`](../tools/wave-bm-report.txt). `check_batch` is a textual stacking test, not a compiler; no Gradle/Android build was run for this card.
 
 ## Switches and defaults
 
@@ -176,7 +177,7 @@ Defaults differ on purpose: the two BorneoGram improvements are on, everything t
 
 ## Deliberate simplifications
 
-- **No string resources.** Title and labels are literals; adding them to `values/strings.xml` would conflict with translation updates.
+- **No string resources.** Title and labels are literals; adding them to `values/strings.xml` would conflict with translation updates. Patch `63` follows this: the launcher label is the literal `BorneoGram` in the config manifests.
 - **Per account, not per device.** `26` moves every switch into the account's own preferences (`userconfing` / `userconfigN`); the screen edits the account you are using. Background controllers pass their account explicitly.
 - **No new icon.** The Settings row reuses `R.drawable.settings_features`.
 - **Settings row id 40.** The list uses 1–27; 40 avoids collisions with future upstream ids.
@@ -198,6 +199,7 @@ Commits that need more than a mechanical port, with the reason each was left out
 
 - `apply --check` and sequential stacking are proven; **compilation is not**. No JDK, Gradle, or Android SDK here.
 - Applied-result inspection in scratch confirmed every hook: drafts 1, open-links 4, accessibility 4 plus helper, translate 2 plus controller method, secret compose 1, internal links 2 files, stories 3, motion photos 4, global search 1, proximity 1, URL cleaner 5 call sites plus the 323-line class, AI editor 3 buttons and 3 summary branches, Instant View summary 1, 15 check rows, 15 settings.
+- Patch `63` inspection: exactly five `android:label` lines changed (`debug/AndroidManifest.xml`, `debug/AndroidManifest_SDK23.xml`, `release/AndroidManifest.xml`, `release/AndroidManifest_SDK23.xml`, `release/AndroidManifest_standalone.xml`); no other line in those manifests, and no asset or string resource.
 - Runtime still needs a device: counter/limit overlap, draft sync across two devices, TalkBack on a secret chat, translate-bar return mid-translation, stories bar with folders, motion-photo upload, and proximity during voice playback.
 
 ## Commands
