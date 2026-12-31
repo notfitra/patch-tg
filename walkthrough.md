@@ -875,3 +875,25 @@ Wallpaper bawaan Telegram disimpan di `themeconfig` dengan key `<tema>_owp` (ata
 - 13.4.4 menambah fitur baru di jalur yang tidak dipakai patch: gesture exclusion untuk tombol kirim (`ChatActivity`), cache filter dialog (`MessagesController`/`MessagesStorage`, DB 186), search field embedded (`DialogsActivity`), rework gift (`ProfileActivity`).
 - Inugram punya commit baru `5ed12715` "option to hide ai rewrite in send menu" — belum dinilai.
 - **Kompilasi belum dijalankan.**
+
+
+## 2026-12-31 — tooling apply/check diport ke Node.js
+
+### Tindakan
+
+1. Menambahkan `tools/check_batch.js` (CommonJS, tanpa dependency): port `tools/check_batch.py` (126 baris) dengan perilaku sama — resolusi patch lewat `--patch-dir` → `patches/` → donor, `git apply --check` per patch di target lalu di scratch, stacking berurutan dengan `git apply --whitespace=nowarn`, ringkasan `N/M stacked, K conflict, E external refs, D depend on earlier patches`, laporan `batch-report.json` di parent `--work` (tempat yang sama seperti Python), exit 0 tanpa konflik / 2 dengan konflik / 1 untuk batch kosong atau patch hilang.
+2. `tools/inventory.py` tidak diport. Terukur: `tools/inventory.json` beku di 475 patch (376 apply / 99 fail / 142 external / 234 clean), sedangkan `series` donor sekarang 526 entry — menjalankan `inventory.py` ulang memberi `526 total, 304 apply, 222 fail, 90 external, 214 clean`. Memport `inventory.js` lalu menjalankannya akan menghasilkan 526 entri dan mengubah `inventory.json`, yang dilarang; `inventory.py` tetap ada untuk regenerasi bila donor/series di-pin ke snapshot lama.
+3. Tidak ada file patch, donor, atau `inventory.json` yang diubah; Python tidak dihapus; remote tidak disentuh; history tidak di-amend. 12 patch yang tampil `modified` di working tree bukan pekerjaan ini (sudah ada sebelum tugas mulai).
+
+### Verifikasi
+
+- `node tools/check_batch.js --help` → exit 0, daftar opsi lengkap.
+- `node tools/check_batch.js --target /home/fitra/BorneoGram --list waves/wave-a.txt` → `4/4 stacked, 0 conflict, 0 external refs, 0 depend on earlier patches`, exit 0 (bukti Done when).
+- Parity Python vs Node pada empat batch: stdout, stderr, exit code, dan `batch-report.json` (dibandingkan sebagai JSON) identik — Wave A `4/4`, Wave M `11/11`, Wave BM `37/62` exit 2, gabungan 77 entri `52/77` exit 2 (Wave A+M bersih, sisanya konflik Wave BM yang sama di kedua implementasi).
+- Jalan error: batch kosong dan patch hilang exit 1 dengan pesan sama; `--target` hilang / opsi tak dikenal exit 2. `node --check tools/check_batch.js` bersih.
+- BorneoGram tetap bersih (`git status --porcelain` kosong) setelah semua pengujian.
+
+### Catatan
+
+- `25` konflik di Wave BM bukan hasil port: BorneoGram sekarang di 13.5.0 (`6121048fa`) dan patch-wave BM di-pin ke 13.4.4; dengan file patch versi HEAD tetap `30/62`. Python dan Node melaporkan angka yang sama persis, jadi ini kondisi target/adaptasi patch, bukan perbedaan implementasi. README dan `patches/borneo/README.md` sudah mencatat gap ini.
+- `--work` default tetap `/tmp/patch-stack-test` dan laporan tetap di parent-nya, seperti versi Python.

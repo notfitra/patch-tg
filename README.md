@@ -10,20 +10,23 @@ Patch set and analysis for BorneoGram. Patch files here are prepared for review;
 - [`patches/borneo/`](patches/borneo/) — Wave BM: 62 patches adding the **BorneoGram** settings screen with forty-seven per-account switches, one performance backport, and two per-chat actions (stack 62/62).
 - [`waves/`](waves/) — batch manifests: which patches go together, in what order.
 - [`tools/inventory.py`](tools/inventory.py) — donor inventory (`apply --check` + donor-only symbol scan).
-- [`tools/check_batch.py`](tools/check_batch.py) — batch conflict test in a scratch copy; target stays read-only.
+- [`tools/check_batch.js`](tools/check_batch.js) — batch conflict test in a scratch copy (Node, no dependencies; the primary tool). Target stays read-only.
+- [`tools/check_batch.py`](tools/check_batch.py) — the same test in Python, kept for reference until the JS port is removed.
 
-All 77 patches across the three waves stack together with `0 conflict`. Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
+All 77 patches across the three waves are prepared for review; on BorneoGram 13.5.0 (`6121048fa`) Wave A stacks `4/4` and Wave M `11/11`, while Wave BM is adapted patch-by-patch: `37/62` stack and the rest are documented gaps (see [`walkthrough.md`](walkthrough.md) and [`patches/borneo/README.md`](patches/borneo/README.md)). Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
 
 ```sh
 cd /path/to/patch-tg
-python3 tools/check_batch.py --target /path/to/BorneoGram --list waves/wave-a.txt
-python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/mercurygram --list waves/wave-m.txt
-python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/borneo --list waves/wave-bm.txt
+node tools/check_batch.js --target /path/to/BorneoGram --list waves/wave-a.txt
+node tools/check_batch.js --target /path/to/BorneoGram --patch-dir patches/mercurygram --list waves/wave-m.txt
+node tools/check_batch.js --target /path/to/BorneoGram --patch-dir patches/borneo --list waves/wave-bm.txt
 ```
+
+The Python tools are still in the tree and behave identically — `python3 tools/check_batch.py ...` prints the same summary, writes the same `batch-report.json`, and exits 0 without conflicts or 2 with them — so either interpreter can be used while the JS port is the primary one.
 
 ## Applying the patches
 
-Prerequisites: a **clean BorneoGram 13.4.4** checkout (`7606ec2c4`, what `git log -1` should show), git, JDK 17 and the Android SDK. The patches carry exact context lines from it. 13.4.4 changed `MessageObject.isDocument()` to `getDocumentFast()`, so patch `12` (and therefore everything after it) does not stack on 13.4.0–13.4.3 any more; those trees need the pre-13.4.4 revision of that patch.
+Prerequisites: a **clean BorneoGram 13.5.0** checkout (`6121048fa20114a8a44534ffad0758a5587be63d`, what `git log -1` should show), git, JDK 17 and the Android SDK. The patches carry exact context lines from it. 13.5.0 changed `MessageObject.isDocument()` to `getDocumentFast()` and renamed many generated `TLRPC.*` types to `TLGen_*` (e.g. `TLRPC.Dialog` → `TLGen_Dialog`), so patches written against 13.4.0–13.4.4 need the adapted copies in this tree; patches `12` and everything after it do not stack on 13.4.0–13.4.3, and the 13.4.4 revision of patch `12` is superseded here.
 
 ```sh
 PATCH_ROOT=/path/to/patch-tg
@@ -76,7 +79,7 @@ Notes:
 
 - The settings screen is `BorneoSettingsActivity`; values are stored per account in the account's own preferences.
 - If an apply stops, the failing patch names the file and hunk. Compare the tree version: `git -C /path/to/BorneoGram log -1` should be `7606ec2c4 update to 13.4.4 (7407)`.
-- `tools/check_batch.py` reproduces this stacking in a scratch copy without touching BorneoGram; see the commands above.
+- `tools/check_batch.js` reproduces this stacking in a scratch copy without touching BorneoGram; see the commands above. The Python `tools/check_batch.py` is the retained equivalent with the same output and exit codes.
 
 ## Repositories
 
