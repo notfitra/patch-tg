@@ -56,7 +56,7 @@ README memuat daftar bugfix yang panjang. Tema yang terlihat mencakup notifikasi
 
 ## 3. Momogram
 
-Sumber ringkasan utama: bagian “New Features” di [`README.md`](README.md); README menyatakan daftar tambahan dapat berkembang lewat release.
+Sumber ringkasan utama: bagian “New Features” di [`README.md`](../../README.md); README menyatakan daftar tambahan dapat berkembang lewat release.
 
 ### 3.1 General
 - Penyedia terjemahan tambahan: Firefox local translate, instance DeepLX kustom, Lingva.
@@ -226,11 +226,11 @@ Bukan rekomendasi final; urutkan setelah cek basis kode BorneoGram:
 
 ## 8. Backlog patch (uraian per kandidat)
 
-Kolom "Status" hanya menyatakan tahap berkas patch, bukan hasil build: `terpasang-di-patch-tg` = berkas sudah disalin ke `patch-tg/patches/`, `manifest` = tercantum di [`waves/`](waves/) tetapi berkas belum disalin, `diusulkan` = kandidat, `tertunda` = butuh adaptasi.
+Kolom "Status" hanya menyatakan tahap berkas patch, bukan hasil build: `terpasang-di-patch-tg` = berkas sudah disalin ke `patch-tg/patches/`, `manifest` = tercantum di [`waves/`](../../waves/) tetapi berkas belum disalin, `diusulkan` = kandidat, `tertunda` = butuh adaptasi.
 
 ### 8.1 Wave A — stabilitas lifecycle (sumber: Inugram)
 
-Empat patch tetap di Wave A dan sudah disalin ke [`patches/inugram/`](patches/inugram/), diurutkan di [`waves/wave-a.txt`](waves/wave-a.txt), diuji `4/4 stacked, 0 conflict, 0 external refs`. Lima lainnya — `chat-attach-alert-adapter-leak`, `chat-avatar-leak`, `launch-activity-leaks`, `photo-viewer-leaks`, `reaction-overlay-fragment-leak` — **digantikan** [`mg-memory-leaks.patch`](patches/mercurygram/mg-memory-leaks.patch) (Mercurygram `832ce3da7`) di Wave M, karena commit itu memuat perbaikan yang sama dan lebih luas.
+Empat patch tetap di Wave A dan sudah disalin ke [`patches/inugram/`](../../patches/inugram/), diurutkan di [`waves/wave-a.txt`](../../waves/wave-a.txt), diuji `4/4 stacked, 0 conflict, 0 external refs`. Lima lainnya — `chat-attach-alert-adapter-leak`, `chat-avatar-leak`, `launch-activity-leaks`, `photo-viewer-leaks`, `reaction-overlay-fragment-leak` — **digantikan** [`mg-memory-leaks.patch`](../../patches/mercurygram/mg-memory-leaks.patch) (Mercurygram `832ce3da7`) di Wave M, karena commit itu memuat perbaikan yang sama dan lebih luas.
 
 | Patch | Berkas | Ukuran | Yang diubah | Risiko | Status |
 |---|---|---|---|---|---|
@@ -256,7 +256,7 @@ Penggantian ini juga menghapus satu risiko: `reaction-overlay-fragment-leak` men
 
 ### 8.3 Kandidat Wave B — bugfix tanpa preferensi
 
-Dasbor lengkap ada di [`tools/inventory.json`](tools/inventory.json) (234 patch bersih). Pemilihan akhir dilakukan pada T4 dengan kriteria: ≤25 baris, satu berkas, dampak terlihat, tanpa simbol khusus Inugram, dan tidak menyentuh MTProto/database/native.
+Dasbor lengkap ada di [`tools/inventory.json`](../../tools/inventory.json) (234 patch bersih). Pemilihan akhir dilakukan pada T4 dengan kriteria: ≤25 baris, satu berkas, dampak terlihat, tanpa simbol khusus Inugram, dan tidak menyentuh MTProto/database/native.
 
 ### 8.4 Catatan kelayakan
 
@@ -264,7 +264,7 @@ Dasbor lengkap ada di [`tools/inventory.json`](tools/inventory.json) (234 patch 
 
 ## 9. Rekomendasi fitur berikutnya (setelah Wave A)
 
-Dasar: [`tools/inventory.json`](tools/inventory.json) (475 patch, 376 apply, 234 bersih) dan uji komposisi lokal. Status di sini adalah usulan, bukan pekerjaan yang sudah dilakukan.
+Dasar: [`tools/inventory.json`](../../tools/inventory.json) (475 patch, 376 apply, 234 bersih) dan uji komposisi lokal. Status di sini adalah usulan, bukan pekerjaan yang sudah dilakukan.
 
 ### 9.1 Keputusan yang sudah ditetapkan
 
@@ -362,7 +362,7 @@ Akibatnya yang membatasi sekarang bukan portabilitas, melainkan pemilihan fitur 
 
 ### 10.3 Kandidat siap pakai (11 patch, sudah diuji 11/11 stack)
 
-Berkas ada di [`patches/mercurygram/`](patches/mercurygram/), manifest [`waves/wave-m.txt`](waves/wave-m.txt). Sepuluh patch asal tetap; `mg-memory-leaks` (lihat 8.1) masuk sebagai patch kesebelas.
+Berkas ada di [`patches/mercurygram/`](../../patches/mercurygram/), manifest [`waves/wave-m.txt`](../../waves/wave-m.txt). Sepuluh patch asal tetap; `mg-memory-leaks` (lihat 8.1) masuk sebagai patch kesebelas.
 
 | Patch | Commit | Baris | Apa yang didapat |
 |---|---|---|---|
