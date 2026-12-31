@@ -1,30 +1,30 @@
 {
  "summary": {
-  "total": 475,
-  "applies": 376,
-  "fails": 99,
-  "external_symbol_refs": 142,
-  "clean": 234,
+  "total": 526,
+  "applies": 304,
+  "fails": 222,
+  "external_symbol_refs": 90,
+  "clean": 214,
   "by_group": {
    "bugfix": {
-    "total": 266,
-    "applies": 218
+    "total": 310,
+    "applies": 201
    },
    "debloat": {
-    "total": 38,
-    "applies": 36
+    "total": 39,
+    "applies": 24
    },
    "feature": {
-    "total": 141,
-    "applies": 101
+    "total": 147,
+    "applies": 67
    },
    "hooks": {
     "total": 14,
-    "applies": 12
+    "applies": 9
    },
    "misc": {
     "total": 16,
-    "applies": 9
+    "applies": 3
    }
   }
  },
@@ -45,10 +45,10 @@
   },
   {
    "patch": "misc/build-support.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/jni/CMakeLists.txt:189\nerror: TMessagesProj/jni/CMakeLists.txt: patch does not apply\nerror: patch failed: gradle.properties:25\nerror: gradle.properties: patch does n",
    "add": 422,
-   "remove": 326,
+   "remove": 325,
    "files": [
     ".gitmodules",
     "TMessagesProj/build.gradle",
@@ -125,7 +125,7 @@
   {
    "patch": "misc/remove-play.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/build.gradle:128\nerror: TMessagesProj/build.gradle: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/build.gradle:131\nerror: TMessagesProj/build.gradle: patch does not apply\nerror: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/FirebasePhoneNumberV",
    "add": 14,
    "remove": 1040,
    "files": [
@@ -139,8 +139,8 @@
   },
   {
    "patch": "misc/settings-ui.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java:787\nerror: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java: patch does not apply",
    "add": 12,
    "remove": 3,
    "files": [
@@ -156,8 +156,8 @@
   },
   {
    "patch": "misc/defaults.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java:328\nerror: TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java: patch does not apply",
    "add": 10,
    "remove": 22,
    "files": [
@@ -170,8 +170,8 @@
   },
   {
    "patch": "debloat/hide-trending-stickers.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java:1765\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java: patch does not",
    "add": 4,
    "remove": 0,
    "files": [
@@ -229,30 +229,6 @@
    "group": "feature"
   },
   {
-   "patch": "feature/bottom-tabs.patch",
-   "ok": true,
-   "error": "",
-   "add": 133,
-   "remove": 42,
-   "files": [
-    "TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java"
-   ],
-   "external_symbols": [
-    "InuHooks",
-    "desu.inugram"
-   ],
-   "group": "feature"
-  },
-  {
    "patch": "feature/minimize-sticker-creator.patch",
    "ok": false,
    "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java:920\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java: patch does not ",
@@ -271,10 +247,10 @@
   },
   {
    "patch": "debloat/hide-ai-features.patch",
-   "ok": true,
-   "error": "",
-   "add": 5,
-   "remove": 4,
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java:8791\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java: pa",
+   "add": 6,
+   "remove": 5,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java",
@@ -290,8 +266,8 @@
   },
   {
    "patch": "feature/stickers.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:21868\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
    "add": 20,
    "remove": 4,
    "files": [
@@ -305,8 +281,8 @@
   },
   {
    "patch": "debloat/disable-sensitive.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:20923\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not ",
    "add": 3,
    "remove": 0,
    "files": [
@@ -336,8 +312,8 @@
   },
   {
    "patch": "feature/multi-account.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/jni/tgnet/Defines.h:28\nerror: TMessagesProj/jni/tgnet/Defines.h: patch does not apply",
    "add": 13,
    "remove": 4,
    "files": [
@@ -350,8 +326,8 @@
   },
   {
    "patch": "feature/autofill-hints.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java:274\nerror: TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java: patch does no",
    "add": 6,
    "remove": 0,
    "files": [
@@ -498,8 +474,8 @@
   },
   {
    "patch": "feature/call-confirmation.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java:74\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java: patch does not a",
    "add": 15,
    "remove": 1,
    "files": [
@@ -542,9 +518,9 @@
   },
   {
    "patch": "hooks/chat-activity.patch",
-   "ok": true,
-   "error": "",
-   "add": 91,
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:163\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not ap",
+   "add": 92,
    "remove": 45,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java",
@@ -597,8 +573,8 @@
   },
   {
    "patch": "debloat/disable-pull-to-next.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:27322\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 3,
    "remove": 3,
    "files": [
@@ -641,7 +617,7 @@
   {
    "patch": "feature/web-preview.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:14891\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:14922\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 42,
    "remove": 2,
    "files": [
@@ -655,8 +631,8 @@
   },
   {
    "patch": "feature/jump-to-discussion.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:4335\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 5,
    "remove": 0,
    "files": [
@@ -669,8 +645,8 @@
   },
   {
    "patch": "debloat/intro-sticker.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:34397\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 5,
    "remove": 1,
    "files": [
@@ -683,10 +659,10 @@
   },
   {
    "patch": "debloat/hide-fade-views.patch",
-   "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java:449\nerror: TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java: patch does not apply",
+   "ok": true,
+   "error": "",
    "add": 21,
-   "remove": 1,
+   "remove": 2,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsActivityTopBubblesFadeView.java",
@@ -721,8 +697,8 @@
    "patch": "bugfix/dialogs-list-scrolling.patch",
    "ok": true,
    "error": "",
-   "add": 16,
-   "remove": 9,
+   "add": 19,
+   "remove": 10,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
    ],
@@ -760,8 +736,8 @@
    "patch": "debloat/simple-attachalert-anim.patch",
    "ok": true,
    "error": "",
-   "add": 13,
-   "remove": 1,
+   "add": 17,
+   "remove": 3,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java"
    ],
@@ -773,8 +749,8 @@
   },
   {
    "patch": "debloat/hide-suggestions.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:9007\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not a",
    "add": 2,
    "remove": 0,
    "files": [
@@ -819,7 +795,7 @@
   {
    "patch": "feature/id-in-profile.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:355\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:4930\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
    "add": 15,
    "remove": 1,
    "files": [
@@ -862,9 +838,9 @@
   {
    "patch": "feature/folders-display-mode.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:283\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply",
-   "add": 116,
-   "remove": 31,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:1127\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not a",
+   "add": 128,
+   "remove": 32,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
     "TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java",
@@ -894,8 +870,8 @@
   },
   {
    "patch": "debloat/disable-chat-themes.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java:365\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java: patch does not ",
    "add": 7,
    "remove": 0,
    "files": [
@@ -936,18 +912,6 @@
     "desu.inugram"
    ],
    "group": "feature"
-  },
-  {
-   "patch": "bugfix/attach-panel-close.patch",
-   "ok": true,
-   "error": "",
-   "add": 22,
-   "remove": 19,
-   "files": [
-    "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java"
-   ],
-   "external_symbols": [],
-   "group": "bugfix"
   },
   {
    "patch": "feature/max-chat-input-lines.patch",
@@ -1040,7 +1004,7 @@
   {
    "patch": "feature/dialogs-fab.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:283\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:281\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply",
    "add": 26,
    "remove": 14,
    "files": [
@@ -1054,9 +1018,9 @@
   {
    "patch": "feature/non-island-ui.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java:8430\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java: pa",
-   "add": 1320,
-   "remove": 415,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java:832\nerror: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java: patch does not ap",
+   "add": 1546,
+   "remove": 457,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java",
@@ -1070,6 +1034,8 @@
     "TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecoration.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/ChannelMembershipMenu.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterViewAnimatedIconView.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityTopPanelLayout.java",
@@ -1081,6 +1047,7 @@
     "TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextViewWavesDrawable.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentSearchField.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/MentionsContainerView.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java",
@@ -1102,6 +1069,8 @@
     "TMessagesProj/src/main/java/org/telegram/ui/DataUsage2Activity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Gifts/ResaleGiftsFragment.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/QrShare/QrGlass.java",
     "TMessagesProj/src/main/java/org/telegram/ui/QrShare/QrShareView.java",
@@ -1111,6 +1080,7 @@
     "TMessagesProj/src/main/java/org/telegram/ui/Stars/BotStarsActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsIntroActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/StatisticActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java",
     "TMessagesProj/src/main/java/org/telegram/ui/TON/TONIntroActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/bots/BotAdView.java",
     "TMessagesProj/src/main/java/org/telegram/ui/bots/BotCommandsMenuContainer.java",
@@ -1211,8 +1181,8 @@
   },
   {
    "patch": "bugfix/lazy-photoviewer-init.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:7838\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
    "add": 67,
    "remove": 16,
    "files": [
@@ -1282,23 +1252,30 @@
   {
    "patch": "feature/predictive-back.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java:1945\nerror: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java: patch does not a",
-   "add": 241,
-   "remove": 18,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java:1946\nerror: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java: patch does not a",
+   "add": 440,
+   "remove": 30,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheetTabDialog.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/AttachSheetDialog.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatThemeBottomSheet.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/BoostPagerBottomSheet.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientSheet.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ReportBottomSheet.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacyBottomSheet.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Wallet/NavBottomSheet.java",
@@ -1327,8 +1304,8 @@
   },
   {
    "patch": "feature/no-join-discuss.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:29462\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 8,
    "remove": 8,
    "files": [
@@ -1339,8 +1316,8 @@
   },
   {
    "patch": "feature/voice-recorder.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java:392\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java: patch doe",
    "add": 97,
    "remove": 28,
    "files": [
@@ -1356,8 +1333,8 @@
   },
   {
    "patch": "hooks/admin-logs.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java:3091\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java: patch does not apply",
    "add": 47,
    "remove": 3,
    "files": [
@@ -1397,8 +1374,8 @@
   },
   {
    "patch": "bugfix/missing-replace-emoji.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java:1900\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java: patch does not apply\nerror",
    "add": 124,
    "remove": 40,
    "files": [
@@ -1434,8 +1411,8 @@
   },
   {
    "patch": "debloat/cloud-drafts.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java:8158\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java: patch does not",
    "add": 1,
    "remove": 1,
    "files": [
@@ -1464,8 +1441,8 @@
   {
    "patch": "feature/hide-my-phone.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java:535\nerror: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java: patch does not apply",
-   "add": 2,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java:532\nerror: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java: patch does not apply",
+   "add": 3,
    "remove": 2,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
@@ -1555,7 +1532,7 @@
   {
    "patch": "bugfix/nav-stack-lockup.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java:1409\nerror: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java: patch does not a",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java:1410\nerror: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java: patch does not a",
    "add": 11,
    "remove": 2,
    "files": [
@@ -1601,7 +1578,7 @@
   {
    "patch": "debloat/chat-hide-bottom-bar.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:19031\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply\nerror: patch failed:",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:19101\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply\nerror: patch failed:",
    "add": 30,
    "remove": 10,
    "files": [
@@ -1630,10 +1607,10 @@
   },
   {
    "patch": "feature/chat-editor.patch",
-   "ok": true,
-   "error": "",
-   "add": 148,
-   "remove": 36,
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java:1071\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java: patch does not apply",
+   "add": 150,
+   "remove": 38,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java",
@@ -1665,7 +1642,7 @@
    "ok": false,
    "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java:380\nerror: TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java: patch does not apply",
    "add": 20,
-   "remove": 2,
+   "remove": 1,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java"
@@ -1714,8 +1691,8 @@
   },
   {
    "patch": "feature/deeplink-in-search.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java:132\nerror: TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java: patch doe",
    "add": 42,
    "remove": 0,
    "files": [
@@ -1729,8 +1706,8 @@
   },
   {
    "patch": "feature/main-tabs-double-tap.patch",
-   "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java:398\nerror: TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java: patch does not apply",
+   "ok": true,
+   "error": "",
    "add": 4,
    "remove": 0,
    "files": [
@@ -1741,8 +1718,8 @@
   },
   {
    "patch": "feature/reorder-accounts.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java:7652\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java: patch does not app",
    "add": 12,
    "remove": 20,
    "files": [
@@ -1758,8 +1735,8 @@
   },
   {
    "patch": "feature/create-as-supergroup.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/GroupCreateFinalActivity.java:626\nerror: TMessagesProj/src/main/java/org/telegram/ui/GroupCreateFinalActivity.java: patch does not appl",
    "add": 24,
    "remove": 2,
    "files": [
@@ -1772,8 +1749,8 @@
   },
   {
    "patch": "bugfix/profile-scroll-jump.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:1690\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
    "add": 61,
    "remove": 10,
    "files": [
@@ -1786,7 +1763,7 @@
   {
    "patch": "hooks/loginactivity.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java:3303\nerror: TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java:235\nerror: TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java: patch does not apply",
    "add": 11,
    "remove": 7,
    "files": [
@@ -1799,8 +1776,8 @@
   },
   {
    "patch": "feature/login-options.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:16694\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not ",
    "add": 23,
    "remove": 4,
    "files": [
@@ -1866,9 +1843,9 @@
   {
    "patch": "feature/translator.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:15847\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply\ner",
-   "add": 186,
-   "remove": 225,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java:8203\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java: patch does not",
+   "add": 216,
+   "remove": 239,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java",
     "TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java",
@@ -1877,12 +1854,17 @@
     "TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert3.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateButton.java",
     "TMessagesProj/src/main/java/org/telegram/ui/LanguageSelectActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsSettings.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsTranslator.java",
     "TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java"
    ],
    "external_symbols": [
@@ -1893,8 +1875,8 @@
   },
   {
    "patch": "feature/global-from-user-search.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java:104\nerror: TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java: patch does not appl",
    "add": 9,
    "remove": 2,
    "files": [
@@ -1908,8 +1890,8 @@
   },
   {
    "patch": "feature/forwarded-time.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java:2433\nerror: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java: patch does not a",
    "add": 19,
    "remove": 12,
    "files": [
@@ -1927,8 +1909,8 @@
   },
   {
    "patch": "debloat/profile-photo-blur.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java:417\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java: patch d",
    "add": 38,
    "remove": 17,
    "files": [
@@ -1947,8 +1929,8 @@
   },
   {
    "patch": "bugfix/reaction-sending-race.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:15982\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not ",
    "add": 56,
    "remove": 0,
    "files": [
@@ -1982,7 +1964,7 @@
   {
    "patch": "feature/custom-font.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/build.gradle:117\nerror: TMessagesProj/build.gradle: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/build.gradle:120\nerror: TMessagesProj/build.gradle: patch does not apply",
    "add": 80,
    "remove": 54,
    "files": [
@@ -2015,8 +1997,8 @@
   },
   {
    "patch": "feature/profile-reduce-motion.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java:24\nerror: TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java: patch does not apply",
    "add": 43,
    "remove": 18,
    "files": [
@@ -2036,7 +2018,7 @@
   {
    "patch": "bugfix/profile-black-bar.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:1295\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:1687\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
    "add": 3,
    "remove": 1,
    "files": [
@@ -2047,8 +2029,8 @@
   },
   {
    "patch": "feature/prefer-media-tab.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java:1672\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java: patch does",
    "add": 10,
    "remove": 5,
    "files": [
@@ -2075,8 +2057,8 @@
   },
   {
    "patch": "feature/hide-call-action.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31487\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 3,
    "remove": 3,
    "files": [
@@ -2101,11 +2083,12 @@
   },
   {
    "patch": "bugfix/stale-unread-mention.patch",
-   "ok": true,
-   "error": "",
-   "add": 117,
-   "remove": 8,
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:11987\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not ",
+   "add": 203,
+   "remove": 13,
    "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
     "TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
    ],
@@ -2166,8 +2149,8 @@
    "patch": "bugfix/faster-gallery.patch",
    "ok": true,
    "error": "",
-   "add": 64,
-   "remove": 8,
+   "add": 24,
+   "remove": 4,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java",
@@ -2219,8 +2202,8 @@
   },
   {
    "patch": "bugfix/search-emoji-size.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchController.java:238\nerror: TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchController.java: patch d",
    "add": 4,
    "remove": 4,
    "files": [
@@ -2246,7 +2229,7 @@
   {
    "patch": "feature/strip-tracking.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:14972\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:15019\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply\nerror: patch failed:",
    "add": 51,
    "remove": 5,
    "files": [
@@ -2280,13 +2263,19 @@
    "patch": "debloat/reduce-menu-motion.patch",
    "ok": true,
    "error": "",
-   "add": 27,
-   "remove": 4,
+   "add": 78,
+   "remove": 10,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/GlassPillMenuHost.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java"
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java"
    ],
    "external_symbols": [
     "desu.inugram"
@@ -2314,8 +2303,8 @@
   },
   {
    "patch": "feature/clickable-web-preview-photos.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java:932\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java: patch does ",
    "add": 8,
    "remove": 4,
    "files": [
@@ -2357,7 +2346,7 @@
   {
    "patch": "feature/better-spoilers.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:13556\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:13588\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
    "add": 24,
    "remove": 4,
    "files": [
@@ -2375,7 +2364,7 @@
    "patch": "feature/old-layout-nav.patch",
    "ok": false,
    "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java:753\nerror: TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java: patch does not apply",
-   "add": 98,
+   "add": 95,
    "remove": 23,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/DrawerLayoutContainer.java",
@@ -2398,8 +2387,8 @@
   },
   {
    "patch": "feature/round-recorder.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java:32\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java: patch does",
    "add": 46,
    "remove": 22,
    "files": [
@@ -2442,8 +2431,8 @@
   },
   {
    "patch": "bugfix/phantom-peek-dialogs.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:9868\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not a",
    "add": 24,
    "remove": 1,
    "files": [
@@ -2455,8 +2444,8 @@
   },
   {
    "patch": "hooks/notifications-controller.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java:1139\nerror: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java: patch ",
    "add": 5,
    "remove": 4,
    "files": [
@@ -2470,7 +2459,7 @@
   {
    "patch": "feature/passcode.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java:7657\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java: patch does not app",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java:7659\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java: patch does not app",
    "add": 31,
    "remove": 10,
    "files": [
@@ -2494,7 +2483,7 @@
   {
    "patch": "feature/paranoia.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java:1715\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java: patch does",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java:2783\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java: patch does not a",
    "add": 122,
    "remove": 30,
    "files": [
@@ -2541,8 +2530,8 @@
   },
   {
    "patch": "bugfix/spoiler-reveal-keep.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java:6857\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java: patch does not",
    "add": 4,
    "remove": 0,
    "files": [
@@ -2557,7 +2546,7 @@
   {
    "patch": "feature/reaction-confirm-non-member.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:34670\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:34748\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 2,
    "remove": 0,
    "files": [
@@ -2570,8 +2559,8 @@
   },
   {
    "patch": "feature/confirm-internal-links.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java:1788\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java: patch does not app",
    "add": 2,
    "remove": 1,
    "files": [
@@ -2586,8 +2575,8 @@
   },
   {
    "patch": "feature/no-selection-cap.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:1835\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 10,
    "remove": 13,
    "files": [
@@ -2641,9 +2630,9 @@
   {
    "patch": "feature/md3-sections.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecoration.java:660\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecora",
-   "add": 282,
-   "remove": 51,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java:62\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java: patch does not apply\nerror: patch failed",
+   "add": 285,
+   "remove": 54,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ThemeDescription.java",
@@ -2672,6 +2661,7 @@
     "TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/StatisticActivity.java",
@@ -2723,8 +2713,8 @@
   },
   {
    "patch": "feature/linked-channel-in-profile.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java:345\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java: patch does not appl",
    "add": 63,
    "remove": 11,
    "files": [
@@ -2775,8 +2765,8 @@
   },
   {
    "patch": "bugfix/theme-tint.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitPreviewView.java:677\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitPreviewView.jav",
    "add": 29,
    "remove": 6,
    "files": [
@@ -2831,7 +2821,7 @@
   {
    "patch": "feature/hide-blocked-messages.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:6981\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not a",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java:7009\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java: patch does not",
    "add": 57,
    "remove": 24,
    "files": [
@@ -2851,8 +2841,8 @@
   },
   {
    "patch": "feature/show-deleted-replies.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java:4053\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java: patch does not apply\nerror",
    "add": 32,
    "remove": 7,
    "files": [
@@ -2881,7 +2871,7 @@
   {
    "patch": "bugfix/image-loader-leak.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java:136\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java:137\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java: patch does not apply",
    "add": 38,
    "remove": 28,
    "files": [
@@ -2941,8 +2931,8 @@
   },
   {
    "patch": "feature/original-video-quality.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/VideoEditedInfo.java:566\nerror: TMessagesProj/src/main/java/org/telegram/messenger/VideoEditedInfo.java: patch does not apply\ner",
    "add": 96,
    "remove": 22,
    "files": [
@@ -2972,8 +2962,8 @@
   },
   {
    "patch": "bugfix/photo-crop-not-applied-on-send.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:8259\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
    "add": 34,
    "remove": 12,
    "files": [
@@ -2986,8 +2976,8 @@
   },
   {
    "patch": "bugfix/media-cancel-race.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java:7275\nerror: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java: patch does not a",
    "add": 16,
    "remove": 8,
    "files": [
@@ -2999,8 +2989,8 @@
   },
   {
    "patch": "debloat/keep-bot-drafts-at-bottom.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:26953\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 12,
    "remove": 3,
    "files": [
@@ -3014,8 +3004,8 @@
   },
   {
    "patch": "bugfix/channel-history-stuck-forward.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:10122\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not ",
    "add": 23,
    "remove": 5,
    "files": [
@@ -3099,18 +3089,6 @@
    "group": "bugfix"
   },
   {
-   "patch": "bugfix/spoiler-tile-blink.patch",
-   "ok": true,
-   "error": "",
-   "add": 15,
-   "remove": 2,
-   "files": [
-    "TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffectBitmapFactory.java"
-   ],
-   "external_symbols": [],
-   "group": "bugfix"
-  },
-  {
    "patch": "bugfix/deeplink-album-member-anchor.patch",
    "ok": true,
    "error": "",
@@ -3124,8 +3102,8 @@
   },
   {
    "patch": "feature/biometric-confirmation.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:3968\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply\nerror: patch failed: ",
    "add": 35,
    "remove": 29,
    "files": [
@@ -3151,8 +3129,8 @@
    "patch": "feature/painter-text.patch",
    "ok": true,
    "error": "",
-   "add": 99,
-   "remove": 29,
+   "add": 96,
+   "remove": 45,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java",
     "TMessagesProj/src/main/java/org/telegram/messenger/video/WebmEncoder.java",
@@ -3195,7 +3173,7 @@
   {
    "patch": "bugfix/notification-center-leaks.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:3407\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:3428\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 44,
    "remove": 8,
    "files": [
@@ -3214,9 +3192,9 @@
   {
    "patch": "feature/high-quality-crop.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:11541\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
-   "add": 46,
-   "remove": 14,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:11582\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
+   "add": 50,
+   "remove": 15,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java",
     "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java"
@@ -3230,7 +3208,7 @@
    "patch": "bugfix/notification-channel-id.patch",
    "ok": false,
    "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java:4192\nerror: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java: patch ",
-   "add": 263,
+   "add": 267,
    "remove": 143,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java"
@@ -3270,8 +3248,8 @@
   },
   {
    "patch": "bugfix/topic-separator-avatar-hitbox.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:4614\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
    "add": 2,
    "remove": 2,
    "files": [
@@ -3330,8 +3308,8 @@
   },
   {
    "patch": "bugfix/catch-shared-media-swipe.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java:5696\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java: patch does",
    "add": 66,
    "remove": 4,
    "files": [
@@ -3343,7 +3321,7 @@
   {
    "patch": "bugfix/recyclerlist-ripple.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java:2437\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java: patch does n",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java:2458\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java: patch does n",
    "add": 112,
    "remove": 7,
    "files": [
@@ -3370,8 +3348,8 @@
   },
   {
    "patch": "feature/web-preview-spoiler.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:8251\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply\nerr",
    "add": 39,
    "remove": 25,
    "files": [
@@ -3401,7 +3379,7 @@
   {
    "patch": "bugfix/profile-note-npe.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:13848\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:14537\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
    "add": 9,
    "remove": 6,
    "files": [
@@ -3426,8 +3404,8 @@
   {
    "patch": "bugfix/stale-notifications.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java:3371\nerror: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java: patch ",
-   "add": 100,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:19007\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not ",
+   "add": 99,
    "remove": 6,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
@@ -3455,7 +3433,7 @@
    "patch": "bugfix/chat-activity-scroll.patch",
    "ok": true,
    "error": "",
-   "add": 80,
+   "add": 81,
    "remove": 10,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
@@ -3491,8 +3469,8 @@
   },
   {
    "patch": "debloat/community-dialogs.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:212\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java: patch does not apply",
    "add": 10,
    "remove": 1,
    "files": [
@@ -3529,8 +3507,8 @@
   },
   {
    "patch": "bugfix/folder-pins-missing-dialogs.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java:4346\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java: patch does not apply",
    "add": 31,
    "remove": 8,
    "files": [
@@ -3606,8 +3584,8 @@
   },
   {
    "patch": "bugfix/file-load-cancel-stuck.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java:1463\nerror: TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java: patch does not app",
    "add": 5,
    "remove": 0,
    "files": [
@@ -3635,13 +3613,12 @@
   },
   {
    "patch": "bugfix/ime-insets-animation-desync.patch",
-   "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java:319\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsState",
-   "add": 68,
-   "remove": 10,
+   "ok": true,
+   "error": "",
+   "add": 69,
+   "remove": 14,
    "files": [
-    "TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java"
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java"
    ],
    "external_symbols": [],
    "group": "bugfix"
@@ -3764,8 +3741,8 @@
   },
   {
    "patch": "bugfix/sticky-date-jump.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java:3908\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java: patch does not apply\nerror",
    "add": 5,
    "remove": 13,
    "files": [
@@ -3791,11 +3768,12 @@
    "patch": "feature/md3-profile-actions.patch",
    "ok": false,
    "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java:383\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java: patch doe",
-   "add": 67,
-   "remove": 33,
+   "add": 91,
+   "remove": 42,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java"
+    "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java"
    ],
    "external_symbols": [
     "desu.inugram"
@@ -3874,18 +3852,6 @@
    "remove": 3,
    "files": [
     "TMessagesProj/src/main/java/androidx/recyclerview/widget/LinearLayoutManager.java"
-   ],
-   "external_symbols": [],
-   "group": "bugfix"
-  },
-  {
-   "patch": "bugfix/save-uncached-documents-to-downloads.patch",
-   "ok": true,
-   "error": "",
-   "add": 16,
-   "remove": 2,
-   "files": [
-    "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java"
    ],
    "external_symbols": [],
    "group": "bugfix"
@@ -4002,25 +3968,9 @@
    "group": "bugfix"
   },
   {
-   "patch": "debloat/profile-music-autoplay.patch",
-   "ok": true,
-   "error": "",
-   "add": 28,
-   "remove": 2,
-   "files": [
-    "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java"
-   ],
-   "external_symbols": [
-    "InuConfig",
-    "desu.inugram"
-   ],
-   "group": "debloat"
-  },
-  {
    "patch": "feature/override-forum-mode.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java:2629\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java: patch does not apply\nerror: patc",
    "add": 10,
    "remove": 2,
    "files": [
@@ -4031,18 +3981,6 @@
     "desu.inugram"
    ],
    "group": "feature"
-  },
-  {
-   "patch": "bugfix/profile-music-sheet-layout.patch",
-   "ok": true,
-   "error": "",
-   "add": 66,
-   "remove": 0,
-   "files": [
-    "TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java"
-   ],
-   "external_symbols": [],
-   "group": "bugfix"
   },
   {
    "patch": "bugfix/edge-to-edge-iv.patch",
@@ -4114,12 +4052,11 @@
    "patch": "feature/hd-bluetooth-call-audio.patch",
    "ok": true,
    "error": "",
-   "add": 106,
-   "remove": 10,
+   "add": 73,
+   "remove": 9,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java",
     "TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java",
-    "TMessagesProj/src/main/java/org/webrtc/voiceengine/WebRtcAudioTrack.java",
     "TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/JavaAudioDeviceModule.java",
     "TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java"
    ],
@@ -4142,8 +4079,8 @@
   },
   {
    "patch": "bugfix/glass-panel-keyboard-tint.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:5959\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 3,
    "remove": 3,
    "files": [
@@ -4155,7 +4092,7 @@
   {
    "patch": "feature/bot-stop-without-delete.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:6416\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:6964\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
    "add": 4,
    "remove": 0,
    "files": [
@@ -4267,22 +4204,6 @@
    "group": "feature"
   },
   {
-   "patch": "feature/md3-navbar.patch",
-   "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java:72\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java: patch does",
-   "add": 58,
-   "remove": 16,
-   "files": [
-    "TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java"
-   ],
-   "external_symbols": [
-    "desu.inugram"
-   ],
-   "group": "feature"
-  },
-  {
    "patch": "bugfix/native-byte-buffer-pool.patch",
    "ok": true,
    "error": "",
@@ -4332,11 +4253,12 @@
   },
   {
    "patch": "bugfix/video-speed-artifacts.patch",
-   "ok": true,
-   "error": "",
-   "add": 56,
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java:3822\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java: patch does not apply",
+   "add": 66,
    "remove": 15,
    "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java",
     "TMessagesProj/src/main/java/org/telegram/messenger/video/VideoPlayerRewinder.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java",
     "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java"
@@ -4372,8 +4294,8 @@
   },
   {
    "patch": "debloat/hide-rich-editor-button.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java:8925\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java: pa",
    "add": 1,
    "remove": 1,
    "files": [
@@ -4388,7 +4310,7 @@
   {
    "patch": "bugfix/playback-progress-on-message-replace.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:28417\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:28487\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 7,
    "remove": 0,
    "files": [
@@ -4412,7 +4334,7 @@
   {
    "patch": "feature/hdr-images.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:888\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:889\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
    "add": 9,
    "remove": 3,
    "files": [
@@ -4441,7 +4363,7 @@
   {
    "patch": "misc/debug-stale-reactions.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ChatMessagesMetadataController.java:171\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ChatMessagesMetadataController",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ChatMessagesMetadataController.java:132\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ChatMessagesMetadataController",
    "add": 137,
    "remove": 1,
    "files": [
@@ -4463,7 +4385,7 @@
   {
    "patch": "misc/debug-notifications.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java:1221\nerror: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java: patch ",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java:1220\nerror: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java: patch ",
    "add": 11,
    "remove": 2,
    "files": [
@@ -4478,7 +4400,7 @@
   {
    "patch": "misc/debug-mentions.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:48644\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:12168\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not ",
    "add": 100,
    "remove": 0,
    "files": [
@@ -4506,8 +4428,8 @@
   },
   {
    "patch": "misc/debug-media-upload.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java:9210\nerror: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java: patch does not a",
    "add": 8,
    "remove": 0,
    "files": [
@@ -4535,8 +4457,8 @@
   },
   {
    "patch": "bugfix/channel-reactions-toggle.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java:109\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/C",
    "add": 22,
    "remove": 3,
    "files": [
@@ -4610,7 +4532,7 @@
   {
    "patch": "bugfix/image-cache-large-heap.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java:2107\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java:2141\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java: patch does not apply",
    "add": 7,
    "remove": 1,
    "files": [
@@ -4633,8 +4555,8 @@
   },
   {
    "patch": "bugfix/shared-media-blank-cells.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java:283\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java: patch does no",
    "add": 43,
    "remove": 2,
    "files": [
@@ -4647,7 +4569,7 @@
   {
    "patch": "bugfix/stale-cross-chat-reply-quote.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:35525\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:35603\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 5,
    "remove": 1,
    "files": [
@@ -4659,7 +4581,7 @@
   {
    "patch": "feature/instant-camera-mode.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java:2756\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java: patch does not",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java:2694\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java: patch does not",
    "add": 68,
    "remove": 19,
    "files": [
@@ -4677,7 +4599,7 @@
    "patch": "feature/minimize-attach-panel.patch",
    "ok": true,
    "error": "",
-   "add": 44,
+   "add": 48,
    "remove": 5,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
@@ -4704,8 +4626,8 @@
   },
   {
    "patch": "bugfix/scrim-touch-lock.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:46704\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 30,
    "remove": 7,
    "files": [
@@ -4749,7 +4671,7 @@
   {
    "patch": "feature/cross-account-forward.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:36407\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:36434\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 25,
    "remove": 5,
    "files": [
@@ -4763,8 +4685,8 @@
   },
   {
    "patch": "feature/edit-pending-messages.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/jni/TgNetWrapper.cpp:559\nerror: TMessagesProj/jni/TgNetWrapper.cpp: patch does not apply\nerror: patch failed: TMessagesProj/jni/tgnet/ConnectionsManager.cpp:3110\nerr",
    "add": 77,
    "remove": 3,
    "files": [
@@ -4784,8 +4706,8 @@
   },
   {
    "patch": "feature/select-failed-messages.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:32932\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 24,
    "remove": 6,
    "files": [
@@ -4800,7 +4722,7 @@
    "patch": "feature/plugins.patch",
    "ok": false,
    "error": "error: patch failed: TMessagesProj/src/main/AndroidManifest.xml:446\nerror: TMessagesProj/src/main/AndroidManifest.xml: patch does not apply\nerror: patch failed: TMessagesProj/src/main/java/org/telegra",
-   "add": 347,
+   "add": 360,
    "remove": 101,
    "files": [
     "TMessagesProj/jni/gifvideo.cpp",
@@ -4812,6 +4734,7 @@
     "TMessagesProj/src/main/java/org/telegram/messenger/SendMessageChatArguments.java",
     "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
     "TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java",
     "TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java",
     "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
@@ -4839,8 +4762,8 @@
   },
   {
    "patch": "bugfix/table-spans.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java:4355\nerror: TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java: patch does not app",
    "add": 19,
    "remove": 17,
    "files": [
@@ -4853,8 +4776,8 @@
   },
   {
    "patch": "bugfix/avatar-preview-file-ref.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/AvatarPreviewer.java:208\nerror: TMessagesProj/src/main/java/org/telegram/ui/AvatarPreviewer.java: patch does not apply",
    "add": 4,
    "remove": 4,
    "files": [
@@ -4941,8 +4864,8 @@
   },
   {
    "patch": "bugfix/forward-sender-avatar.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:2158\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
    "add": 2,
    "remove": 2,
    "files": [
@@ -5004,8 +4927,8 @@
   },
   {
    "patch": "misc/debug-webm-stickers.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java:216\nerror: TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java: patch does not appl",
    "add": 22,
    "remove": 13,
    "files": [
@@ -5022,8 +4945,8 @@
   },
   {
    "patch": "feature/keep-chats-in-stack.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java:2715\nerror: TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java: patch does not apply",
    "add": 16,
    "remove": 5,
    "files": [
@@ -5040,7 +4963,7 @@
   {
    "patch": "feature/attachment-preview-resolution.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:7914\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:7951\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
    "add": 19,
    "remove": 1,
    "files": [
@@ -5054,8 +4977,8 @@
   {
    "patch": "feature/optimized-attachment-menu.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java:3939\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayou",
-   "add": 109,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java:4246\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayou",
+   "add": 107,
    "remove": 12,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java",
@@ -5086,7 +5009,7 @@
   {
    "patch": "misc/debug-photo-crop.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:19867\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:19920\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
    "add": 8,
    "remove": 0,
    "files": [
@@ -5101,7 +5024,7 @@
   {
    "patch": "bugfix/sent-message-server-entities.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:24121\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:24183\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 12,
    "remove": 1,
    "files": [
@@ -5112,8 +5035,8 @@
   },
   {
    "patch": "bugfix/tgnet-session-reset.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/jni/tgnet/ConnectionsManager.cpp:1040\nerror: TMessagesProj/jni/tgnet/ConnectionsManager.cpp: patch does not apply",
    "add": 15,
    "remove": 1,
    "files": [
@@ -5125,7 +5048,7 @@
   {
    "patch": "bugfix/background-pending-requests.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/jni/tgnet/Defines.h:28\nerror: TMessagesProj/jni/tgnet/Defines.h: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/jni/tgnet/ConnectionsManager.cpp:269\nerror: TMessagesProj/jni/tgnet/ConnectionsManager.cpp: patch does not apply\nerror: patch failed: TMessagesProj/jni/tgnet/Connect",
    "add": 8,
    "remove": 4,
    "files": [
@@ -5163,7 +5086,7 @@
   {
    "patch": "feature/edited-message-date.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:15661\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:15693\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
    "add": 4,
    "remove": 4,
    "files": [
@@ -5191,7 +5114,7 @@
   {
    "patch": "bugfix/forum-cache-race.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java:19630\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java:20515\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java: patch does not apply",
    "add": 2,
    "remove": 2,
    "files": [
@@ -5203,7 +5126,7 @@
   {
    "patch": "bugfix/edit-stale-message-object.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:28665\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:28735\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply\nerror: patch failed:",
    "add": 12,
    "remove": 1,
    "files": [
@@ -5219,9 +5142,9 @@
   {
    "patch": "bugfix/reaction-read-sync.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java:799\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java: patch does not apply\nerror:",
-   "add": 690,
-   "remove": 91,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java:776\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java: patch does not apply\nerror:",
+   "add": 726,
+   "remove": 92,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java",
     "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
@@ -5251,7 +5174,7 @@
   {
    "patch": "feature/shared-media-selection-menu.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:35282\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:35368\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply\nerror: patch failed:",
    "add": 12,
    "remove": 3,
    "files": [
@@ -5314,7 +5237,7 @@
   {
    "patch": "bugfix/rich-message-state.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:28676\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:28746\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 126,
    "remove": 0,
    "files": [
@@ -5353,7 +5276,7 @@
   {
    "patch": "bugfix/notification-avatar-reload.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java:5627\nerror: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java: patch ",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java:71\nerror: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java: patch do",
    "add": 28,
    "remove": 7,
    "files": [
@@ -5487,7 +5410,7 @@
   {
    "patch": "feature/chat-search-filters.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:385\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java:3959\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java: patch does not",
    "add": 165,
    "remove": 24,
    "files": [
@@ -5530,7 +5453,7 @@
   {
    "patch": "bugfix/pin-unloaded-dialog.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java:1043\nerror: TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java: patch do",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:289\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not ap",
    "add": 122,
    "remove": 12,
    "files": [
@@ -5544,10 +5467,10 @@
   },
   {
    "patch": "bugfix/storage-query-plans.patch",
-   "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java:9335\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java: patch does not apply",
-   "add": 12,
-   "remove": 13,
+   "ok": true,
+   "error": "",
+   "add": 9,
+   "remove": 10,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java",
     "TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java"
@@ -5557,8 +5480,8 @@
   },
   {
    "patch": "bugfix/keep-history-on-channel-too-long.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java:12625\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java: patch does not apply",
    "add": 62,
    "remove": 4,
    "files": [
@@ -5571,8 +5494,8 @@
   },
   {
    "patch": "bugfix/keep-channel-queue-during-diff.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java:15613\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java: patch does not ",
    "add": 6,
    "remove": 2,
    "files": [
@@ -5599,7 +5522,7 @@
   {
    "patch": "feature/profile-gift-button.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:10847\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:11521\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
    "add": 7,
    "remove": 7,
    "files": [
@@ -5630,7 +5553,7 @@
   {
    "patch": "bugfix/no-quick-ack-sent-state.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java:8640\nerror: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java: patch does not a",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java:8642\nerror: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java: patch does not a",
    "add": 1,
    "remove": 7,
    "files": [
@@ -5654,7 +5577,7 @@
   {
    "patch": "bugfix/settings-camera-button-clip.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java:444\nerror: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java:441\nerror: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java: patch does not apply",
    "add": 1,
    "remove": 2,
    "files": [
@@ -5666,7 +5589,7 @@
   {
    "patch": "bugfix/settings-header-avatar.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java:549\nerror: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java:546\nerror: TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java: patch does not apply",
    "add": 1,
    "remove": 1,
    "files": [
@@ -5677,8 +5600,8 @@
   },
   {
    "patch": "feature/animated-avatars.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java:449\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java: patch does not apply",
    "add": 53,
    "remove": 9,
    "files": [
@@ -5693,21 +5616,9 @@
    "group": "feature"
   },
   {
-   "patch": "misc/experimental-settings-in-release.patch",
-   "ok": true,
-   "error": "",
-   "add": 1,
-   "remove": 1,
-   "files": [
-    "TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSettings.java"
-   ],
-   "external_symbols": [],
-   "group": "misc"
-  },
-  {
    "patch": "bugfix/suggest-photo-notification.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java:2250\nerror: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java: patch ",
    "add": 6,
    "remove": 2,
    "files": [
@@ -5719,8 +5630,8 @@
   },
   {
    "patch": "bugfix/rich-message-auto-entities.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java:9962\nerror: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java: patch does not a",
    "add": 45,
    "remove": 0,
    "files": [
@@ -5768,7 +5679,7 @@
   {
    "patch": "bugfix/detached-cell-emoji-leak.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:16969\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:17001\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
    "add": 24,
    "remove": 5,
    "files": [
@@ -5831,7 +5742,7 @@
   {
    "patch": "bugfix/tgnet-msg-id-checks.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/jni/tgnet/ConnectionsManager.cpp:981\nerror: TMessagesProj/jni/tgnet/ConnectionsManager.cpp: patch does not apply",
+   "error": "error: TMessagesProj/jni/tgnet/ConnectionSession.cpp: No such file or directory\nerror: TMessagesProj/jni/tgnet/ConnectionSession.h: No such file or directory\nerror: patch failed: TMessagesProj/jni/tgn",
    "add": 103,
    "remove": 52,
    "files": [
@@ -5846,7 +5757,7 @@
   {
    "patch": "misc/tgnet-msg-id-binary-search.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/jni/tgnet/ConnectionSession.cpp:87\nerror: TMessagesProj/jni/tgnet/ConnectionSession.cpp: patch does not apply",
+   "error": "error: TMessagesProj/jni/tgnet/ConnectionSession.cpp: No such file or directory",
    "add": 3,
    "remove": 4,
    "files": [
@@ -5858,7 +5769,7 @@
   {
    "patch": "bugfix/hashtag-search.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12927\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:6055\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java: patch does not apply\nerror: patch ",
    "add": 8,
    "remove": 11,
    "files": [
@@ -5894,8 +5805,8 @@
   },
   {
    "patch": "bugfix/caption-clip-reactions-appear.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:21531\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
    "add": 1,
    "remove": 1,
    "files": [
@@ -5906,8 +5817,8 @@
   },
   {
    "patch": "bugfix/scheduled-self-delete.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java:15071\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java: patch does not apply",
    "add": 3,
    "remove": 0,
    "files": [
@@ -6020,7 +5931,7 @@
   {
    "patch": "bugfix/private-reply-multiline.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:16519\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:16551\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
    "add": 1,
    "remove": 1,
    "files": [
@@ -6124,7 +6035,7 @@
   {
    "patch": "bugfix/video-codec-support.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java:11422\nerror: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java: patch does not ",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java:11427\nerror: TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java: patch does not ",
    "add": 17,
    "remove": 6,
    "files": [
@@ -6141,12 +6052,13 @@
   {
    "patch": "misc/wallet-engine-source-build.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/build.gradle:188\nerror: TMessagesProj/build.gradle: patch does not apply",
-   "add": 76,
-   "remove": 9,
+   "error": "error: patch failed: TMessagesProj/build.gradle:191\nerror: TMessagesProj/build.gradle: patch does not apply\nerror: patch failed: TMessagesProj/jni/CMakeLists.txt:153\nerror: TMessagesProj/jni/CMakeList",
+   "add": 81,
+   "remove": 12,
    "files": [
     "TMessagesProj/build.gradle",
     "TMessagesProj/jni/CMakeLists.txt",
+    "TMessagesProj/jni/prebuild/build_rust_bundle.sh",
     "TMessagesProj/jni/prebuild/build_wallet_engine.sh",
     "TMessagesProj/jni/prebuild/common.sh"
    ],
@@ -6167,8 +6079,8 @@
   },
   {
    "patch": "feature/wallet-private-key.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Wallet/GramWallet.java:1215\nerror: TMessagesProj/src/main/java/org/telegram/ui/Wallet/GramWallet.java: patch does not apply",
    "add": 235,
    "remove": 12,
    "files": [
@@ -6203,7 +6115,7 @@
   {
    "patch": "feature/dialogs-title-folder-name.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:3539\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply\nerror: patch fa",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:3522\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply\nerror: patch fa",
    "add": 33,
    "remove": 3,
    "files": [
@@ -6231,7 +6143,7 @@
   {
    "patch": "bugfix/forum-topics-transition.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:2110\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:2083\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply",
    "add": 25,
    "remove": 27,
    "files": [
@@ -6266,8 +6178,8 @@
   },
   {
    "patch": "bugfix/inline-restriction-check.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java:2165\nerror: TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java: patch does not apply\nerror: patc",
    "add": 13,
    "remove": 2,
    "files": [
@@ -6312,8 +6224,8 @@
   },
   {
    "patch": "feature/send-server-error-bulletin.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/jni/TgNetWrapper.cpp:38\nerror: TMessagesProj/jni/TgNetWrapper.cpp: patch does not apply\nerror: patch failed: TMessagesProj/jni/tgnet/Defines.h:158\nerror: TMessagesPr",
    "add": 20,
    "remove": 0,
    "files": [
@@ -6325,34 +6237,6 @@
    "external_symbols": [
     "desu.inugram"
    ],
-   "group": "feature"
-  },
-  {
-   "patch": "feature/folder-tabs-bottom.patch",
-   "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:918\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply\nerror: patch fai",
-   "add": 161,
-   "remove": 25,
-   "files": [
-    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivityController.java"
-   ],
-   "external_symbols": [],
-   "group": "feature"
-  },
-  {
-   "patch": "feature/bottom-tabs-hide-on-scroll.patch",
-   "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:4620\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply\nerror: patch fa",
-   "add": 63,
-   "remove": 9,
-   "files": [
-    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
-    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivityController.java"
-   ],
-   "external_symbols": [],
    "group": "feature"
   },
   {
@@ -6370,8 +6254,8 @@
   },
   {
    "patch": "bugfix/video-auto-quality-label.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java:645\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java: patch does not apply",
    "add": 14,
    "remove": 10,
    "files": [
@@ -6382,8 +6266,8 @@
   },
   {
    "patch": "bugfix/video-quality-menu-check-color.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java:8844\nerror: TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java: patch does not apply",
    "add": 1,
    "remove": 1,
    "files": [
@@ -6395,7 +6279,7 @@
   {
    "patch": "bugfix/glass-lite-mode-blur.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java:266\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java: patch d",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java:324\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java: patch d",
    "add": 19,
    "remove": 5,
    "files": [
@@ -6425,8 +6309,8 @@
   },
   {
    "patch": "feature/compact-mode-per-chat-type.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java:1382\nerror: TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java: patch does not apply\nerror: ",
    "add": 3,
    "remove": 2,
    "files": [
@@ -6440,8 +6324,8 @@
   },
   {
    "patch": "bugfix/ipv6-proxy.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: TMessagesProj/jni/tgnet/ConnectionSocket.cpp: No such file or directory\nerror: patch failed: TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java:1234\nerror: TMessagesProj/src",
    "add": 23,
    "remove": 26,
    "files": [
@@ -6453,8 +6337,8 @@
   },
   {
    "patch": "bugfix/profile-media-undock-rows-hidden.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java:8840\nerror: TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java: patch does not apply",
    "add": 4,
    "remove": 1,
    "files": [
@@ -6502,8 +6386,8 @@
   },
   {
    "patch": "bugfix/non-selected-account-media.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java:652\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java: patch does not apply\nerror:",
    "add": 54,
    "remove": 10,
    "files": [
@@ -6545,7 +6429,7 @@
   {
    "patch": "feature/cross-account-chats.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java:2083\nerror: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java: patch does not a",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java:2084\nerror: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java: patch does not a",
    "add": 222,
    "remove": 9,
    "files": [
@@ -6591,7 +6475,7 @@
    "patch": "bugfix/ime-insets-animation-count.patch",
    "ok": false,
    "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java:17\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimate",
-   "add": 18,
+   "add": 20,
    "remove": 0,
    "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java"
@@ -6620,10 +6504,11 @@
    "patch": "bugfix/webm-stream-lost-wakeup.patch",
    "ok": false,
    "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/AnimatedFileDrawableStream.java:10\nerror: TMessagesProj/src/main/java/org/telegram/messenger/AnimatedFileDrawableStream.java: pa",
-   "add": 13,
-   "remove": 12,
+   "add": 18,
+   "remove": 13,
    "files": [
-    "TMessagesProj/src/main/java/org/telegram/messenger/AnimatedFileDrawableStream.java"
+    "TMessagesProj/src/main/java/org/telegram/messenger/AnimatedFileDrawableStream.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java"
    ],
    "external_symbols": [
     "desu.inugram"
@@ -6682,7 +6567,7 @@
   {
    "patch": "bugfix/album-caption-quotes.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:21495\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:2664\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
    "add": 38,
    "remove": 12,
    "files": [
@@ -6757,7 +6642,7 @@
   {
    "patch": "bugfix/rich-audio-layout.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java:7756\nerror: TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java: patch does not app",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java:7786\nerror: TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java: patch does not app",
    "add": 107,
    "remove": 69,
    "files": [
@@ -6772,7 +6657,7 @@
   {
    "patch": "bugfix/scrim-double-service.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:6286\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:6325\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
    "add": 9,
    "remove": 2,
    "files": [
@@ -6809,7 +6694,7 @@
   {
    "patch": "bugfix/unsent-message-date-cursor.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java:10452\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java:10038\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java: patch does not apply",
    "add": 93,
    "remove": 21,
    "files": [
@@ -6820,8 +6705,8 @@
   },
   {
    "patch": "feature/suggest-folder-after-join.patch",
-   "ok": true,
-   "error": "",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/JoinGroupAlert.java:467\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/JoinGroupAlert.java: patch does not ap",
    "add": 32,
    "remove": 9,
    "files": [
@@ -6877,7 +6762,7 @@
   {
    "patch": "bugfix/spoiler-emoji-reveal.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:3702\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:3700\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
    "add": 4,
    "remove": 0,
    "files": [
@@ -6889,7 +6774,7 @@
   {
    "patch": "bugfix/iv-emoji-loaded.patch",
    "ok": false,
-   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java:16060\nerror: TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java: patch does not apply",
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java:16074\nerror: TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java: patch does not apply",
    "add": 3,
    "remove": 3,
    "files": [
@@ -6930,12 +6815,845 @@
   },
   {
    "patch": "bugfix/compact-sticker-name-status.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:18795\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
+   "add": 2,
+   "remove": 2,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "feature/bottom-tabs.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:282\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply\nerror: patch fai",
+   "add": 206,
+   "remove": 113,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java"
+   ],
+   "external_symbols": [
+    "InuHooks",
+    "desu.inugram"
+   ],
+   "group": "feature"
+  },
+  {
+   "patch": "feature/md3-navbar.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java:72\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java: patch does",
+   "add": 59,
+   "remove": 16,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java"
+   ],
+   "external_symbols": [
+    "desu.inugram"
+   ],
+   "group": "feature"
+  },
+  {
+   "patch": "feature/folder-tabs-bottom.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java:1800\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java: patch does not a",
+   "add": 167,
+   "remove": 26,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivityController.java"
+   ],
+   "external_symbols": [],
+   "group": "feature"
+  },
+  {
+   "patch": "feature/bottom-tabs-hide-on-scroll.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:4629\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply\nerror: patch fa",
+   "add": 63,
+   "remove": 9,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivityController.java"
+   ],
+   "external_symbols": [],
+   "group": "feature"
+  },
+  {
+   "patch": "bugfix/star-gift-upgrade-peer.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java:8421\nerror: TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java: patch does not apply",
+   "add": 2,
+   "remove": 2,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/tag-editor-compact-mode.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/TagEditCell.java:39\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/TagEditCell.java: patch does not apply",
+   "add": 8,
+   "remove": 2,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/TagEditCell.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/call-background-rotation-gap.patch",
+   "ok": true,
+   "error": "",
+   "add": 1,
+   "remove": 1,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIpGradientLayout.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/reconnect-on-foreground.patch",
+   "ok": false,
+   "error": "error: TMessagesProj/jni/tgnet/Connection.cpp: No such file or directory\nerror: TMessagesProj/jni/tgnet/Connection.h: No such file or directory\nerror: patch failed: TMessagesProj/jni/tgnet/Connections",
+   "add": 38,
+   "remove": 1,
+   "files": [
+    "TMessagesProj/jni/tgnet/Connection.cpp",
+    "TMessagesProj/jni/tgnet/Connection.h",
+    "TMessagesProj/jni/tgnet/ConnectionsManager.cpp",
+    "TMessagesProj/jni/tgnet/Datacenter.cpp",
+    "TMessagesProj/jni/tgnet/Datacenter.h"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/profile-photo-counter-overlap.patch",
+   "ok": true,
+   "error": "",
+   "add": 6,
+   "remove": 1,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/profile-shared-media-recycle-crash.patch",
+   "ok": true,
+   "error": "",
+   "add": 16,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "misc/debug-dialogs-list.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:7032\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply",
+   "add": 9,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+   ],
+   "external_symbols": [
+    "desu.inugram"
+   ],
+   "group": "misc"
+  },
+  {
+   "patch": "bugfix/emoji-comment-button-over-reply.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java:19230\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java: patch does not apply",
+   "add": 1,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "feature/save-uncached-media.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java:5591\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java: patch does not apply\ne",
+   "add": 61,
+   "remove": 13,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+   ],
+   "external_symbols": [
+    "InuConfig",
+    "desu.inugram"
+   ],
+   "group": "feature"
+  },
+  {
+   "patch": "feature/news-standalone.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java:199\nerror: TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java: patch does not apply",
+   "add": 35,
+   "remove": 13,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java"
+   ],
+   "external_symbols": [
+    "InuConfig",
+    "desu.inugram"
+   ],
+   "group": "feature"
+  },
+  {
+   "patch": "bugfix/news-feed-offthread-messages.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java:1930\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java: patch does not apply\ne",
+   "add": 23,
+   "remove": 3,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java"
+   ],
+   "external_symbols": [
+    "desu.inugram"
+   ],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/news-post-text-redraw.patch",
+   "ok": true,
+   "error": "",
+   "add": 85,
+   "remove": 5,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedPostTextView.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "debloat/disable-telemetry.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java:362\nerror: TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java: patch does not apply",
+   "add": 5,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java"
+   ],
+   "external_symbols": [
+    "InuConfig",
+    "desu.inugram"
+   ],
+   "group": "debloat"
+  },
+  {
+   "patch": "feature/news-hide-tabs-on-scroll.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:14215\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply\nerror: patch f",
+   "add": 47,
+   "remove": 6,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java"
+   ],
+   "external_symbols": [],
+   "group": "feature"
+  },
+  {
+   "patch": "feature/news-post-footer.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java:1465\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java: patch does not apply\nerror: pa",
+   "add": 61,
+   "remove": 2,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java"
+   ],
+   "external_symbols": [
+    "desu.inugram"
+   ],
+   "group": "feature"
+  },
+  {
+   "patch": "bugfix/news-text-action-ripple.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java:1932\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java: patch does not apply\nerror: pa",
+   "add": 23,
+   "remove": 1,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedPostTextView.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/vector-long-response.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/tgnet/Vector.java:102\nerror: TMessagesProj/src/main/java/org/telegram/tgnet/Vector.java: patch does not apply",
+   "add": 3,
+   "remove": 3,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/tgnet/Vector.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "feature/tablet-mode.patch",
+   "ok": true,
+   "error": "",
+   "add": 14,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java"
+   ],
+   "external_symbols": [
+    "InuConfig",
+    "desu.inugram"
+   ],
+   "group": "feature"
+  },
+  {
+   "patch": "bugfix/forum-mark-as-read.patch",
+   "ok": true,
+   "error": "",
+   "add": 3,
+   "remove": 3,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/gift-sheet-swipe-dismiss.patch",
+   "ok": true,
+   "error": "",
+   "add": 1,
+   "remove": 1,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/photo-paint-quality.patch",
+   "ok": true,
+   "error": "",
+   "add": 6,
+   "remove": 2,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropView.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/emoji-suggestion-icons.patch",
+   "ok": true,
+   "error": "",
+   "add": 1,
+   "remove": 1,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/about-ripple-origin.patch",
+   "ok": true,
+   "error": "",
+   "add": 4,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/scheduled-overwrites-history.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java:561\nerror: TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java: patch does not appl",
+   "add": 18,
+   "remove": 5,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java"
+   ],
+   "external_symbols": [
+    "InuDetachedMessages"
+   ],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/story-search-pager-crash.patch",
    "ok": true,
    "error": "",
    "add": 2,
    "remove": 2,
    "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/cross-chat-reply-draft-loss.patch",
+   "ok": true,
+   "error": "",
+   "add": 10,
+   "remove": 6,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/video-play-icon-streaming-off.patch",
+   "ok": true,
+   "error": "",
+   "add": 1,
+   "remove": 0,
+   "files": [
     "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/forwarded-music-reactions-offset.patch",
+   "ok": true,
+   "error": "",
+   "add": 1,
+   "remove": 1,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "debloat/profile-music-autoplay.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java:646\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java: patch does no",
+   "add": 134,
+   "remove": 30,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java"
+   ],
+   "external_symbols": [
+    "InuConfig",
+    "desu.inugram"
+   ],
+   "group": "debloat"
+  },
+  {
+   "patch": "bugfix/profile-music-sheet-layout.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java:327\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java: patch does no",
+   "add": 74,
+   "remove": 3,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/live-captions-codec-crash.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java:178\nerror: TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java: patch d",
+   "add": 9,
+   "remove": 2,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/lost-notification-alerts.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java:730\nerror: TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java: patch d",
+   "add": 9,
+   "remove": 4,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/sent-message-read-race.patch",
+   "ok": true,
+   "error": "",
+   "add": 6,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/restored-chat-animations.patch",
+   "ok": true,
+   "error": "",
+   "add": 2,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/search-bulletin-keyboard.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:10744\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply\nerror: patch f",
+   "add": 30,
+   "remove": 9,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/search-selection-keyboard.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:903\nerror: TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java: patch does not apply",
+   "add": 8,
+   "remove": 7,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/alert-dialog-dim-flash.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java:1871\nerror: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java: patch does not apply",
+   "add": 3,
+   "remove": 1,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "feature/classic-channel-bottom-bar.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:8931\nerror: TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java: patch does not apply",
+   "add": 51,
+   "remove": 6,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+   ],
+   "external_symbols": [
+    "InuConfig"
+   ],
+   "group": "feature"
+  },
+  {
+   "patch": "bugfix/round-video-overscroll.patch",
+   "ok": true,
+   "error": "",
+   "add": 17,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/round-video-black.patch",
+   "ok": true,
+   "error": "",
+   "add": 6,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/utils/pip/PipTextureView.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/converted-video-upload.patch",
+   "ok": true,
+   "error": "",
+   "add": 39,
+   "remove": 26,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/video-size-estimate.patch",
+   "ok": true,
+   "error": "",
+   "add": 1,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/jni/gifvideo.cpp"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/archived-secret-chats-in-folders.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java:3625\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java: patch does not apply",
+   "add": 29,
+   "remove": 6,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/attach-hd-chip-deselect.patch",
+   "ok": true,
+   "error": "",
+   "add": 1,
+   "remove": 1,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/shared-media-leaks.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java:1058\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java: patch ",
+   "add": 45,
+   "remove": 2,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/HashtagActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/LocationActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/activity-and-sheet-leaks.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java:1179\nerror: TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java: patch does not apply\ne",
+   "add": 27,
+   "remove": 0,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/ui-emoji-and-spoiler-leaks.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java:43\nerror: TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java: patch does not",
+   "add": 95,
+   "remove": 10,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/AvatarSpan.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/storage-cursor-leaks.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java:285\nerror: TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java: patch does no",
+   "add": 90,
+   "remove": 54,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/audioinfo/AudioInfo.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/file-loader-leaks.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java:654\nerror: TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java: patch does not appl",
+   "add": 130,
+   "remove": 53,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/image-loader-fd-and-progress-leak.patch",
+   "ok": true,
+   "error": "",
+   "add": 3,
+   "remove": 2,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/dictation-and-pkpass-leaks.patch",
+   "ok": true,
+   "error": "",
+   "add": 71,
+   "remove": 19,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationController.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationModels.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Dictation/LiveCaptions.java",
+    "TMessagesProj/src/main/java/org/telegram/utils/file/pkpass/PkPassParser.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/mediacodec-video-leaks.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java:7171\nerror: TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java: patch does not apply\ne",
+   "add": 115,
+   "remove": 44,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/video/AudioDecoder.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/video/AudioRecoder.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodecVideoConvertor.java",
+    "TMessagesProj/src/main/java/org/telegram/messenger/video/OutputSurface.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/animated-file-drawable-leak.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java:78\nerror: TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java: patch ",
+   "add": 85,
+   "remove": 50,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileNative.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/story-leaks.patch",
+   "ok": false,
+   "error": "error: patch failed: TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java:62\nerror: TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java: patch do",
+   "add": 98,
+   "remove": 29,
+   "files": [
+    "TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryWaveEffectView.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/tgnet-native-leaks.patch",
+   "ok": false,
+   "error": "error: TMessagesProj/jni/tgnet/ConnectionSession.cpp: No such file or directory\nerror: TMessagesProj/jni/tgnet/Handshake.cpp: No such file or directory",
+   "add": 25,
+   "remove": 5,
+   "files": [
+    "TMessagesProj/jni/tgnet/ConnectionSession.cpp",
+    "TMessagesProj/jni/tgnet/Handshake.cpp",
+    "TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/jni-native-leaks.patch",
+   "ok": true,
+   "error": "",
+   "add": 31,
+   "remove": 4,
+   "files": [
+    "TMessagesProj/jni/SqliteWrapper.cpp",
+    "TMessagesProj/jni/audio.c",
+    "TMessagesProj/jni/secureid_ocr.cpp",
+    "TMessagesProj/jni/voip/org_telegram_messenger_voip_Instance.cpp"
+   ],
+   "external_symbols": [],
+   "group": "bugfix"
+  },
+  {
+   "patch": "bugfix/webm-encoder-leaks.patch",
+   "ok": true,
+   "error": "",
+   "add": 145,
+   "remove": 45,
+   "files": [
+    "TMessagesProj/jni/webm_encoder.c",
+    "TMessagesProj/src/main/java/org/telegram/messenger/video/WebmEncoder.java"
    ],
    "external_symbols": [],
    "group": "bugfix"

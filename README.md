@@ -9,9 +9,12 @@ Patch set and analysis for BorneoGram. Patch files here are prepared for review;
 - [`patches/mercurygram/`](patches/mercurygram/) — Wave M: 11 Mercurygram commits that apply cleanly (stack 11/11), including one memory-leak commit that replaces five smaller Inugram leak fixes.
 - [`patches/borneo/`](patches/borneo/) — Wave BM: 62 patches adding the **BorneoGram** settings screen with forty-seven per-account switches, one performance backport, and two per-chat actions (stack 62/62).
 - [`waves/`](waves/) — batch manifests: which patches go together, in what order.
-- [`tools/inventory.py`](tools/inventory.py) — donor inventory (`apply --check` + donor-only symbol scan).
+- [`tools/inventory.js`](tools/inventory.js) — donor inventory in Node (`apply --check` + donor-only symbol scan); the primary tool.
+- [`tools/inventory.py`](tools/inventory.py) — the same inventory in Python, kept for reference until the JS port is removed.
 - [`tools/check_batch.js`](tools/check_batch.js) — batch conflict test in a scratch copy (Node, no dependencies; the primary tool). Target stays read-only.
 - [`tools/check_batch.py`](tools/check_batch.py) — the same test in Python, kept for reference until the JS port is removed.
+
+The inventory is a snapshot, not a gate. Refresh it after a donor or target change with `node tools/inventory.js --donor /path/to/inugram --target /path/to/BorneoGram --series series --out tools/inventory.json`. An entry with `"ok": false` does not apply textually to the target, and an entry with non-empty `external_symbols` applies but adds Inugram-only symbols, so it can still fail to compile — both are gaps to triage, not a reason to distrust the other entries.
 
 All 77 patches across the three waves are prepared for review; on BorneoGram 13.5.0 (`6121048fa20114a8a44534ffad0758a5587be63d`) Wave A stacks `4/4` and Wave M `11/11`, while Wave BM is adapted patch-by-patch: `39/62` stack (23 conflict) and the rest are documented gaps (see [`walkthrough.md`](walkthrough.md) and [`patches/borneo/README.md`](patches/borneo/README.md)). Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
 

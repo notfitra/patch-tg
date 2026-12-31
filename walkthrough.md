@@ -927,3 +927,26 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 
 ### Catatan
 - README masih mencatat gap terukur Wave BM `39/62` dengan 23 konflik di BorneoGram 13.5.0; itu kondisi target/adaptasi patch, bukan kegagalan dokumentasi.
+
+
+## 2027-01-01 — inventory.py diport ke Node.js dan inventory.json diregenerasi (526 entri)
+
+### Tindakan
+1. Menulis `tools/inventory.js` sebagai port `tools/inventory.py` tanpa dependency: parse argumen (`--donor`, `--target`, `--series`, `--out`), baca series, `git apply --check` per patch di target, hitung baris add/remove, kumpulkan `+++ b/` dan simbol eksternal, tulis JSON plus ringkasan.
+2. Menyamakan detail Python yang mudah salah: `splitLines()` dengan pemetaan newline versi Python (`\r\n` dan `\r` jadi `\n` dulu, lalu pemisah `\n \v \f \x1c \x1d \x1e \x85 \u2028 \u2029`), `os.path.join` untuk `--series` (path absolut menggantikan donor), potong stderr 200 karakter, dan urutan kunci JSON sama seperti `json.dump(indent=1)`.
+3. Menyamakan pesan error argparse (blok usage ter-wrap 80 kolom dengan sisa di-indent) dan exit code: 0 sukses, 1 series kosong/tak ada, 2 argumen kurang atau tak dikenal.
+4. Menjalankan harness parity 13 kasus: set 526 penuh, subset dengan komentar/blank/patch hilang, series kosong, series tak ada, `--donor`/`--target` hilang, opsi tak dikenal, default tanpa `--series`/`--out`, bentuk `--series=...`, donor/target relatif, target bukan git repo, dan CRLF di seri maupun di isi patch.
+5. Menyetel `tools/inventory.json` dengan `node tools/inventory.js --donor /home/fitra/inugram --target /home/fitra/BorneoGram --series series --out tools/inventory.json`.
+6. Menambah entri `tools/inventory.js` di daftar alat README dan catatan bahwa laporan adalah snapshot, bukan gate.
+
+### Verifikasi
+- `node tools/inventory.js --help` → exit 0, daftar opsi lengkap.
+- Harness parity 13/13: stdout, stderr, exit code dan JSON byte-identik dengan Python pada set 526, subset, CRLF, default, dan jalur relatif. Selisih stderr hanya nama program (`inventory.py` vs `inventory.js`) dan traceback Python untuk series tak ada (keduanya exit 1).
+- `cmp tools/inventory.json` dengan output Python pada input yang sama → byte-identical.
+- Ringkasan baru: 526 total, 304 apply, 222 fail, 90 external, 214 clean; per grup bugfix 201/310, debloat 24/39, feature 67/147, hooks 9/14, misc 3/16; 0 entri hilang; jumlah `by_group` = 526 total / 304 apply.
+- `node --check tools/inventory.js` bersih. BorneoGram tetap bersih (`git status --porcelain` kosong) setelah pengujian. Tidak ada patch atau donor yang diubah, tidak ada amend/rewrite, remote tidak berubah, dan `check_batch.js` tidak disentuh.
+
+### Catatan
+- Laporan masih berisi 222 fail dan 90 external. Jadi klaim "bebas konflik" tidak berlaku: banyak patch tidak menerapkan ke BorneoGram 13.5.0 atau menambahkan simbol Inugram. Itu kondisi donor/target, bukan kegagalan port.
+- `inventory.py` dipertahankan sebagai oracle parity sampai port JS dihapus; tidak ada permintaan menghapusnya di tugas ini.
+- Dua beda yang diakui dan tidak diperbaiki: untuk series tak ada, Python mencetak traceback sementara JS satu baris kesalahan (exit 1 keduanya); dan nama program di pesan usage mengikuti nama file, jadi `inventory.js` vs `inventory.py`.
