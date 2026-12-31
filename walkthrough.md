@@ -1070,3 +1070,24 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 - Patch 63 hanya mengubah label launcher. Notifikasi dan judul lain masih memakai `R.string.AppName`; tidak diubah karena itu masuk lewat `values/strings.xml` dan translasi lokal, yang di luar batas kartu ini.
 - Build Gradle/Android tidak dijalankan (lingkup preparasi patch); label hanya bisa dikonfirmasi dengan build di mesin berisi Android SDK.
 - Push masih terkekang kebijakan OMH seperti catatan `7d7e8d0`; commit dibuat lokal dan publikasi menunggu keputusan orang.
+
+
+## 2027-01-01 — fix nama image Docker di dokumen build universal
+
+### Tindakan
+
+1. Mengganti `bostongram-build` menjadi `borneogram-build` di `docs/build-universal.md` pada tiga baris: 92 (`docker build -t`), 94 (`docker run`), dan 110 (`docker run ... sh -c`). Tidak ada file lain yang memakai nama itu.
+2. Mencatat entri ini (append-only).
+
+### Verifikasi
+
+- `git grep -q "borneogram-build" docs/build-universal.md` → exit 0.
+- `git grep -i "bostongram"` (semua file ter-track) → tidak ada hasil (exit 1).
+- `git diff` → 3 baris berubah, hanya `docs/build-universal.md`.
+- `omh coding verify-task --board default --task-id t_07b57030` → PASSED, commit `98126c7a112f`.
+- Tidak ada build Gradle/Docker dijalankan; tidak ada hasil build yang diklaim.
+
+### Catatan
+
+- Nama image hanya ditampilkan di dokumen; Dockerfile tidak memakai nama image tersebut, sehingga tidak ada file Dockerfile yang perlu diubah. Patch, donor, dan remote tidak disentuh; tidak ada force push dan tidak ada amend.
+- Commit kartu ini: `98126c7` (hanya dokumen + entri walkthrough ini).
