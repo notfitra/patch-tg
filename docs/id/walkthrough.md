@@ -1141,3 +1141,10 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 - Tidak ada isi patch, donor, atau remote yang diubah; tidak ada force push, amend, atau rewrite commit.
 - Push masih terkekang kebijakan OMH seperti catatan `7d7e8d0`; commit dibuat lokal dan publikasi menunggu keputusan orang.
 - Angka "38/38" di PERFORMANCE.md dihapus karena tidak konsisten dengan 4+11+1; penggantinya hasil ukuran ulang, bukan perkiraan.
+
+### Tambahan — commit dan verify-task
+
+- Commit ini: `1dc4d45cd35237edbfa2460ce482a868ea997c52` ("docs: update README and patch docs with commit hashes").
+- `omh coding verify-task --board default --task-id t_7ecbf128` → PASSED untuk `1dc4d45cd35237edbfa2460ce482a868ea997c52`.
+- `git grep -q "63-app-name" README.md` → exit 0.
+- Entri ini ditambahkan di commit lanjutan supaya log tetap append-only; tanpa amend dan tanpa force push.
