@@ -15,6 +15,10 @@ Patch set and analysis for BorneoGram. Patch files here are prepared for review;
 
 All 77 patches across the three waves are prepared for review; on BorneoGram 13.5.0 (`6121048fa20114a8a44534ffad0758a5587be63d`) Wave A stacks `4/4` and Wave M `11/11`, while Wave BM is adapted patch-by-patch: `39/62` stack (23 conflict) and the rest are documented gaps (see [`walkthrough.md`](walkthrough.md) and [`patches/borneo/README.md`](patches/borneo/README.md)). Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
 
+## Applying the patches
+
+Check the batch first in a scratch copy — the target stays read-only — with `node tools/check_batch.js`, the primary tool:
+
 ```sh
 cd /path/to/patch-tg
 node tools/check_batch.js --target /path/to/BorneoGram --list waves/wave-a.txt
@@ -23,8 +27,6 @@ node tools/check_batch.js --target /path/to/BorneoGram --patch-dir patches/borne
 ```
 
 The Python tools are still in the tree and behave identically — `python3 tools/check_batch.py ...` prints the same summary, writes the same `batch-report.json`, and exits 0 without conflicts or 2 with them — so either interpreter can be used while the JS port is the primary one.
-
-## Applying the patches
 
 Prerequisites: a **clean BorneoGram 13.5.0** checkout (`6121048fa20114a8a44534ffad0758a5587be63d`, what `git log -1` should show), git, JDK 17 and the Android SDK. The patches carry exact context lines from it. 13.5.0 changed `MessageObject.isDocument()` to `getDocumentFast()` and renamed many generated `TLRPC.*` types to `TLGen_*` (e.g. `TLRPC.Dialog` → `TLGen_Dialog`), so patches written against 13.4.0–13.4.4 need the adapted copies in this tree; patches `12` and everything after it do not stack on 13.4.0–13.4.3, and the 13.4.4 revision of patch `12` is superseded here.
 
@@ -78,8 +80,37 @@ git clean -fd TMessagesProj/src
 Notes:
 
 - The settings screen is `BorneoSettingsActivity`; values are stored per account in the account's own preferences.
-- If an apply stops, the failing patch names the file and hunk. Compare the tree version: `git -C /path/to/BorneoGram log -1` should be `7606ec2c4 update to 13.4.4 (7407)`.
+- If an apply stops, the failing patch names the file and hunk. Compare the tree version: `git -C /path/to/BorneoGram log -1` should be `6121048fa update to 13.5.0 (7494)`.
 - `tools/check_batch.js` reproduces this stacking in a scratch copy without touching BorneoGram; see the commands above. The Python `tools/check_batch.py` is the retained equivalent with the same output and exit codes.
+
+## Committing
+
+Work in this repository; BorneoGram stays read-only. Run the batch check for the wave you touched (see "Applying the patches"), review the diff, then commit on `main` and publish it over the SSH remote (`git@github.com:notfitra/patch-tg.git`):
+
+```sh
+cd /path/to/patch-tg
+git status --short
+git diff --stat
+git add <changed files>
+git commit -m "patch-tg: <summary of the change>"
+git push origin main
+```
+
+Verify the push landed:
+
+```sh
+git status -sb        # expect: ## main...origin/main
+git log --oneline -1
+```
+
+Rules:
+
+- Never amend or rewrite a commit that is already on `origin/main`; make a new commit instead, and never force-push `main`.
+- Do not change `remote.origin.url` or add a remote — the existing SSH remote is the target.
+- No new dependencies: the tooling stays dependency-free Node.
+- Documentation work does not edit patch files, donor files, or `tools/inventory.json`.
+
+If `git push` stops at authentication, check the key with `ssh -T git@github.com`; do not change the repository URL to work around it.
 
 ## Repositories
 

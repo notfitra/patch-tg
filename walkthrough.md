@@ -909,3 +909,21 @@ Setelah `941f3c7` (donor 13.5.0 dan adaptasi patch yang terpengaruh), diukur ula
 - Gabungan 77 entri: `54/77`, 23 conflict, 36 depend (exit 2) — sebelumnya `52/77`/25.
 
 Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pembanding Python dan Node melaporkan angka yang sama persis.
+
+
+## 2027-01-01 — README apply dan commit instructions
+
+### Tindakan
+1. Memindahkan blok perintah `node tools/check_batch.js` ke bagian `## Applying the patches` dan menyebutnya alat utama; paragraf Python tetap sebagai retained equivalent.
+2. Memperbaiki catatan target di Notes apply: `git -C /path/to/BorneoGram log -1` harus `6121048fa update to 13.5.0 (7494)`, bukan `7606ec2c4 ... 13.4.4`.
+3. Menambah `## Committing`: cek batch, review diff, `git commit`, `git push origin main` lewat remote SSH, verifikasi `git status -sb`, serta aturan no-amend/no-rewrite/no-force-push. Tanpa ubah URL remote, tanpa dependency, tanpa mengubah patch/donor/`inventory.json`.
+
+### Verifikasi
+- `git grep -q "## Committing" README.md` → exit 0.
+- `node tools/check_batch.js --help` → exit 0.
+- `node tools/check_batch.js --target /home/fitra/BorneoGram --list waves/wave-a.txt` → `4/4 stacked, 0 conflict, 0 external refs, 0 depend on earlier patches`, exit 0.
+- `omh coding verify-task --board default --task-id t_de922aaa` → pass.
+- BorneoGram tetap bersih; tidak ada amend/rewrite, remote tidak diubah, tidak ada dependency baru.
+
+### Catatan
+- README masih mencatat gap terukur Wave BM `39/62` dengan 23 konflik di BorneoGram 13.5.0; itu kondisi target/adaptasi patch, bukan kegagalan dokumentasi.
