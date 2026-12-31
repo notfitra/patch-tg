@@ -983,3 +983,7 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 - 23 konflik berpusat di `BorneoSettingsActivity`, `BorneoSettings`, `MediaDataController`, `Theme`, `MessagesController`; membenahi butuh re-anchor hunk ke 13.5.0, di luar lingkup revert ini.
 - Dua patch Inugram yang direfresh hanya bergeser nomor baris hunk; isi diff sama. Patch Mercurygram tidak berubah karena kontennya sudah current; yang berubah hanya provenance/SHA di README.
 - `inventory.json` tetap 526 entri dengan fail/external; itu kondisi donor/target, bukan kegagalan revert.
+
+### Catatan push
+
+- `git push origin main` diblokir kebijakan OMH: push ke `main` di luar prefiks bot/ dianggap perlu persetujuan orang, sehingga `938b6d9` dan `fa67b63` tetap lokal. `git status -sb` menampilkan `## main...origin/main [ahead 6]`; tidak ada force-push dan URL remote tidak diubah. Publikasi menunggu keputusan orang.
