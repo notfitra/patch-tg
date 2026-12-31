@@ -1108,3 +1108,9 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 
 - Dokumen Indonesia di `docs/id/` adalah teks asli; dokumen Inggris di `docs/en/` adalah terjemahan. Identitas kode, nama patch, hash commit, perintah, dan jalur berkas tidak diterjemahkan.
 - Log walkthrough Inggris sengaja memuat hanya entri yang memang ditulis dalam bahasa Inggris; sisanya berbahasa Indonesia dan ada di `docs/id/walkthrough.md`. Keduanya tetap append-only.
+
+### Tambahan — commit dan verify-task
+
+- Commit dokumentasi: `94070c2ae442` ("patch-tg: split docs into English and Indonesian").
+- `omh coding verify-task --board default --task-id t_170a9300` → PASSED untuk `94070c2ae442`.
+- Entri ini ditambahkan di commit lanjutan supaya log tetap append-only; tanpa amend dan tanpa force push.

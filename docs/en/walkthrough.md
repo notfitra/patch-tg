@@ -69,3 +69,9 @@ This file is an append-only activity record for the patch preparation in this di
 
 - The Indonesian documents in `docs/id/` are the original texts; the English documents in `docs/en/` are translations. Code identifiers, patch names, commit hashes, commands, and file paths were not translated.
 - The English walkthrough intentionally covers only the entries originally written in English; the rest of the log is Indonesian and lives in `docs/id/walkthrough.md`. Both files stay append-only.
+
+### Addendum — commit and verify-task
+
+- Documentation split commit: `94070c2ae442` ("patch-tg: split docs into English and Indonesian").
+- `omh coding verify-task --board default --task-id t_170a9300` → PASSED for `94070c2ae442`.
+- This entry is appended in a follow-up commit so the log stays append-only; no amend and no force push were used.
