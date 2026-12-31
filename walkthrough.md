@@ -950,3 +950,36 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 - Laporan masih berisi 222 fail dan 90 external. Jadi klaim "bebas konflik" tidak berlaku: banyak patch tidak menerapkan ke BorneoGram 13.5.0 atau menambahkan simbol Inugram. Itu kondisi donor/target, bukan kegagalan port.
 - `inventory.py` dipertahankan sebagai oracle parity sampai port JS dihapus; tidak ada permintaan menghapusnya di tugas ini.
 - Dua beda yang diakui dan tidak diperbaiki: untuk series tak ada, Python mencetak traceback sementara JS satu baris kesalahan (exit 1 keduanya); dan nama program di pesan usage mengikuti nama file, jadi `inventory.js` vs `inventory.py`.
+
+
+## 2027-01-01 — revert port Node.js dan patch untuk donor terbaru (4a379d80 / 7d6969498 / dfb0c8f1e)
+
+### Tindakan
+
+1. `git rm tools/check_batch.js tools/inventory.js`. `tools/` sekarang hanya `check_batch.py`, `inventory.py`, `inventory.json`.
+2. Menyetel ulang `tools/inventory.json` dengan `python3 tools/inventory.py --donor /home/fitra/inugram --target /home/fitra/BorneoGram --series series --out tools/inventory.json`. Output: 526 total, 304 apply, 222 fail, 90 external, 214 clean; `git diff tools/inventory.json` kosong (file yang di-commit identik byte-per-byte dengan output Python). `inventory.py` tidak diubah dan tetap oracle.
+3. README: hapus entri `tools/inventory.js`/`tools/check_batch.js` dari daftar alat, ganti semua perintah `node tools/check_batch.js` menjadi `python3 tools/check_batch.py`, hapus frasa "while the JS port is the primary one", ubah aturan dependency menjadi "dependency-free Python (standard library only)", dan tambahkan snapshot 526 (304/222/90/214) plus perintah regenerasi dengan Python. `grep -i node README.md` sekarang kosong.
+4. Patch Inugram: salin `chat-hint-runnable-leak.patch` dan `article-sheet-observers-leak.patch` dari donor 4a379d80. Keempat patch Wave A sekarang byte-identik dengan donor (`cmp`); yang lama hanya beda nomor baris hunk, bukan isi tambah/hapus.
+5. Patch Mercurygram: verifikasi 11 patch content-identik dengan commit terkini di 7d6969498 — 2f24abf44, e73ab7323, cfc78a9c0, 3431ad067, d6a3ddb86, 6d5e252b4, bffc81c7c, 41ffa4b19, b63af3121, a35f58678, a8d172c05 — dengan normalisasi index hash, `@@` offset, dan footer patch. Tidak ada patch yang perlu diubah; README diperbarui ke HEAD dan SHA baru setelah rebase.
+6. Momogram: `dfb0c8f1e` hanya commit relicense — 55 file, semua baris tambah, 0 hapus (LICENSE/README + header lisensi 1 baris). Sepuluh commit yang menjadi sumber patch BM tetap ada dan tidak berubah, jadi tidak ada patch Borneo yang perlu diubah.
+7. Ukur ulang wave-bm di BorneoGram `6121048fa`: `39/62 stacked, 23 conflict, 0 external refs, 36 depend on earlier patches`, exit 2. Tambahkan bagian "Adaptation to BorneoGram 13.5.0" di `patches/borneo/README.md`: 13 patch diadaptasi (03, 05, 09, 10, 18, 19, 24, 25, 26, 37, 43, 45, 47), daftar 23 konflik, dan tegas bahwa ini gap dokumentasi, bukan clean bill of health.
+8. Commit baru `938b6d9` (tanpa amend, tanpa force-push); push ke `origin/main` (remote SSH yang sudah ada, URL tidak diubah).
+
+### Verifikasi
+
+- `test ! -e tools/check_batch.js` dan `test ! -e tools/inventory.js` → exit 0; `ls tools/*.js` → tidak ada.
+- `grep -i node README.md` → tidak ada hasil; `grep -rn -E "check_batch.js|inventory.js" --include=*.md .` (kecuali walkthrough) → hanya rujukan `tools/inventory.json` lama di `feature-client.md`/`plan.md` (baseline historis), tidak ada referensi JS.
+- `python3 tools/inventory.py ...` → 526/304/222/90/214; `git diff tools/inventory.json` kosong.
+- Wave A: `4/4 stacked, 0 conflict, 0 external refs, 0 depend on earlier patches`, exit 0 (setelah patch di-refresh).
+- Wave M: `11/11 stacked, 0 conflict, 0 external refs, 0 depend`, exit 0.
+- Wave BM: `39/62 stacked, 23 conflict, 0 external refs, 36 depend`, exit 2; daftar 23 patch konflik tetap ada.
+- 11/11 patch Mercurygram lolos pemeriksaan content-identik terhadap commit terkini.
+- `omh coding verify-task --board default --task-id t_399bc731` → `Verification PASSED ... commit=938b6d906d00`.
+- BorneoGram tetap bersih (`git status --porcelain` kosong); donor repos tetap bersih; `remote.origin.url` tidak diubah; tidak ada amend/force-push.
+
+### Catatan
+
+- Wave BM belum bersih: 23 konflik (16 WIP, 18/20/21/22/23/25/26/28/38/45/49/50/52/53/54/55/56/57/58/59/61/62). Jangan klaim bebas konflik. Inventory masih 222 fail/90 external; snapshot bukan gate.
+- 23 konflik berpusat di `BorneoSettingsActivity`, `BorneoSettings`, `MediaDataController`, `Theme`, `MessagesController`; membenahi butuh re-anchor hunk ke 13.5.0, di luar lingkup revert ini.
+- Dua patch Inugram yang direfresh hanya bergeser nomor baris hunk; isi diff sama. Patch Mercurygram tidak berubah karena kontennya sudah current; yang berubah hanya provenance/SHA di README.
+- `inventory.json` tetap 526 entri dengan fail/external; itu kondisi donor/target, bukan kegagalan revert.
