@@ -905,7 +905,7 @@ Setelah `941f3c7` (donor 13.5.0 dan adaptasi patch yang terpengaruh), diukur ula
 
 - Wave A: `4/4`, 0 conflict (exit 0).
 - Wave M: `11/11`, 0 conflict (exit 0).
-- Wave BM: `39/62`, 23 conflict, 36 depend (exit 2) — sebelumnya `37/62`/25 saat target 13.4.4.
+- Wave BM: `39/62`, 23 conflict, 36 depend (exit 2) — sebelum `941f3c7` ukurannya `37/62`/25; commit itu mencatat `40/62`/22, dan ukuran bersih di HEAD sekarang `39/62`/23.
 - Gabungan 77 entri: `54/77`, 23 conflict, 36 depend (exit 2) — sebelumnya `52/77`/25.
 
 Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pembanding Python dan Node melaporkan angka yang sama persis.
