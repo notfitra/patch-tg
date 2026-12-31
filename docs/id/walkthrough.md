@@ -1114,3 +1114,30 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 - Commit dokumentasi: `94070c2ae442` ("patch-tg: split docs into English and Indonesian").
 - `omh coding verify-task --board default --task-id t_170a9300` → PASSED untuk `94070c2ae442`.
 - Entri ini ditambahkan di commit lanjutan supaya log tetap append-only; tanpa amend dan tanpa force push.
+
+
+## 2027-01-01 — README dan dokumen patch diperbarui dengan commit hash
+
+### Tindakan
+
+1. `README.md`: "forty-seven" → "forty-eight" switch; menambah paragraf `63-app-name.patch` (`508f90aee340906a58c2f6489b9cdda13dfb5a47`, lima `android:label` di lima manifest) dan melengkapi paragraf `64-no-huawei.patch` (`e5b9def6cc7884c84f3e00e32d85b6ffea672e41`); menambahkan bagian "Documentation layout" dengan commit split dokumen `94070c2ae4427c58b89a4758519798d6531d5005` dan addendum walkthrough `109b1bc1c34e993e7f88b5210fbcb49546cce40b`, plus tabel hash kunci (target dan donor).
+2. `patches/inugram/README.md`: diterjemahkan penuh ke Inggris (header tabel, paragraf lima perbaikan leak, dll.) dan diisi hash penuh: donor HEAD `4a379d80cb78e65a090f17e041c540ffe8161b06`, `upstream-commit` `7606ec2c479e52973bb7f6bee76ce30dfa925370`, target `6121048fa20114a8a44534ffad0758a5587be63d`, plus commit refresh `45b2f27ad40dd3fa70a6919437d5ff039291ace2` dan `938b6d906d00239a23926c95d0f9fb790ce37098`.
+3. `patches/mercurygram/README.md`: diperbarui ke BorneoGram 13.5.0 (`6121048fa20114a8a44534ffad0758a5587be63d`), donor HEAD `7d69694983e53d8fff5ffc64556e3f523d830e43`, base `ac44f6f261e74c46f0775e87860fd06669e61b09`, dan tabel hash penuh untuk 11 commit donor; ditambah bagian "Full commit hashes".
+4. `patches/borneo/README.md`: menambahkan bagian "Patch commits and provenance" dengan hash commit patch 63/64, docs split, walkthrough, re-anchor `30cc8b46ab848a5411eeee0a0908375a85a6c8f8`, re-pin `941f3c7fb59f7a6ab33b0b3cc3954477da6ac4b7`, refresh `938b6d906d00239a23926c95d0f9fb790ce37098`, dan perkenalan #19 `a7595169b35137e643e9faa9b5d8333f717d2cf7`; ditambah tabel donor HEAD penuh (`4a379d80...`, `7d696949...`, `dfb0c8f1e58511ad99004eaeb5e43be7d7f26586`, `6121048fa...`). Memperbaiki "33 patches" → "34 patches" dan menyebut `63` serta `64`.
+5. `patches/borneo/PERFORMANCE.md`: menambahkan tabel "Commits" (`941f3c7fb59f7a6ab33b0b3cc3954477da6ac4b7` isi terkini, `a7595169b35137e643e9faa9b5d8333f717d2cf7` perkenalan, `b24adc9efa6705b76a6fde62078a43f14a036bad` rebase 13.4.1, donor `a22e41fe9cf5c06948f48f6eb18590df104e0f49` dan versi lama `fc6f8d4ee6a745e450ed7fff88a2f41a9157f4cf`); verifikasi diubah dari 13.4.0 ke 13.5.0 (`6121048fa20114a8a44534ffad0758a5587be63d`) dan angka stapling diperbaiki: `19/19` untuk 01–19, `16/16` dengan Wave A (4) + M (11) sebelum patch 19, `79/79` untuk stack penuh (sebelumnya klaim "38/38" yang tidak cocok dengan 4+11+1). Bagian Apply dijelaskan ulang: patch 19 ada di Wave BM, dan bila diterapkan di luar wave, setelah `11-hide-stories.patch`.
+
+### Verifikasi
+
+- `git grep -q "63-app-name" README.md` → exit 0.
+- `python3 tools/check_batch.py` di target bersih `6121048fa`: wave-a `4/4`, wave-m `11/11`, wave-bm `64/64` (0 conflict, 0 external refs, exit 0); daftar 63 patch tanpa 64 → `63/63`; `01`–`19` → `19/19`; Wave A+M+patch 19 → `16/16`; ketiga wave penuh → `79/79`.
+- Hitungan patch standalone: 34 lolos `apply --check`, 30 butuh patch sebelumnya (daftar 30 ada di `patches/borneo/README.md`); `19` termasuk yang lolos.
+- `tools/inventory.json` tetap 526 entri: 304 `ok`, 222 tidak `ok`, 90 external refs, 214 clean (sama dengan ringkasan README; tidak ada regenerasi).
+- Pemeriksaan trailing whitespace dan bahasa: tidak ada baris dengan spasi di akhir pada enam file yang diubah; `patches/inugram/README.md` tidak lagi memuat kata Indonesia ("berkas", "yang diubah", "dihancurkan"); file dokumen tetap dominasi bahasa Inggris/Indonesia sesuai lokasinya.
+- Tidak ada build Gradle/Android dijalankan; ini perubahan dokumen saja.
+- `git status --short` sebelum commit: enam file berubah (lima dokumen dan entri walkthrough ini).
+
+### Catatan
+
+- Tidak ada isi patch, donor, atau remote yang diubah; tidak ada force push, amend, atau rewrite commit.
+- Push masih terkekang kebijakan OMH seperti catatan `7d7e8d0`; commit dibuat lokal dan publikasi menunggu keputusan orang.
+- Angka "38/38" di PERFORMANCE.md dihapus karena tidak konsisten dengan 4+11+1; penggantinya hasil ukuran ulang, bukan perkiraan.

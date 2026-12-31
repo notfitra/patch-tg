@@ -4,6 +4,30 @@ Sixty-four patches: forty-eight switches under **Settings → BorneoGram**, per 
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
+## Patch commits and provenance
+
+The patch set is maintained in this repository. The commits that added or refreshed the patches, and the donor HEADs behind the Source column, are:
+
+| What | Commit |
+|---|---|
+| Patch 63 — app label | `508f90aee340906a58c2f6489b9cdda13dfb5a47` |
+| Patch 64 — no-Huawei build | `e5b9def6cc7884c84f3e00e32d85b6ffea672e41` |
+| Docs split (English/Indonesian) | `94070c2ae4427c58b89a4758519798d6531d5005` |
+| Walkthrough addendum | `109b1bc1c34e993e7f88b5210fbcb49546cce40b` |
+| Re-anchor Wave BM, clear 23 conflicts | `30cc8b46ab848a5411eeee0a0908375a85a6c8f8` |
+| Re-pin donors to 13.5.0 heads | `941f3c7fb59f7a6ab33b0b3cc3954477da6ac4b7` |
+| Refresh patches for current donor heads | `938b6d906d00239a23926c95d0f9fb790ce37098` |
+| Performance backport #19 introduced | `a7595169b35137e643e9faa9b5d8333f717d2cf7` |
+
+| Donor | HEAD |
+|---|---|
+| Inugram | `4a379d80cb78e65a090f17e041c540ffe8161b06` (`changelog and strings`) |
+| Mercurygram | `7d69694983e53d8fff5ffc64556e3f523d830e43` (`[MG] add Simplified Chinese translation`) |
+| Momogram | `dfb0c8f1e58511ad99004eaeb5e43be7d7f26586` (`misc: relicense`) |
+| BorneoGram target | `6121048fa20114a8a44534ffad0758a5587be63d` (`update to 13.5.0 (7494)`) |
+
+The short hashes in the Source column below link to the same donor commits; the tables above give the full hashes for the patch-set commits and donor heads. No patch content, donor or remote was changed by any of these commits.
+
 | # | Patch | Files | What it does |
 |---|---|---|---|
 | 01 | [`01-settings-prefs.patch`](01-settings-prefs.patch) | 1 new | `BorneoSettings`: twelve persisted booleans |
@@ -79,7 +103,7 @@ The series was written against 13.4.0. 13.5.0 changed `MessageObject.isDocument(
 
 Nineteen patches were re-anchored or rewritten in the follow-up pass: `16`, `18`, `25`, `26`, `28`, `38`, `45`, `49`, `50`, `52`–`59`, `61`, `62`. `20`–`23` need no edit: their conflicts were the shared `BorneoSettingsActivity` block that `18`/`25`/`26` no longer carry, and each of those patches still adds its own switch, case and settings key. The rewrites keep each patch's logic files and drop only the shared settings-screen block, so every switch is added by exactly one patch; the final stack has 48 settings, 48 IDs and 48 case handlers with no duplicate IDs. Patch `26` now only changes the three per-account call sites it owns (`keepDraftsLocal`, `splitStickerPermissions`, `disableAiSummary`) to `.get(currentAccount)`. Patch `50` keeps the `BorneoLinkPreview` helper, its UI row and its setting, and restores the `ChatActivity` suppression before `TLMethod_messages_getWebPagePreview` is created; the 13.4 `WebPageLoader`/`BotShareSheet` sites are obsolete because those classes no longer exist in 13.5.0.
 
-Measured on BorneoGram `6121048fa` with `python3 tools/check_batch.py --patch-dir patches/borneo --list waves/wave-bm.txt`: `63/63 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches`, exit 0. Wave A is `4/4` and Wave M `11/11` with 0 conflict. The first 62 patches still stack `62/62` with 0 conflict before `63` is added; `63` is one of the 33 patches that apply standalone. The full command output and the per-patch notes are in [`tools/wave-bm-report.txt`](../../tools/wave-bm-report.txt). `check_batch` is a textual stacking test, not a compiler; no Gradle/Android build was run for this card.
+Measured on BorneoGram `6121048fa` with `python3 tools/check_batch.py --patch-dir patches/borneo --list waves/wave-bm.txt`: `63/63 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches`, exit 0. Wave A is `4/4` and Wave M `11/11` with 0 conflict. The first 62 patches still stack `62/62` with 0 conflict before `63` is added; `63` and `64` are two of the 34 patches that apply standalone. The full command output and the per-patch notes are in [`tools/wave-bm-report.txt`](../../tools/wave-bm-report.txt). `check_batch` is a textual stacking test, not a compiler; no Gradle/Android build was run for this card.
 
 ## Switches and defaults
 
