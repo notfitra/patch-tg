@@ -1120,3 +1120,9 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 - Patch 64 hanya mematikan jalur build Huawei; build non-Huawei tidak diubah secara semantik. Tidak ada build Gradle/Android dijalankan di lingkungan ini (tidak ada JDK/Gradle/SDK), jadi "build non-Huawei tersedia" dibuktikan secara struktural: patch tidak menyentuh file non-Huawei dan task/include non-Huawei tetap ada. Build penuh tetap perlu mesin dengan Android SDK.
 - Modul Huawei masih ada di tree sebagai sumber, tapi tidak ter-include dan tidak dibangun Dockerfile. Bila Huawei perlu dibangun lagi, jangan terapkan 64 (atau revert-nya).
 - Push masih terkekang kebijakan OMH seperti catatan `7d7e8d0`; commit dibuat lokal dan publikasi menunggu keputusan orang.
+
+### Tambahan — commit dan verify-task
+
+- Commit kartu ini: `e5b9def6cc78` ("patch-tg: add 64-no-huawei patch that disables the Huawei build").
+- `omh coding verify-task --board default --task-id t_753cac5c` → PASSED, commit `e5b9def6cc78`.
+- `git status --short` setelah commit → kosong.
