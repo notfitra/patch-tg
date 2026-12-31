@@ -17,9 +17,10 @@ Lima perbaikan leak lain di Inugram (`chat-attach-alert-adapter-leak`, `chat-ava
 
 ## Provenance and compatibility
 
-- Source: `/home/fitra/inugram/patches/bugfix/`, donor HEAD `db745ba8`.
-- Inugram's `upstream-commit` is now `7606ec2c479e52973bb7f6bee76ce30dfa925370` (Telegram 13.4.4 / 7407) — the same commit as BorneoGram's HEAD, so the donor files are cut from the target tree.
-- Copies are byte-identical to the current donor files (`cmp` checked); `chat-hint-runnable-leak` was refreshed on 2026-12-06 after the donor regenerated it for 13.4.4 — only hunk line numbers moved.
+- Source: `/home/fitra/inugram/patches/bugfix/`, donor HEAD `4a379d80` (`changelog and strings`, 2026-12-20).
+- Inugram's `upstream-commit` is `7606ec2c479e52973bb7f6bee76ce30dfa925370` (Telegram 13.4.4 / 7407) — the base the donor patches were cut from. BorneoGram is 13.5.0 (`6121048fa`), so the four patches are adapted by context, not re-cut from the donor.
+- All four copies are byte-identical to the donor files at `4a379d80` (`cmp` checked). `chat-hint-runnable-leak` and `article-sheet-observers-leak` were refreshed on 2027-01-01 from the current donor; only hunk line numbers moved — the added/removed lines are unchanged.
+- On BorneoGram 13.5.0: `4/4 stacked, 0 conflict, 0 external refs, 0 depend on earlier patches` (`python3 tools/check_batch.py --patch-dir patches/inugram --list waves/wave-a.txt`).
 - `apply --check` proves textual applicability only. Compilation, runtime behavior, and absence of leaks are unverified; Android build and device/heap testing happen on the user's machine.
 
 ## Commands

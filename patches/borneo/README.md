@@ -71,6 +71,12 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 
 Verified against BorneoGram **13.4.4 (7407, `7606ec2c4`)**: `62/62 stacked, 0 conflict, 0 external refs`; with Wave A (4) and Wave M (11), **77/77 patches stack with 0 conflict**. 13.4.4 moved `MessageObject.isDocument()` to `getDocumentFast()`, so patch `12` was regenerated against it and no longer applies to 13.4.0–13.4.3. Fifty-three patches (`01`, `02`, `04`, `11`–`62`) cannot be checked standalone because they edit files created earlier in the series; they are verified by the sequential stack only.
 
+## Adaptation to BorneoGram 13.5.0 (`6121048fa`)
+
+The series was written against 13.4.0. 13.5.0 changed `MessageObject.isDocument()` to `getDocumentFast()` and renamed many generated `TLRPC.*` types to `TLGen_*`. Thirteen patches were adapted by 3-way merge against their 13.4.4 text: `03`, `05`, `09`, `10`, `18`, `19`, `24`, `25`, `26`, `37`, `43`, `45`, `47`. The rest keep their 13.4.4 line numbers.
+
+Measured on BorneoGram `6121048fa` with `python3 tools/check_batch.py --patch-dir patches/borneo --list waves/wave-bm.txt`: `39/62 stacked, 23 conflict, 0 external refs, 36 depend on earlier patches`. The 23 conflicts are in `BorneoSettingsActivity`, `BorneoSettings`, `MediaDataController`, `Theme` and `MessagesController`; patches `20`–`23`, `28`, `38` and `49`–`61` still carry 13.4.4 line numbers in the settings screen, and `16` is the out-of-scope WIP card. This is a documented gap, not a clean bill of health: Wave BM is not fully stackable until those hunks are re-anchored.
+
 ## Switches and defaults
 
 | Switch | Key | Default | Source |

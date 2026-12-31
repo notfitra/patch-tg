@@ -9,27 +9,25 @@ Patch set and analysis for BorneoGram. Patch files here are prepared for review;
 - [`patches/mercurygram/`](patches/mercurygram/) — Wave M: 11 Mercurygram commits that apply cleanly (stack 11/11), including one memory-leak commit that replaces five smaller Inugram leak fixes.
 - [`patches/borneo/`](patches/borneo/) — Wave BM: 62 patches adding the **BorneoGram** settings screen with forty-seven per-account switches, one performance backport, and two per-chat actions (stack 62/62).
 - [`waves/`](waves/) — batch manifests: which patches go together, in what order.
-- [`tools/inventory.js`](tools/inventory.js) — donor inventory in Node (`apply --check` + donor-only symbol scan); the primary tool.
-- [`tools/inventory.py`](tools/inventory.py) — the same inventory in Python, kept for reference until the JS port is removed.
-- [`tools/check_batch.js`](tools/check_batch.js) — batch conflict test in a scratch copy (Node, no dependencies; the primary tool). Target stays read-only.
-- [`tools/check_batch.py`](tools/check_batch.py) — the same test in Python, kept for reference until the JS port is removed.
+- [`tools/inventory.py`](tools/inventory.py) — donor inventory (`apply --check` + donor-only symbol scan); the primary tool.
+- [`tools/check_batch.py`](tools/check_batch.py) — batch conflict test in a scratch copy (Python standard library, no dependencies); the primary tool. Target stays read-only.
 
-The inventory is a snapshot, not a gate. Refresh it after a donor or target change with `node tools/inventory.js --donor /path/to/inugram --target /path/to/BorneoGram --series series --out tools/inventory.json`. An entry with `"ok": false` does not apply textually to the target, and an entry with non-empty `external_symbols` applies but adds Inugram-only symbols, so it can still fail to compile — both are gaps to triage, not a reason to distrust the other entries.
+The inventory is a snapshot, not a gate. The checked-in [`tools/inventory.json`](tools/inventory.json) is the 526-entry snapshot from Inugram `4a379d80` against BorneoGram `6121048fa`: 304 apply, 222 fail, 90 external, 214 clean. Regenerate it after a donor or target change with `python3 tools/inventory.py --donor /path/to/inugram --target /path/to/BorneoGram --series series --out tools/inventory.json`; its output must match the checked-in file byte for byte. An entry with `"ok": false` does not apply textually to the target, and an entry with non-empty `external_symbols` applies but adds Inugram-only symbols, so it can still fail to compile — both are gaps to triage, not a reason to distrust the other entries.
 
 All 77 patches across the three waves are prepared for review; on BorneoGram 13.5.0 (`6121048fa20114a8a44534ffad0758a5587be63d`) Wave A stacks `4/4` and Wave M `11/11`, while Wave BM is adapted patch-by-patch: `39/62` stack (23 conflict) and the rest are documented gaps (see [`walkthrough.md`](walkthrough.md) and [`patches/borneo/README.md`](patches/borneo/README.md)). Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
 
 ## Applying the patches
 
-Check the batch first in a scratch copy — the target stays read-only — with `node tools/check_batch.js`, the primary tool:
+Check the batch first in a scratch copy — the target stays read-only — with `python3 tools/check_batch.py`, the primary tool:
 
 ```sh
 cd /path/to/patch-tg
-node tools/check_batch.js --target /path/to/BorneoGram --list waves/wave-a.txt
-node tools/check_batch.js --target /path/to/BorneoGram --patch-dir patches/mercurygram --list waves/wave-m.txt
-node tools/check_batch.js --target /path/to/BorneoGram --patch-dir patches/borneo --list waves/wave-bm.txt
+python3 tools/check_batch.py --target /path/to/BorneoGram --list waves/wave-a.txt
+python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/mercurygram --list waves/wave-m.txt
+python3 tools/check_batch.py --target /path/to/BorneoGram --patch-dir patches/borneo --list waves/wave-bm.txt
 ```
 
-The Python tools are still in the tree and behave identically — `python3 tools/check_batch.py ...` prints the same summary, writes the same `batch-report.json`, and exits 0 without conflicts or 2 with them — so either interpreter can be used while the JS port is the primary one.
+The tool is pure Python standard library (no dependencies): it prints the same summary, writes the same `batch-report.json`, and exits 0 without conflicts or 2 with them. It never writes to the target; all stacking happens in a scratch copy.
 
 Prerequisites: a **clean BorneoGram 13.5.0** checkout (`6121048fa20114a8a44534ffad0758a5587be63d`, what `git log -1` should show), git, JDK 17 and the Android SDK. The patches carry exact context lines from it. 13.5.0 changed `MessageObject.isDocument()` to `getDocumentFast()` and renamed many generated `TLRPC.*` types to `TLGen_*` (e.g. `TLRPC.Dialog` → `TLGen_Dialog`), so patches written against 13.4.0–13.4.4 need the adapted copies in this tree; patches `12` and everything after it do not stack on 13.4.0–13.4.3, and the 13.4.4 revision of patch `12` is superseded here.
 
@@ -84,7 +82,7 @@ Notes:
 
 - The settings screen is `BorneoSettingsActivity`; values are stored per account in the account's own preferences.
 - If an apply stops, the failing patch names the file and hunk. Compare the tree version: `git -C /path/to/BorneoGram log -1` should be `6121048fa update to 13.5.0 (7494)`.
-- `tools/check_batch.js` reproduces this stacking in a scratch copy without touching BorneoGram; see the commands above. The Python `tools/check_batch.py` is the retained equivalent with the same output and exit codes.
+- `tools/check_batch.py` reproduces this stacking in a scratch copy without touching BorneoGram; see the commands above.
 
 ## Committing
 
@@ -110,8 +108,8 @@ Rules:
 
 - Never amend or rewrite a commit that is already on `origin/main`; make a new commit instead, and never force-push `main`.
 - Do not change `remote.origin.url` or add a remote — the existing SSH remote is the target.
-- No new dependencies: the tooling stays dependency-free Node.
-- Documentation work does not edit patch files, donor files, or `tools/inventory.json`.
+- No new dependencies: the tooling stays dependency-free Python (standard library only).
+- Documentation work does not edit patch files or donor files; `tools/inventory.json` is regenerated with `tools/inventory.py` only when the donor/target/series changes.
 
 If `git push` stops at authentication, check the key with `ssh -T git@github.com`; do not change the repository URL to work around it.
 

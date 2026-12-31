@@ -2,29 +2,29 @@
 
 Eleven Mercurygram commits that apply cleanly to BorneoGram 13.4.x and add no Mercurygram-only symbols. Packaged here for review; nothing has been applied to BorneoGram.
 
-Verified: `11/11 stacked, 0 conflict, 0 external refs` via `tools/check_batch.py --patch-dir patches/mercurygram --list waves/wave-m.txt`.
+Verified: `11/11 stacked, 0 conflict, 0 external refs` via `python3 tools/check_batch.py --patch-dir patches/mercurygram --list waves/wave-m.txt`.
 
-Mercurygram was rebased onto Telegram 13.4.3, so its local HEAD `2374ce85c` sits on `ac44f6f26` — one release behind BorneoGram's 13.4.4, which does not affect these patches. The 2026-12-05 rebase kept every commit this wave packages byte-identical in content. Every commit below still carries the same content as the copy packaged earlier from the pre-rebase history; only `832ce3da7` lost two `AND +uid` hunks that 13.4.x already contains upstream.
+Mercurygram was rebased onto Telegram 13.4.3, so its local HEAD `7d6969498` (`[MG] add Simplified Chinese translation`, 2026-12-25) sits on `ac44f6f26` — one release behind BorneoGram's 13.4.4, which does not affect these patches. The rebase rewrote commit SHAs; the eleven commits below are all present in the current `7d6969498` history under the new SHAs listed in the table. Each packaged patch is content-identical to its current commit (checked by diffing the commit with `README.md` excluded and ignoring index hashes, hunk offsets and the trailing patch footer); only `2f24abf44` (memory leaks) drops its `README.md` change and two `AND +uid` hunks that 13.4.x already contains upstream.
 
 ## Which commit each patch is
 
 | File | Commit | Subject |
 |---|---|---|
-| [`mg-memory-leaks.patch`](mg-memory-leaks.patch) | [`832ce3da7`](https://github.com/Mercurygram/Mercurygram/commit/832ce3da7) | fix upstream memory leaks (18 files; replaces five Inugram leak patches) |
-| [`mg-profile-id.patch`](mg-profile-id.patch) | [`618f4f497`](https://github.com/Mercurygram/Mercurygram/commit/618f4f497) | show user ID in Profile |
-| [`mg-profile-photos-all.patch`](mg-profile-photos-all.patch) | [`1817d4a9e`](https://github.com/Mercurygram/Mercurygram/commit/1817d4a9e) | load all profile photos, not just the first 80 |
-| [`mg-secret-delete-for-everyone.patch`](mg-secret-delete-for-everyone.patch) | [`931c06a7f`](https://github.com/Mercurygram/Mercurygram/commit/931c06a7f) | fix secret-chat delete-for-everyone not propagating |
-| [`mg-admin-menu-item.patch`](mg-admin-menu-item.patch) | [`79bf04f17`](https://github.com/Mercurygram/Mercurygram/commit/79bf04f17) | add administrators menu item in group/channel info |
-| [`mg-inline-code-copy.patch`](mg-inline-code-copy.patch) | [`d4b19e0cb`](https://github.com/Mercurygram/Mercurygram/commit/d4b19e0cb) | always allow copying inline `<code>` tap-to-copy |
-| [`mg-dice-cache-fix.patch`](mg-dice-cache-fix.patch) | [`5de7feced`](https://github.com/Mercurygram/Mercurygram/commit/5de7feced) | fix dice sticker cache restamping and cross-thread reads |
-| [`mg-hide-stories-non-contacts.patch`](mg-hide-stories-non-contacts.patch) | [`a97eca680`](https://github.com/Mercurygram/Mercurygram/commit/a97eca680) | allow hiding stories from non-contacts and non-joined |
-| [`mg-all-recent-stickers.patch`](mg-all-recent-stickers.patch) | [`4ae755578`](https://github.com/Mercurygram/Mercurygram/commit/4ae755578) | show all stored recent stickers in picker |
-| [`mg-geo-intent-share.patch`](mg-geo-intent-share.patch) | [`9843c49d7`](https://github.com/Mercurygram/Mercurygram/commit/9843c49d7) | support `geo:` intent sharing |
-| [`mg-proguard-theme-colors.patch`](mg-proguard-theme-colors.patch) | [`173ca8d46`](https://github.com/Mercurygram/Mercurygram/commit/173ca8d46) | fix theme colours not refreshing in release builds |
+| [`mg-memory-leaks.patch`](mg-memory-leaks.patch) | [`2f24abf44`](https://github.com/Mercurygram/Mercurygram/commit/2f24abf44) | fix upstream memory leaks (18 files; replaces five Inugram leak patches) |
+| [`mg-profile-id.patch`](mg-profile-id.patch) | [`e73ab7323`](https://github.com/Mercurygram/Mercurygram/commit/e73ab7323) | show user ID in Profile |
+| [`mg-profile-photos-all.patch`](mg-profile-photos-all.patch) | [`cfc78a9c0`](https://github.com/Mercurygram/Mercurygram/commit/cfc78a9c0) | load all profile photos, not just the first 80 |
+| [`mg-secret-delete-for-everyone.patch`](mg-secret-delete-for-everyone.patch) | [`3431ad067`](https://github.com/Mercurygram/Mercurygram/commit/3431ad067) | fix secret-chat delete-for-everyone not propagating |
+| [`mg-admin-menu-item.patch`](mg-admin-menu-item.patch) | [`d6a3ddb86`](https://github.com/Mercurygram/Mercurygram/commit/d6a3ddb86) | add administrators menu item in group/channel info |
+| [`mg-inline-code-copy.patch`](mg-inline-code-copy.patch) | [`6d5e252b4`](https://github.com/Mercurygram/Mercurygram/commit/6d5e252b4) | always allow copying inline `<code>` tap-to-copy |
+| [`mg-dice-cache-fix.patch`](mg-dice-cache-fix.patch) | [`bffc81c7c`](https://github.com/Mercurygram/Mercurygram/commit/bffc81c7c) | fix dice sticker cache restamping and cross-thread reads |
+| [`mg-hide-stories-non-contacts.patch`](mg-hide-stories-non-contacts.patch) | [`41ffa4b19`](https://github.com/Mercurygram/Mercurygram/commit/41ffa4b19) | allow hiding stories from non-contacts and non-joined |
+| [`mg-all-recent-stickers.patch`](mg-all-recent-stickers.patch) | [`b63af3121`](https://github.com/Mercurygram/Mercurygram/commit/b63af3121) | show all stored recent stickers in picker |
+| [`mg-geo-intent-share.patch`](mg-geo-intent-share.patch) | [`a35f58678`](https://github.com/Mercurygram/Mercurygram/commit/a35f58678) | support `geo:` intent sharing |
+| [`mg-proguard-theme-colors.patch`](mg-proguard-theme-colors.patch) | [`a8d172c05`](https://github.com/Mercurygram/Mercurygram/commit/a8d172c05) | fix theme colours not refreshing in release builds |
 
 ## mg-memory-leaks
 
-Donor commit `832ce3da7` touches 19 files; the packaging drops its `README.md` change, leaving 18 files and 175 added lines. What it fixes, and how it overlaps Wave A:
+Donor commit `2f24abf44` touches 19 files; the packaging drops its `README.md` change, leaving 18 files and 175 added lines. What it fixes, and how it overlaps Wave A:
 
 - `ChatAttachAlert`, `ChatAvatarContainer`, `LaunchActivity`, `PhotoViewer` (+`BlurredBackgroundDrawableViewFactory`) and `ReactionsEffectOverlay` are the same fixes Inugram carried, in some places written differently (`shutdownPaintView()` helper, `forget()` on the statics, `dismissByFragment()` wired from `BaseFragment`); those five Inugram patches were removed.
 - `ChatActivity` here fixes a different leak (the in-flight comments observer), so Inugram's `chat-hint-runnable-leak` stays in Wave A.
