@@ -89,9 +89,9 @@ cd /path/to/BorneoGram
 # Submodule wajib ada: tdlib, ffmpeg, libvpx, dav1d, dan included build media3.
 git submodule update --init --recursive --depth=1
 
-docker build -t bostongram-build .
+docker build -t borneogram-build .
 
-docker run --rm -v "$PWD":/home/source bostongram-build
+docker run --rm -v "$PWD":/home/source borneogram-build
 ```
 
 Setelah selesai, output di staging di dalam checkout:
@@ -107,7 +107,7 @@ TMessagesProj/build/outputs/mapping/...   # mapping untuk tiga modul
 Kalau Anda butuh APK regular lewat Docker tanpa mengubah Dockerfile, jalankan task yang sama di dalam image dan salin outputnya kembali:
 
 ```sh
-docker run --rm -v "$PWD":/home/source bostongram-build sh -c '
+docker run --rm -v "$PWD":/home/source borneogram-build sh -c '
   cp -R /home/source/. /home/gradle &&
   cd /home/gradle &&
   gradle --parallel :TMessagesProj_App:assembleAfatRelease --stacktrace &&
