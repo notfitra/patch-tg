@@ -2,10 +2,10 @@ Subject: [PATCH] BorneoGram: split the Stickers & GIFs restriction into four per
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
-index 7e4279d..1b18f96 100644
+index cb56f19c9..8f981bf60 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
-@@ -82,6 +82,9 @@ public class ChatObject {
+@@ -79,6 +79,9 @@ public class ChatObject {
      public static final int ACTION_SEND_REACTIONS = 26;
      public static final int ACTION_MANAGE_LINKED_CHATS = 27;
      public static final int ACTION_MANAGE_WELCOME = 28;
@@ -15,7 +15,7 @@ index 7e4279d..1b18f96 100644
  
      public final static int VIDEO_FRAME_NO_FRAME = 0;
      public final static int VIDEO_FRAME_REQUESTING = 1;
-@@ -1620,6 +1623,9 @@ public class ChatObject {
+@@ -1617,6 +1620,9 @@ public class ChatObject {
              case ACTION_SEND:
              case ACTION_SEND_MEDIA:
              case ACTION_SEND_STICKERS:
@@ -25,7 +25,7 @@ index 7e4279d..1b18f96 100644
              case ACTION_EMBED_LINKS:
              case ACTION_SEND_POLLS:
              case ACTION_VIEW:
-@@ -1672,6 +1678,12 @@ public class ChatObject {
+@@ -1669,6 +1675,12 @@ public class ChatObject {
                  return rights.send_media;
              case ACTION_SEND_STICKERS:
                  return rights.send_stickers;
@@ -38,39 +38,39 @@ index 7e4279d..1b18f96 100644
              case ACTION_EMBED_LINKS:
                  return rights.embed_links;
              case ACTION_SEND_POLLS:
-@@ -2158,6 +2170,27 @@ public class ChatObject {
+@@ -2155,6 +2167,27 @@ public class ChatObject {
          return canUserDoAction(chat, ACTION_MANAGE_CALLS);
      }
  
-+    public static boolean canSendGifs(TLRPC.Chat chat) {
++    public static boolean canSendGifs(TLGen_Chat chat) {
 +        if (isIgnoredChatRestrictionsForBoosters(chat)) {
 +            return true;
 +        }
 +        return canUserDoAction(chat, ACTION_SEND_GIFS);
 +    }
 +
-+    public static boolean canSendGames(TLRPC.Chat chat) {
++    public static boolean canSendGames(TLGen_Chat chat) {
 +        if (isIgnoredChatRestrictionsForBoosters(chat)) {
 +            return true;
 +        }
 +        return canUserDoAction(chat, ACTION_SEND_GAMES);
 +    }
 +
-+    public static boolean canSendInline(TLRPC.Chat chat) {
++    public static boolean canSendInline(TLGen_Chat chat) {
 +        if (isIgnoredChatRestrictionsForBoosters(chat)) {
 +            return true;
 +        }
 +        return canUserDoAction(chat, ACTION_SEND_INLINE);
 +    }
 +
-     public static boolean canSendStickers(TLRPC.Chat chat) {
+     public static boolean canSendStickers(TLGen_Chat chat) {
          if (isIgnoredChatRestrictionsForBoosters(chat)) {
              return true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 307353b..3e366fe 100644
+index 35f52052a..1ac15715d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2339,7 +2339,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2338,7 +2338,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      continue;
                  }
                  boolean mediaIsSticker = (msgObj.isSticker() || msgObj.isAnimatedSticker() || msgObj.isGif() || msgObj.isGame());
@@ -81,7 +81,7 @@ index 307353b..3e366fe 100644
                      if (sendResult == 0) {
                          sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_STICKERS) ? 4 : 1;
                      }
-@@ -3013,7 +3015,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -3012,7 +3014,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          boolean canSendMusic = ChatObject.canSendMusic(chat);
  
          boolean mediaIsSticker = (msgObj.isSticker() || msgObj.isAnimatedSticker() || msgObj.isGif() || msgObj.isGame());
@@ -92,7 +92,7 @@ index 307353b..3e366fe 100644
              return ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_STICKERS) ? 4 : 1;
          } else if (!canSendPhoto && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto && !msgObj.isVideo() && !mediaIsSticker) {
              return ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_PHOTO) ? 10 : 12;
-@@ -4848,7 +4852,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4840,7 +4844,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          newMsg = new TLRPC.TL_message();
                      }
                      if (DialogObject.isChatDialog(peer)) {
@@ -102,12 +102,12 @@ index 307353b..3e366fe 100644
                                  if (document.attributes.get(a) instanceof TLRPC.TL_documentAttributeAnimated) {
                                      document.attributes.remove(a);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
-index e8f98ee..7c5f752 100644
+index 693abe9f0..2b8c29c0e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
 @@ -498,7 +498,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
          if (!inlineMediaEnabled && foundContextBot != null && parentFragment != null) {
-             TLRPC.Chat chat = parentFragment.getCurrentChat();
+             TLGen_Chat chat = parentFragment.getCurrentChat();
              if (chat != null) {
 -                inlineMediaEnabled = ChatObject.canSendStickers(chat);
 +                inlineMediaEnabled = org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() ? ChatObject.canSendInline(chat) : ChatObject.canSendStickers(chat);
@@ -116,7 +116,7 @@ index e8f98ee..7c5f752 100644
                      notifyDataSetChanged();
 @@ -572,7 +572,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
              if (parentFragment != null) {
-                 TLRPC.Chat chat = parentFragment.getCurrentChat();
+                 TLGen_Chat chat = parentFragment.getCurrentChat();
                  if (chat != null) {
 -                    inlineMediaEnabled = ChatObject.canSendStickers(chat);
 +                    inlineMediaEnabled = org.telegram.utils.settings.BorneoSettings.splitStickerPermissions.get() ? ChatObject.canSendInline(chat) : ChatObject.canSendStickers(chat);
@@ -124,39 +124,221 @@ index e8f98ee..7c5f752 100644
                          notifyDataSetChanged();
                          delegate.needChangePanelVisibility(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
-index 366344e..234f653 100644
+index c3df4a55d..234f65386 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
-@@ -27,6 +27,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
-     private static final int ID_STRIP_TRACKING = 13;
+@@ -28,38 +28,6 @@ public class BorneoSettingsActivity extends UniversalFragment {
      private static final int ID_DISABLE_AI_EDITOR = 14;
      private static final int ID_DISABLE_AI_SUMMARY = 15;
-+    private static final int ID_SPLIT_STICKER_PERMS = 16;
+     private static final int ID_SPLIT_STICKER_PERMS = 16;
+-    private static final int ID_GROUP_THOUSANDS = 17;
+-    private static final int ID_HIDE_CHATLIST_FAB = 18;
+-    private static final int ID_HIDE_SIDE_BUTTONS = 19;
+-    private static final int ID_SHARE_WITHOUT_CAPTION = 20;
+-    private static final int ID_BAN_JOIN_REQUESTS = 21;
+-    private static final int ID_UNLOCK_ACCOUNTS = 22;
+-    private static final int ID_COPYPROFILENAME = 23;
+-    private static final int ID_SELECTALLDIALOGS = 24;
+-    private static final int ID_HASHTAGCHANNELTAB = 25;
+-    private static final int ID_KEEPPEERSEARCH = 26;
+-    private static final int ID_JOINREQUESTCOUNT = 27;
+-    private static final int ID_REPLYLONGPRESS = 28;
+-    private static final int ID_HQSTICKERS = 29;
+-    private static final int ID_USERDEEPLINK = 30;
+-    private static final int ID_SELECTFAILEDMESSAGES = 31;
+-    private static final int ID_SAVETODOWNLOADS = 32;
+-    private static final int ID_LOOPFOLDERS = 33;
+-    private static final int ID_SWITCHACCOUNTMENU = 34;
+-    private static final int ID_HIDEBOTTOMTABS = 35;
+-    private static final int ID_NOJOINDISCUSS = 36;
+-    private static final int ID_BLOCKWIDGETS = 37;
+-    private static final int ID_SYSTEMFONT = 38;
+-    private static final int ID_NOLINKPREVIEWS = 39;
+-    private static final int ID_LONGTAPMENTION = 40;
+-    private static final int ID_SHOWSECONDS = 41;
+-    private static final int ID_HIDESTICKERTIME = 42;
+-    private static final int ID_HIDENEWS = 43;
+-    private static final int ID_FORCENEWS = 44;
+-    private static final int ID_HIDEPHONE = 45;
+-    private static final int ID_HIDERATING = 46;
+-    private static final int ID_NOBLUR = 47;
+-    private static final int ID_PERACCOUNTTHEME = 48;
  
      @Override
      protected CharSequence getTitle() {
-@@ -50,6 +51,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
-                 .setChecked(BorneoSettings.disableAiEditor.get()));
-         items.add(UItem.asCheck(ID_DISABLE_AI_SUMMARY, "Disable AI summaries")
+@@ -68,7 +36,6 @@ public class BorneoSettingsActivity extends UniversalFragment {
+ 
+     @Override
+     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+-        items.add(UItem.asShadow("These switches apply to the account you are using."));
+         items.add(UItem.asHeader("Interface"));
+         items.add(UItem.asCheck(ID_HIDE_PREMIUM_PROMO, "Hide Premium promo")
+                 .setChecked(BorneoSettings.hidePremiumPromo.get()));
+@@ -78,18 +45,6 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideTranslateBar.get()));
+         items.add(UItem.asCheck(ID_HIDE_STORIES, "Hide stories")
+                 .setChecked(BorneoSettings.hideStories.get()));
+-        items.add(UItem.asCheck(ID_HIDEPHONE, "Hide phone numbers")
+-                .setChecked(BorneoSettings.hidePhoneNumber.get()));
+-        items.add(UItem.asCheck(ID_HIDERATING, "Hide profile rating")
+-                .setChecked(BorneoSettings.hideProfileRating.get()));
+-        items.add(UItem.asCheck(ID_NOBLUR, "No blur behind the profile photo")
+-                .setChecked(BorneoSettings.disableProfileBlur.get()));
+-        items.add(UItem.asCheck(ID_PERACCOUNTTHEME, "Theme and wallpaper per account")
+-                .setChecked(BorneoSettings.perAccountTheme.get()));
+-        items.add(UItem.asCheck(ID_HIDENEWS, "Hide News tab")
+-                .setChecked(BorneoSettings.hideNewsFeed.get()));
+-        items.add(UItem.asCheck(ID_FORCENEWS, "Show News anyway (experimental)")
+-                .setChecked(BorneoSettings.forceNewsFeed.get()));
+         items.add(UItem.asCheck(ID_DISABLE_MOTION_PHOTOS, "Disable motion photos")
+                 .setChecked(BorneoSettings.disableMotionPhotos.get()));
+         items.add(UItem.asCheck(ID_DISABLE_AI_EDITOR, "Disable AI text editor")
+@@ -98,18 +53,6 @@ public class BorneoSettingsActivity extends UniversalFragment {
                  .setChecked(BorneoSettings.disableAiSummary.get()));
-+        items.add(UItem.asCheck(ID_SPLIT_STICKER_PERMS, "Split sticker permissions")
-+                .setChecked(BorneoSettings.splitStickerPermissions.get()));
+         items.add(UItem.asCheck(ID_SPLIT_STICKER_PERMS, "Split sticker permissions")
+                 .setChecked(BorneoSettings.splitStickerPermissions.get()));
+-        items.add(UItem.asCheck(ID_GROUP_THOUSANDS, "Full numbers, no K/M")
+-                .setChecked(BorneoSettings.groupThousands.get()));
+-        items.add(UItem.asCheck(ID_HIDE_CHATLIST_FAB, "Hide chat-list button")
+-                .setChecked(BorneoSettings.hideChatListFab.get()));
+-        items.add(UItem.asCheck(ID_HIDE_SIDE_BUTTONS, "Hide message side buttons")
+-                .setChecked(BorneoSettings.hideMessageSideButtons.get()));
+-        items.add(UItem.asCheck(ID_SHARE_WITHOUT_CAPTION, "Share without caption")
+-                .setChecked(BorneoSettings.shareWithoutCaption.get()));
+-        items.add(UItem.asCheck(ID_BAN_JOIN_REQUESTS, "Ban from join requests")
+-                .setChecked(BorneoSettings.banFromJoinRequests.get()));
+-        items.add(UItem.asCheck(ID_UNLOCK_ACCOUNTS, "Allow eight accounts")
+-                .setChecked(BorneoSettings.unlockEightAccounts.get()));
          items.add(UItem.asShadow("Hides the Premium, Business and Gift rows; shows the message length above the input; keeps the translate bar out of view. Purchased features and chat-menu translation keep working."));
  
          items.add(UItem.asHeader("Privacy"));
-@@ -88,6 +91,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
-             case ID_STRIP_TRACKING: BorneoSettings.stripTrackingParams.toggle(); break;
+@@ -127,50 +70,6 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.stripTrackingParams.get()));
+         items.add(UItem.asShadow("Drafts stop syncing to other devices; t.me and tg:// links ask before opening; pages open in your browser instead of Telegram's Instant View. The Instant View button on a preview still works."));
+ 
+-        items.add(UItem.asHeader("Chats"));
+-        items.add(UItem.asCheck(ID_COPYPROFILENAME, "Copy name on long press")
+-                .setChecked(BorneoSettings.copyProfileName.get()));
+-        items.add(UItem.asCheck(ID_SELECTALLDIALOGS, "Select all chats")
+-                .setChecked(BorneoSettings.selectAllDialogs.get()));
+-        items.add(UItem.asCheck(ID_HASHTAGCHANNELTAB, "Hashtag search: channel tab first")
+-                .setChecked(BorneoSettings.hashtagChannelTab.get()));
+-        items.add(UItem.asCheck(ID_KEEPPEERSEARCH, "Keep filter when picking a contact")
+-                .setChecked(BorneoSettings.keepPeerSearch.get()));
+-        items.add(UItem.asCheck(ID_JOINREQUESTCOUNT, "Member count on join requests")
+-                .setChecked(BorneoSettings.joinRequestCount.get()));
+-        items.add(UItem.asCheck(ID_REPLYLONGPRESS, "Reply on long press in replies")
+-                .setChecked(BorneoSettings.replyLongPress.get()));
+-        items.add(UItem.asCheck(ID_HQSTICKERS, "High-quality sticker previews")
+-                .setChecked(BorneoSettings.hqStickers.get()));
+-        items.add(UItem.asCheck(ID_USERDEEPLINK, "Open tg:user links as profiles")
+-                .setChecked(BorneoSettings.userDeeplink.get()));
+-        items.add(UItem.asCheck(ID_SELECTFAILEDMESSAGES, "Select failed messages")
+-                .setChecked(BorneoSettings.selectFailedMessages.get()));
+-        items.add(UItem.asCheck(ID_SAVETODOWNLOADS, "Save to Downloads")
+-                .setChecked(BorneoSettings.saveToDownloads.get()));
+-        items.add(UItem.asCheck(ID_LOOPFOLDERS, "Loop folder swipe")
+-                .setChecked(BorneoSettings.loopFolders.get()));
+-        items.add(UItem.asCheck(ID_SWITCHACCOUNTMENU, "Switch account from chat menu")
+-                .setChecked(BorneoSettings.switchAccountMenu.get()));
+-        items.add(UItem.asCheck(ID_HIDEBOTTOMTABS, "Hide bottom tabs")
+-                .setChecked(BorneoSettings.hideBottomTabs.get()));
+-        items.add(UItem.asCheck(ID_NOJOINDISCUSS, "Post in discussion without joining")
+-                .setChecked(BorneoSettings.noJoinDiscuss.get()));
+-        items.add(UItem.asCheck(ID_BLOCKWIDGETS, "Block widget messages")
+-                .setChecked(BorneoSettings.blockWidgets.get()));
+-        items.add(UItem.asCheck(ID_SYSTEMFONT, "Use the system font")
+-                .setChecked(BorneoSettings.systemFont.get()));
+-        items.add(UItem.asCheck(ID_NOLINKPREVIEWS, "Never fetch link previews")
+-                .setChecked(BorneoSettings.disableLinkPreviews.get()));
+-        items.add(UItem.asCheck(ID_LONGTAPMENTION, "Edit a mention on long press")
+-                .setChecked(BorneoSettings.longTapMention.get()));
+-        items.add(UItem.asCheck(ID_SHOWSECONDS, "Show seconds in timestamps")
+-                .setChecked(BorneoSettings.showSeconds.get()));
+-        items.add(UItem.asCheck(ID_HIDESTICKERTIME, "Hide time on stickers")
+-                .setChecked(BorneoSettings.hideStickerTime.get()));
+-
+-        items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
+-
+         items.add(UItem.asHeader("Secret chats"));
+         items.add(UItem.asCheck(ID_PREFER_SECRET_CHATS, "Start new chats as secret")
+                 .setChecked(BorneoSettings.preferSecretChats.get()));
+@@ -186,18 +85,6 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_CHAR_COUNTER: BorneoSettings.showCharCounter.toggle(); break;
+             case ID_HIDE_TRANSLATE_BAR: BorneoSettings.hideTranslateBar.toggle(); break;
+             case ID_HIDE_STORIES: BorneoSettings.hideStories.toggle(); break;
+-            case ID_FORCENEWS:
+-                BorneoSettings.forceNewsFeed.toggle();
+-                org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
+-                break;
+-            case ID_HIDEPHONE: BorneoSettings.hidePhoneNumber.toggle(); break;
+-            case ID_HIDERATING: BorneoSettings.hideProfileRating.toggle(); break;
+-            case ID_NOBLUR: BorneoSettings.disableProfileBlur.toggle(); break;
+-            case ID_PERACCOUNTTHEME: BorneoSettings.perAccountTheme.toggle(); break;
+-            case ID_HIDENEWS:
+-                BorneoSettings.hideNewsFeed.toggle();
+-                org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
+-                break;
+             case ID_DISABLE_MOTION_PHOTOS: BorneoSettings.disableMotionPhotos.toggle(); break;
+             case ID_DISABLE_GLOBAL_SEARCH: BorneoSettings.disableGlobalSearch.toggle(); break;
+             case ID_DISABLE_PROXIMITY: BorneoSettings.disableProximitySensor.toggle(); break;
+@@ -205,51 +92,11 @@ public class BorneoSettingsActivity extends UniversalFragment {
              case ID_DISABLE_AI_EDITOR: BorneoSettings.disableAiEditor.toggle(); break;
              case ID_DISABLE_AI_SUMMARY: BorneoSettings.disableAiSummary.toggle(); break;
-+            case ID_SPLIT_STICKER_PERMS: BorneoSettings.splitStickerPermissions.toggle(); break;
+             case ID_SPLIT_STICKER_PERMS: BorneoSettings.splitStickerPermissions.toggle(); break;
+-            case ID_GROUP_THOUSANDS: BorneoSettings.groupThousands.toggle(); break;
+-            case ID_HIDE_CHATLIST_FAB: BorneoSettings.hideChatListFab.toggle(); break;
+-            case ID_HIDE_SIDE_BUTTONS: BorneoSettings.hideMessageSideButtons.toggle(); break;
+-            case ID_SHARE_WITHOUT_CAPTION: BorneoSettings.shareWithoutCaption.toggle(); break;
+-            case ID_BAN_JOIN_REQUESTS: BorneoSettings.banFromJoinRequests.toggle(); break;
+-            case ID_UNLOCK_ACCOUNTS: BorneoSettings.unlockEightAccounts.toggle(); break;
              case ID_KEEP_DRAFTS_LOCAL: BorneoSettings.keepDraftsLocal.toggle(); break;
              case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
              case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
+             case ID_PREFER_SECRET_CHATS: BorneoSettings.preferSecretChats.toggle(); break;
+             case ID_SECRET_CHAT_ACCESSIBILITY: BorneoSettings.secretChatAccessibility.toggle(); break;
+-            case ID_COPYPROFILENAME: BorneoSettings.copyProfileName.toggle(); break;
+-            case ID_SELECTALLDIALOGS: BorneoSettings.selectAllDialogs.toggle(); break;
+-            case ID_HASHTAGCHANNELTAB: BorneoSettings.hashtagChannelTab.toggle(); break;
+-            case ID_KEEPPEERSEARCH: BorneoSettings.keepPeerSearch.toggle(); break;
+-            case ID_JOINREQUESTCOUNT: BorneoSettings.joinRequestCount.toggle(); break;
+-            case ID_REPLYLONGPRESS: BorneoSettings.replyLongPress.toggle(); break;
+-            case ID_HQSTICKERS: BorneoSettings.hqStickers.toggle(); break;
+-            case ID_USERDEEPLINK: BorneoSettings.userDeeplink.toggle(); break;
+-            case ID_SELECTFAILEDMESSAGES: BorneoSettings.selectFailedMessages.toggle(); break;
+-            case ID_SAVETODOWNLOADS: BorneoSettings.saveToDownloads.toggle(); break;
+-            case ID_LOOPFOLDERS: BorneoSettings.loopFolders.toggle(); break;
+-            case ID_SWITCHACCOUNTMENU: BorneoSettings.switchAccountMenu.toggle(); break;
+-            case ID_HIDEBOTTOMTABS: BorneoSettings.hideBottomTabs.toggle(); break;
+-            case ID_NOJOINDISCUSS: BorneoSettings.noJoinDiscuss.toggle(); break;
+-            case ID_NOLINKPREVIEWS: BorneoSettings.disableLinkPreviews.toggle(); break;
+-            case ID_LONGTAPMENTION: BorneoSettings.longTapMention.toggle(); break;
+-            case ID_SHOWSECONDS: BorneoSettings.showSeconds.toggle(); break;
+-            case ID_HIDESTICKERTIME: BorneoSettings.hideStickerTime.toggle(); break;
+-            case ID_SYSTEMFONT:
+-                BorneoSettings.systemFont.toggle();
+-                org.telegram.messenger.AndroidUtilities.clearTypefaceCache();
+-                listView.adapter.update(true);
+-                android.app.Activity parent = getParentActivity();
+-                if (parent != null) {
+-                    parent.recreate();
+-                }
+-                return;
+-            case ID_BLOCKWIDGETS:
+-                BorneoSettings.blockWidgets.toggle();
+-                if (BorneoSettings.blockWidgets.get()) {
+-                    org.telegram.utils.twidget.WidgetMedia.onKillSwitch();
+-                }
+-                org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.widgetBlockingChanged);
+-                break;
+             default: return;
+         }
+         listView.adapter.update(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
-index b511a40..907147c 100644
+index ab820d0b3..d282cb348 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
-@@ -2430,6 +2430,9 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
+@@ -2431,6 +2431,9 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
                      } else {
                          int count = 0;
                          int totalCount = forum ? 16 : 15;
@@ -167,7 +349,7 @@ index b511a40..907147c 100644
                              if (!currentChat.default_banned_rights.send_plain) {
                                  count++;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
-index 9410019..934eec9 100644
+index 32fda99c5..a0c198d13 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
 @@ -174,6 +174,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
@@ -287,17 +469,260 @@ index 9410019..934eec9 100644
              position == sendMusicRow || position == sendRoundRow || position == sendVoiceRow || position == sendReactionsRow ||
              position == channelPostMessagesRow || position == channelEditMessagesRow || position == channelDeleteMessagesRow ||
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-index c57aeaa..d1adeee 100644
+index 38ad25704..d1adeee6b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-@@ -61,6 +61,10 @@ public final class BorneoSettings {
-     public static final BooleanSetting disableMotionPhotos =
-             BooleanSetting.of("borneo_disable_motion_photos", false);
+@@ -1,8 +1,8 @@
+ package org.telegram.utils.settings;
  
-+    /** Splits the group "Stickers & GIFs" restriction into stickers, GIFs, games and inline bots. */
+ /**
+- * BorneoGram feature switches, stored per account in that account's own
+- * preferences and exposed under Settings &rarr; BorneoGram.
++ * BorneoGram feature switches, stored in the same "mainconfig" preferences as
++ * every other shared setting and exposed under Settings &rarr; BorneoGram.
+  *
+  * <p>Defaults match upstream behaviour unless a switch is explicitly a
+  * BorneoGram improvement.
+@@ -10,210 +10,68 @@ package org.telegram.utils.settings;
+ public final class BorneoSettings {
+ 
+     /** Hides the Premium, Business and Gift rows in Settings, Profile and chat-list hints. */
+-    public static final org.telegram.utils.settings.BorneoSetting hidePremiumPromo =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hide_premium_promo", true);
++    public static final BooleanSetting hidePremiumPromo =
++            BooleanSetting.of("borneo_hide_premium_promo", true);
+ 
+     /** Shows the live message-length counter above the input field. */
+-    public static final org.telegram.utils.settings.BorneoSetting showCharCounter =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_char_counter", true);
++    public static final BooleanSetting showCharCounter =
++            BooleanSetting.of("borneo_char_counter", true);
+ 
+     /** Stops uploading drafts to the server; drafts stay on this device. */
+-    public static final org.telegram.utils.settings.BorneoSetting keepDraftsLocal =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_keep_drafts_local", false);
++    public static final BooleanSetting keepDraftsLocal =
++            BooleanSetting.of("borneo_keep_drafts_local", false);
+ 
+     /** Opens links in the browser instead of Telegram's server-rendered Instant View. */
+-    public static final org.telegram.utils.settings.BorneoSetting openLinksInBrowser =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_open_links_in_browser", false);
++    public static final BooleanSetting openLinksInBrowser =
++            BooleanSetting.of("borneo_open_links_in_browser", false);
+ 
+     /** Lets accessibility services read the message list of secret chats. */
+-    public static final org.telegram.utils.settings.BorneoSetting secretChatAccessibility =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_secret_chat_accessibility", false);
++    public static final BooleanSetting secretChatAccessibility =
++            BooleanSetting.of("borneo_secret_chat_accessibility", false);
+ 
+     /** Starts new conversations from the compose button as secret chats. */
+-    public static final org.telegram.utils.settings.BorneoSetting preferSecretChats =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_prefer_secret_chats", false);
++    public static final BooleanSetting preferSecretChats =
++            BooleanSetting.of("borneo_prefer_secret_chats", false);
+ 
+     /** Asks before opening t.me/tg:// links. */
+-    public static final org.telegram.utils.settings.BorneoSetting confirmInternalLinks =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_confirm_internal_links", false);
++    public static final BooleanSetting confirmInternalLinks =
++            BooleanSetting.of("borneo_confirm_internal_links", false);
+ 
+     /** Hides Telegram's AI text-editor entry points. */
+-    public static final org.telegram.utils.settings.BorneoSetting disableAiEditor =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_disable_ai_editor", false);
++    public static final BooleanSetting disableAiEditor =
++            BooleanSetting.of("borneo_disable_ai_editor", false);
+ 
+     /** Stops requesting AI summaries of messages and Instant View pages. */
+-    public static final org.telegram.utils.settings.BorneoSetting disableAiSummary =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_disable_ai_summary", false);
++    public static final BooleanSetting disableAiSummary =
++            BooleanSetting.of("borneo_disable_ai_summary", false);
+ 
+     /** Strips click-tracking query parameters from links on copy, paste, open and share. */
+-    public static final org.telegram.utils.settings.BorneoSetting stripTrackingParams =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_strip_tracking_params", false);
++    public static final BooleanSetting stripTrackingParams =
++            BooleanSetting.of("borneo_strip_tracking_params", false);
+ 
+     /** Never registers the proximity sensor for raise-to-ear and voice playback. */
+-    public static final org.telegram.utils.settings.BorneoSetting disableProximitySensor =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_disable_proximity_sensor", false);
++    public static final BooleanSetting disableProximitySensor =
++            BooleanSetting.of("borneo_disable_proximity_sensor", false);
+ 
+     /** Keeps search local: no public username/channel lookup on the server. */
+-    public static final org.telegram.utils.settings.BorneoSetting disableGlobalSearch =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_disable_global_search", false);
++    public static final BooleanSetting disableGlobalSearch =
++            BooleanSetting.of("borneo_disable_global_search", false);
+ 
+     /** Treats live photos as still images: no motion on send or render. */
+-    public static final org.telegram.utils.settings.BorneoSetting disableMotionPhotos =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_disable_motion_photos", false);
++    public static final BooleanSetting disableMotionPhotos =
++            BooleanSetting.of("borneo_disable_motion_photos", false);
+ 
+     /** Splits the group "Stickers & GIFs" restriction into stickers, GIFs, games and inline bots. */
+-    public static final org.telegram.utils.settings.BorneoSetting splitStickerPermissions =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_split_sticker_permissions", false);
+-
+-    /** Hides the round side buttons drawn over media messages (reply, share). */
+-    public static final org.telegram.utils.settings.BorneoSetting hideMessageSideButtons =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hide_message_side_buttons", false);
+-
+-    /** Allows up to eight accounts without Premium (the array size is compile-time). */
+-    public static final org.telegram.utils.settings.BorneoSetting unlockEightAccounts =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_unlock_eight_accounts", false);
+-
+-    /** Adds a "Send without caption" entry to the share sheet. */
+-    public static final org.telegram.utils.settings.BorneoSetting shareWithoutCaption =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_share_without_caption", false);
+-
+-    /** Adds a Ban button to the join-request list. */
+-    public static final org.telegram.utils.settings.BorneoSetting banFromJoinRequests =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_ban_from_join_requests", false);
+-
+-    /** Hides the floating compose button in the chat list. */
+-    public static final org.telegram.utils.settings.BorneoSetting hideChatListFab =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hide_chatlist_fab", false);
+-
+-    /** Shows counts in full with thousands separators instead of rounding to K/M. */
+-    public static final org.telegram.utils.settings.BorneoSetting groupThousands =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_group_thousands", false);
 +    public static final BooleanSetting splitStickerPermissions =
 +            BooleanSetting.of("borneo_split_sticker_permissions", false);
-+
+ 
      /** Hides the stories bar and the story ring throughout the app. */
-     public static final BooleanSetting hideStories =
-             BooleanSetting.of("borneo_hide_stories", false);
+-    public static final org.telegram.utils.settings.BorneoSetting hideStories =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hide_stories", false);
++    public static final BooleanSetting hideStories =
++            BooleanSetting.of("borneo_hide_stories", false);
+ 
+     /** Keeps the chat translate bar out of view; translation from the menu still works. */
+-    public static final org.telegram.utils.settings.BorneoSetting hideTranslateBar =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hide_translate_bar", false);
+-
+-
+-    /** Copies the display name when the name in a profile is long-pressed. */
+-    public static final org.telegram.utils.settings.BorneoSetting copyProfileName =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_copy_profile_name", true);
+-
+-    /** Adds "Select all" to the chat-list selection menu. */
+-    public static final org.telegram.utils.settings.BorneoSetting selectAllDialogs =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_select_all_dialogs", true);
+-
+-    /** Sends hashtag search straight to the channel's own results tab. */
+-    public static final org.telegram.utils.settings.BorneoSetting hashtagChannelTab =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hashtag_channel_tab", false);
+-
+-    /** Keeps the filter text when a contact is picked in the peer picker. */
+-    public static final org.telegram.utils.settings.BorneoSetting keepPeerSearch =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_keep_peer_search", true);
+-
+-    /** Shows the member count on the join-request sheet. */
+-    public static final org.telegram.utils.settings.BorneoSetting joinRequestCount =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_join_request_count", true);
+-
+-    /** Long-pressing a message inside the replies list replies to it. */
+-    public static final org.telegram.utils.settings.BorneoSetting replyLongPress =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_reply_long_press", true);
+-
+-    /** Previews stickers at full quality over Wi-Fi or when already cached. */
+-    public static final org.telegram.utils.settings.BorneoSetting hqStickers =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hq_stickers", true);
+-
+-    /** Opens tg:user links as profiles. */
+-    public static final org.telegram.utils.settings.BorneoSetting userDeeplink =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_user_deeplink", true);
+-
+-    /** Lets failed messages be selected, saved and deleted together. */
+-    public static final org.telegram.utils.settings.BorneoSetting selectFailedMessages =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_select_failed", true);
+-
+-
+-    /** Saves media to Downloads instead of Pictures, Movies and Music. */
+-    public static final org.telegram.utils.settings.BorneoSetting saveToDownloads =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_save_to_downloads", false);
+-
+-    /** Wraps the folder swipe around at the first and last folder. */
+-    public static final org.telegram.utils.settings.BorneoSetting loopFolders =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_loop_folders", false);
+-
+-    /** Lists other accounts in the chat-list menu. */
+-    public static final org.telegram.utils.settings.BorneoSetting switchAccountMenu =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_switch_account_menu", false);
+-
+-    /** Hides the bottom navigation bar on the main screen. */
+-    public static final org.telegram.utils.settings.BorneoSetting hideBottomTabs =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hide_bottom_tabs", false);
+-
+-    /** Lets you post in a group's discussion without joining the group. */
+-    public static final org.telegram.utils.settings.BorneoSetting noJoinDiscuss =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_no_join_discuss", false);
+-
+-
+-    /** Shows widget messages as a blocked notice instead of rendering them. */
+-    public static final org.telegram.utils.settings.BorneoSetting blockWidgets =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_block_widgets", false);
+-
+-
+-    /** Draws every label with the device's own typeface instead of the bundled fonts. */
+-    public static final org.telegram.utils.settings.BorneoSetting systemFont =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_system_font", false);
+-
+-
+-    /** Never asks the server for a link preview while composing. */
+-    public static final org.telegram.utils.settings.BorneoSetting disableLinkPreviews =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_disable_link_previews", false);
+-
+-
+-    /** Long-pressing a mention inserts it through a small editor. */
+-    public static final org.telegram.utils.settings.BorneoSetting longTapMention =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_long_tap_mention", false);
+-
+-
+-    /** Shows seconds in chat timestamps. */
+-    public static final org.telegram.utils.settings.BorneoSetting showSeconds =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_show_seconds", false);
+-
+-
+-    /** Keeps the timestamp off stickers. */
+-    public static final org.telegram.utils.settings.BorneoSetting hideStickerTime =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hide_sticker_time", false);
+-
+-
+-    /** Hides the News tab and everything it opens. */
+-    public static final org.telegram.utils.settings.BorneoSetting hideNewsFeed =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hide_news", false);
+-
+-
+-    /** Shows the News tab even when the server config does not offer it. Experimental. */
+-    public static final org.telegram.utils.settings.BorneoSetting forceNewsFeed =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_force_news", false);
+-
+-
+-    /** Keeps the phone number out of profiles. */
+-    public static final org.telegram.utils.settings.BorneoSetting hidePhoneNumber =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hide_phone", false);
+-
+-
+-    /** Hides the star rating next to the name in profiles. */
+-    public static final org.telegram.utils.settings.BorneoSetting hideProfileRating =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_hide_rating", false);
+-
+-
+-    /** Drops the blurred backdrop behind the profile photo. */
+-    public static final org.telegram.utils.settings.BorneoSetting disableProfileBlur =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_profile_no_blur", false);
+-
+-
+-    /** Lets each account keep the theme it picked instead of one theme for the app. */
+-    public static final org.telegram.utils.settings.BorneoSetting perAccountTheme =
+-            new org.telegram.utils.settings.BorneoSetting("borneo_per_account_theme", false);
++    public static final BooleanSetting hideTranslateBar =
++            BooleanSetting.of("borneo_hide_translate_bar", false);
+ 
+     private BorneoSettings() {
+     }

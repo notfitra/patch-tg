@@ -1,4 +1,4 @@
-From 1817d4a9e4b33a4b13c40cb043f406688e3ea007 Mon Sep 17 00:00:00 2001
+From cfc78a9c0bf1db538e74ac6694281f89e9b8fc32 Mon Sep 17 00:00:00 2001
 From: Timothy Redaelli <timothy@fsfe.org>
 Date: Tue, 30 Jun 2026 04:20:28 +0200
 Subject: [PATCH] [MG] load all profile photos, not just the first 80
@@ -27,10 +27,10 @@ helper so a transient error no longer wedges paging.
  1 file changed, 32 insertions(+), 3 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index ad8eae4a7..b6dcc5c71 100644
+index be55e7eaf..bee54a7e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -8751,6 +8751,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6612,6 +6612,10 @@ public class MessagesController extends BaseController implements NotificationCe
                              putUsers(res.users, false);
                              onLoaded(offset, count, res);
                          });
@@ -41,7 +41,7 @@ index ad8eae4a7..b6dcc5c71 100644
                      }
                  });
              } else {
-@@ -8785,13 +8789,23 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6646,13 +6650,23 @@ public class MessagesController extends BaseController implements NotificationCe
                              }
                              onLoaded(offset, count, res);
                          });
@@ -61,12 +61,12 @@ index ad8eae4a7..b6dcc5c71 100644
 +            lastLoadCount = -1;
 +        }
 +
-         private void onLoaded(int offset, int count, TLRPC.photos_Photos res) {
+         private void onLoaded(int offset, int count, TLGen_photos_Photos res) {
 -            boolean wasLoaded = loaded;
              loading = false;
              loaded = true;
              fromCache = false;
-@@ -8823,8 +8837,23 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6684,8 +6698,23 @@ public class MessagesController extends BaseController implements NotificationCe
              saveCache();
              getNotificationCenter().postNotificationName(NotificationCenter.dialogPhotosUpdate, this);
  

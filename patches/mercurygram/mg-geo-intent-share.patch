@@ -1,4 +1,4 @@
-From 9843c49d732f7307118b47fe2918adc230ec82a3 Mon Sep 17 00:00:00 2001
+From a35f586787109d860b8026ea49882d1717b8611e Mon Sep 17 00:00:00 2001
 From: Timothy Redaelli <timothy@fsfe.org>
 Date: Thu, 9 Apr 2026 20:49:05 +0200
 Subject: [PATCH] [TF] support geo: intent sharing
@@ -9,10 +9,10 @@ Subject: [PATCH] [TF] support geo: intent sharing
  2 files changed, 54 insertions(+), 4 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 55452d3d6..18494c083 100644
+index 35f52052a..37565a27c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -10742,6 +10742,27 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10747,6 +10747,27 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          return src;
      }
  
@@ -30,7 +30,7 @@ index 55452d3d6..18494c083 100644
 +            } else {
 +                sendingMedia = new TLRPC.TL_messageMediaGeo();
 +            }
-+            sendingMedia.geo = new TLRPC.TL_geoPoint();
++            sendingMedia.geo = new TLGen_GeoPoint_geoPoint();
 +            sendingMedia.geo.lat = location.getLatitude();
 +            sendingMedia.geo._long = location.getLongitude();
 +            accountInstance.getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of(sendingMedia, dialog_id, null, null, null, null, true, 0, 0));
@@ -41,10 +41,10 @@ index 55452d3d6..18494c083 100644
      public static void prepareSendingText(AccountInstance accountInstance, CharSequence text, long dialogId, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long effectId) {
          prepareSendingText(accountInstance, text, dialogId, 0, notify, scheduleDate, scheduleRepeatPeriod, effectId);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 952db6d15..66b0acda4 100644
+index 66b3935b1..a240ca193 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -38,6 +38,7 @@ import android.graphics.Bitmap;
+@@ -40,6 +40,7 @@ import android.graphics.Bitmap;
  import android.graphics.Canvas;
  import android.graphics.Color;
  import android.graphics.PixelFormat;
@@ -52,7 +52,7 @@ index 952db6d15..66b0acda4 100644
  import android.media.AudioManager;
  import android.net.Uri;
  import android.os.Build;
-@@ -278,6 +279,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -279,6 +280,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
      public ArrayList<INavigationLayout> sheetFragmentsStack = new ArrayList<>();
  
      private boolean finished;
@@ -61,7 +61,7 @@ index 952db6d15..66b0acda4 100644
      private String videoPath;
      private String voicePath;
      private CharSequence sendingText;
-@@ -1625,6 +1628,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1720,6 +1723,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
          videoPath = null;
          voicePath = null;
          sendingText = null;
@@ -69,7 +69,7 @@ index 952db6d15..66b0acda4 100644
          documentsPathsArray = null;
          documentsOriginalPathsArray = null;
          documentsMimeType = null;
-@@ -1701,10 +1705,30 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1796,10 +1800,30 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                          String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
  
                          if (!TextUtils.isEmpty(text)) {
@@ -102,7 +102,7 @@ index 952db6d15..66b0acda4 100644
                          } else if (!TextUtils.isEmpty(subject)) {
                              sendingText = subject;
                          }
-@@ -1785,7 +1809,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1880,7 +1904,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                      }
                                  }
                              }
@@ -111,7 +111,7 @@ index 952db6d15..66b0acda4 100644
                              error = true;
                          }
                      }
-@@ -3145,7 +3169,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -3264,7 +3288,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                      }
                  });
                  pushOpened = false;
@@ -120,7 +120,7 @@ index 952db6d15..66b0acda4 100644
                  if (!AndroidUtilities.isTablet()) {
                      NotificationCenter.getInstance(intentAccount[0]).postNotificationName(NotificationCenter.closeChats);
                  }
-@@ -6619,6 +6643,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -6751,6 +6775,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                      if (sendingText != null) {
                          sendShareText(accountInstance, dialogsFragment, sendingText, did, replyToMsg, topicId, notify, scheduleDate, scheduleRepeatPeriod);
                      }
@@ -130,8 +130,8 @@ index 952db6d15..66b0acda4 100644
 +                    }
                      if (contactsToSend != null && !contactsToSend.isEmpty()) {
                          for (int a = 0; a < contactsToSend.size(); a++) {
-                             TLRPC.User user = contactsToSend.get(a);
-@@ -6641,6 +6669,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+                             TLGen_User user = contactsToSend.get(a);
+@@ -6773,6 +6801,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
          videoPath = null;
          voicePath = null;
          sendingText = null;

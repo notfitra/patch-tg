@@ -2,10 +2,10 @@ Subject: [PATCH] BorneoGram: hide the premium/business/gifting upsell rows
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 07760d2..748a4b6 100644
+index 558399b8e..32f04cc46 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -5765,21 +5765,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5749,21 +5749,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      public boolean isPremiumRestoreHintVisible() {
@@ -31,10 +31,10 @@ index 07760d2..748a4b6 100644
                  if (UserConfig.getInstance(currentAccount).isPremium() ? !BuildVars.useInvoiceBilling() && MediaDataController.getInstance(currentAccount).getPremiumHintAnnualDiscount(true) != null : MediaDataController.getInstance(currentAccount).getPremiumHintAnnualDiscount(false) != null) {
                      isPremiumHintUpgrade = MessagesController.getInstance(currentAccount).pendingSuggestions.contains("PREMIUM_UPGRADE");
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index e8b0b92..4130147 100644
+index a39aab904..9d86de3ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -11041,7 +11041,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11417,7 +11417,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  devicesRow = rowCount++;
                  languageRow = rowCount++;
                  devicesSectionRow = rowCount++;
@@ -43,7 +43,7 @@ index e8b0b92..4130147 100644
                      premiumRow = rowCount++;
                  }
                  if (getMessagesController().starsPurchaseAvailable()) {
-@@ -11051,10 +11051,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11427,10 +11427,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (ApplicationLoader.isBetaBuild() || ApplicationLoader.isStandaloneBuild() || ApplicationLoader.isHuaweiStoreBuild() || (StarsController.getInstance(currentAccount, true).balanceAvailable() && (StarsController.getInstance(currentAccount, true).hasTransactions() || StarsController.getInstance(currentAccount, true).getBalance().positive()))) {
                      tonRow = rowCount++;
                  }
@@ -57,10 +57,10 @@ index e8b0b92..4130147 100644
                  }
                  if (premiumRow >= 0 || starsRow >= 0 || tonRow >= 0 || businessRow >= 0 || premiumGiftingRow >= 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 44191d7..993b042 100644
+index 9bd4995bf..9d1f5765b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -812,7 +812,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -828,7 +828,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              items.add(UItem.asShadow(null));
          }
  
@@ -69,16 +69,16 @@ index 44191d7..993b042 100644
              items.add(SettingCell.Factory.of(11, 0xFFB659FF, 0xFF617CFF, R.drawable.settings_premium, getString(R.string.TelegramPremium)));
          }
          if (getMessagesController().starsPurchaseAvailable()) {
-@@ -826,10 +826,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -842,10 +842,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              items.add(SettingCell.Factory.of(13, 0xFF1BA4ED, 0xFF1488E1, R.drawable.filled_gram_earnings, getString(R.string.GramEarnings), null, StarsIntroActivity.formatStarsAmount(tonBalance, 0.85f, ' ')));
          }
  
 -        if (!getMessagesController().premiumFeaturesBlocked()) {
-+        if (!getMessagesController().premiumFeaturesBlocked() && !org.telegram.utils.settings.BorneoSettings.hidePremiumPromo.get()) {
-             items.add(SettingCell.Factory.of(15, 0xFFF45255, 0xFFDF3955, R.drawable.settings_business, getString(R.string.TelegramBusiness)));
++if (!getMessagesController().premiumFeaturesBlocked() && !org.telegram.utils.settings.BorneoSettings.hidePremiumPromo.get()) {
+             items.add(SettingCell.Factory.of(15, 0xFFF45255, 0xFFDF3955, R.drawable.settings_dollar_circle, getString(R.string.TelegramBusiness)));
          }
 -        if (!getMessagesController().premiumPurchaseBlocked()) {
 +        if (!getMessagesController().premiumPurchaseBlocked() && !org.telegram.utils.settings.BorneoSettings.hidePremiumPromo.get()) {
-             items.add(SettingCell.Factory.of(16, 0xFFF38B31, 0xFFE26314, R.drawable.settings_gift, getString(R.string.SendAGift)));
-         }
-         if (items.get(items.size() - 1).viewType != UniversalAdapter.VIEW_TYPE_SHADOW)
+             if (getMessagesController().config.stargiftsMergedResaleEnabled.get()) {
+                 items.add(SettingCell.Factory.of(29, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_business, TextCell.applyNewSpan(getString(R.string.WalletOnchainGiftTitle))));
+             }

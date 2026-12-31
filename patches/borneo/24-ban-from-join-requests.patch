@@ -2,7 +2,7 @@ Subject: [PATCH] BorneoGram: add a Ban button to join requests
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/MemberRequestCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/MemberRequestCell.java
-index 3b5f83c..d382e95 100644
+index 4fa2ed53d..09b958917 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/MemberRequestCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/MemberRequestCell.java
 @@ -89,6 +89,29 @@ public class MemberRequestCell extends FrameLayout {
@@ -34,17 +34,17 @@ index 3b5f83c..d382e95 100644
 +        }
      }
  
-     public void setData(LongSparseArray<TLRPC.User> users, TLRPC.TL_chatInviteImporter importer, boolean isNeedDivider) {
+     public void setData(LongSparseArray<TLGen_User> users, TLGen_ChatInviteImporter importer, boolean isNeedDivider) {
 @@ -146,5 +169,7 @@ public class MemberRequestCell extends FrameLayout {
-         void onAddClicked(TLRPC.TL_chatInviteImporter importer);
+         void onAddClicked(TLGen_ChatInviteImporter importer);
  
-         void onDismissClicked(TLRPC.TL_chatInviteImporter importer);
+         void onDismissClicked(TLGen_ChatInviteImporter importer);
 +
-+        void onBanClicked(TLRPC.TL_chatInviteImporter importer);
++        void onBanClicked(TLGen_ChatInviteImporter importer);
      }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Delegates/MemberRequestsDelegate.java b/TMessagesProj/src/main/java/org/telegram/ui/Delegates/MemberRequestsDelegate.java
-index a5e7d87..48f56b9 100644
+index c446a418d..ebe70bba9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Delegates/MemberRequestsDelegate.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Delegates/MemberRequestsDelegate.java
 @@ -66,6 +66,7 @@ import org.telegram.ui.Components.AlertsCreator;
@@ -67,24 +67,25 @@ index a5e7d87..48f56b9 100644
      public void setAdapterItemsEnabled(boolean adapterItemsEnabled) {
          if (recyclerView != null) {
              int position = adapter.extraFirstHolders();
-@@ -468,10 +474,48 @@ public class MemberRequestsDelegate implements MemberRequestCell.OnClickListener
+@@ -468,11 +474,49 @@ public class MemberRequestsDelegate implements MemberRequestCell.OnClickListener
      }
  
-     private void hideChatJoinRequest(TLRPC.TL_chatInviteImporter importer, boolean isApproved) {
+     private void hideChatJoinRequest(TLGen_ChatInviteImporter importer, boolean isApproved) {
 +        hideChatJoinRequest(importer, isApproved, false);
 +    }
 +
-+    private void hideChatJoinRequest(TLRPC.TL_chatInviteImporter importer, boolean isApproved, final boolean ban) {
-         TLRPC.User user = users.get(importer.user_id);
++    private void hideChatJoinRequest(TLGen_ChatInviteImporter importer, boolean isApproved, final boolean ban) {
+         TLGen_User user = users.get(importer.user_id);
          if (user == null) {
              return;
          }
+-        TLMethod_messages_hideChatJoinRequest req = new TLMethod_messages_hideChatJoinRequest();
 +        final MessagesController messagesController = MessagesController.getInstance(currentAccount);
 +        if (ban) {
-+            TLRPC.TL_channels_editBanned req = new TLRPC.TL_channels_editBanned();
++            TLGen_TL_channels_editBanned req = new TLGen_TL_channels_editBanned();
 +            req.channel = messagesController.getInputChannel(chatId);
 +            req.participant = MessagesController.getInputPeer(user);
-+            req.banned_rights = new TLRPC.TL_chatBannedRights();
++            req.banned_rights = new TLGen_TL_chatBannedRights();
 +            req.banned_rights.view_messages = true;
 +            req.banned_rights.send_media = true;
 +            req.banned_rights.send_messages = true;
@@ -113,6 +114,7 @@ index a5e7d87..48f56b9 100644
 +            });
 +            return;
 +        }
-         TLRPC.TL_messages_hideChatJoinRequest req = new TLRPC.TL_messages_hideChatJoinRequest();
++        TLGen_TL_messages_hideChatJoinRequest req = new TLGen_TL_messages_hideChatJoinRequest();
          req.approved = isApproved;
          req.peer = MessagesController.getInstance(currentAccount).getInputPeer(-chatId);
+         req.user_id = MessagesController.getInstance(currentAccount).getInputUser(user);

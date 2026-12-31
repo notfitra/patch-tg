@@ -2,10 +2,10 @@ Subject: [PATCH] BorneoGram: keep the chat translate bar out of view
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java b/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
-index a7df15a..fb9c337 100644
+index bdb2586d1..2859eb9ac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
-@@ -216,6 +216,16 @@ public class TranslateController extends BaseController {
+@@ -223,6 +223,16 @@ public class TranslateController extends BaseController {
          return false;
      }
  
@@ -23,10 +23,10 @@ index a7df15a..fb9c337 100644
          if (!isDialogTranslatable(dialogId)) {
              return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 707e20c..2841712 100644
+index 0d708c5cf..ec7eaa635 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -11910,7 +11910,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12038,7 +12038,7 @@ public class ChatActivity extends BaseFragment implements
          if (translateItem == null) {
              return;
          }
@@ -35,11 +35,13 @@ index 707e20c..2841712 100644
      }
  
      private Animator infoTopViewAnimator;
-@@ -30608,7 +30608,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31109,7 +31109,9 @@ public class ChatActivity extends BaseFragment implements
          boolean showRestartTopic = !isInPreviewMode() && forumTopic != null && forumTopic.closed && !forumTopic.hidden && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic);
          boolean showTranslate = (
-             getUserConfig().isPremium() || currentChat != null && currentChat.autotranslation ?
+             getMessagesController().getTranslateController().hasDialogAccess(getDialogId()) ?
 -                getMessagesController().getTranslateController().isDialogTranslatable(getDialogId()) && !getMessagesController().getTranslateController().isTranslateDialogHidden(getDialogId()) :
++                getMessagesController().getTranslateController().isDialogTranslatable(getDialogId()) && !getMessagesController().getTranslateController().isTranslateBarHidden(getDialogId()) :
++            getUserConfig().isPremium() || currentChat != null && currentChat.autotranslation ?
 +                getMessagesController().getTranslateController().isDialogTranslatable(getDialogId()) && !getMessagesController().getTranslateController().isTranslateBarHidden(getDialogId()) :
                  !getMessagesController().premiumFeaturesBlocked() && preferences.getInt("dialog_show_translate_count" + did, 5) <= 0
          ) || DEBUG_TOP_PANELS;

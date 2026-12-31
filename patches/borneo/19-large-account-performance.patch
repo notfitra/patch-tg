@@ -2,10 +2,10 @@ Subject: [PATCH] BorneoGram: backport Mercurygram large-account performance fixe
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-index 2006a96..62a2073 100644
+index f4f2b85e5..29a5cd6b8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -218,6 +218,7 @@ public class FileLoadOperation {
+@@ -223,6 +223,7 @@ public class FileLoadOperation {
      private WebFile webFile;
      private volatile int state = stateIdle;
      private volatile boolean paused;
@@ -13,16 +13,16 @@ index 2006a96..62a2073 100644
      private long downloadedBytes;
      public long totalBytesCount;
      private long bytesCountPadding;
-@@ -1886,6 +1887,7 @@ public class FileLoadOperation {
+@@ -1971,6 +1972,7 @@ public class FileLoadOperation {
                      return false;
                  }
                  int currentBytesSize = bytes.limit();
 +                mgLastChunkAt = SystemClock.elapsedRealtime();
-                 if (isCdn) {
-                     long cdnCheckPart = requestInfo.offset / cdnChunkCheckSize;
-                     long fileOffset = cdnCheckPart * cdnChunkCheckSize;
+                 if (requestInfo.isCdn) {
+                     if (currentBytesSize > requestInfo.chunkSize) {
+                         onInvalidCdnResponse(requestInfo);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoaderPriorityQueue.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoaderPriorityQueue.java
-index 5d6c4e4..1662f57 100644
+index 5d6c4e48f..1662f5778 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoaderPriorityQueue.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoaderPriorityQueue.java
 @@ -23,6 +23,7 @@ public class FileLoaderPriorityQueue {
@@ -48,10 +48,10 @@ index 5d6c4e4..1662f57 100644
  
      public boolean remove(FileLoadOperation operation) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index def678e..2cdf3ef 100644
+index e16f62f0f..3e0a2c120 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -893,13 +893,29 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -902,13 +902,29 @@ public class MessagesController extends BaseController implements NotificationCe
      public void markAllTopicsAsRead(long did) {
          getMessagesStorage().loadTopics(did, topics -> {
              AndroidUtilities.runOnUIThread(() -> {
@@ -81,7 +81,7 @@ index def678e..2cdf3ef 100644
                  getMessagesStorage().getStorageQueue().postRunnable(() -> {
                      getMessagesStorage().resetAllUnreadCounters(false);
                      AndroidUtilities.runOnUIThread(() -> {
-@@ -5478,6 +5494,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5594,6 +5610,11 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void loadChannelAdmins(long chatId, boolean cache) {
@@ -93,7 +93,7 @@ index def678e..2cdf3ef 100644
          int loadTime = loadingChannelAdmins.get(chatId);
          if ((SystemClock.elapsedRealtime() / 1000) - loadTime < 60) {
              return;
-@@ -6289,7 +6310,15 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6405,7 +6426,15 @@ public class MessagesController extends BaseController implements NotificationCe
  
      public void didAddedNewTask(int minDate, long dialogId, SparseArray<ArrayList<Integer>> mids) {
          Utilities.stageQueue.postRunnable(() -> {
@@ -110,7 +110,7 @@ index def678e..2cdf3ef 100644
                  getNewDeleteTask(null, null);
              }
          });
-@@ -6299,8 +6328,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6415,8 +6444,11 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void getNewDeleteTask(LongSparseArray<ArrayList<Integer>> oldTask, LongSparseArray<ArrayList<Integer>> oldTaskMedia) {
@@ -123,16 +123,16 @@ index def678e..2cdf3ef 100644
              getMessagesStorage().getNewTask(oldTask, oldTaskMedia);
          });
      }
-@@ -9789,7 +9821,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -9913,7 +9945,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              if (!res.dialogs.isEmpty()) {
-                                 TLRPC.Dialog dialog = res.dialogs.get(0);
+                                 TLGen_Dialog dialog = res.dialogs.get(0);
  
 -                                if (dialog.top_message != 0) {
 +                                if (dialog.top_message != 0 && (chat == null || !ChatObject.isNotInChat(chat))) {
-                                     TLRPC.TL_messages_dialogs dialogs = new TLRPC.TL_messages_dialogs();
+                                     TLGen_messages_Dialogs_dialogs dialogs = new TLGen_messages_Dialogs_dialogs();
                                      dialogs.chats = res.chats;
                                      dialogs.users = res.users;
-@@ -14434,9 +14466,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14641,9 +14673,8 @@ public class MessagesController extends BaseController implements NotificationCe
              } else if (updateState == 1) {
                  long updatesStartWaitTime = updatesStartWaitTimeChannels.get(channelId);
                  if (updatesStartWaitTime != 0 && (anyProceed || Math.abs(System.currentTimeMillis() - updatesStartWaitTime) <= 1500)) {
@@ -145,10 +145,10 @@ index def678e..2cdf3ef 100644
                          updatesStartWaitTimeChannels.put(channelId, System.currentTimeMillis());
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 6e080ea..9d3fe73 100644
+index 09349a88f..b3dbf9b83 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -106,6 +106,10 @@ public class MessagesStorage extends BaseController {
+@@ -107,6 +107,10 @@ public class MessagesStorage extends BaseController {
      private int archiveUnreadCount;
      private volatile int pendingMainUnreadCount;
      private volatile int pendingArchiveUnreadCount;
@@ -159,16 +159,16 @@ index 6e080ea..9d3fe73 100644
      private boolean databaseCreated;
  
      private final CountDownLatch openSync = new CountDownLatch(1);
-@@ -3063,7 +3067,7 @@ public class MessagesStorage extends BaseController {
+@@ -3754,7 +3758,7 @@ public class MessagesStorage extends BaseController {
                  }
              }
              if (!chatsToLoad.isEmpty()) {
 -                getChatsInternal(TextUtils.join(",", chatsToLoad), chats);
 +                getChatsInternal(org.telegram.messenger.borneo.BorneoUnreadCounterChats.takeFromMemory(getMessagesController(), chatsToLoad, chats), chats);
                  for (int a = 0, N = chats.size(); a < N; a++) {
-                     TLRPC.Chat chat = chats.get(a);
+                     TLGen_Chat chat = chats.get(a);
                      if (!chatsToLoad.contains(chat.id)) {
-@@ -6387,6 +6391,15 @@ public class MessagesStorage extends BaseController {
+@@ -7126,6 +7130,15 @@ public class MessagesStorage extends BaseController {
                  }
                  long did = array.keyAt(a);
                  if (read) {
@@ -184,7 +184,7 @@ index 6e080ea..9d3fe73 100644
                      if (b == 0) {
                          dialogsWithUnread.remove(did);
                          /*if (BuildVars.DEBUG_VERSION) {
-@@ -10294,7 +10307,7 @@ public class MessagesStorage extends BaseController {
+@@ -11045,7 +11058,7 @@ public class MessagesStorage extends BaseController {
                  runnable.run();
              };
          } else {*/
@@ -193,7 +193,7 @@ index 6e080ea..9d3fe73 100644
          return () -> getMessagesController().processLoadedMessages(res, finalMessagesCount, dialogId, mergeDialogId, countQueryFinal, maxIdOverrideFinal, offset_date, true, classGuid, minUnreadIdFinal, lastMessageIdFinal, countUnreadFinal, maxUnreadDateFinal, load_type, isEndFinal, mode, threadMessageId, loadIndex, queryFromServerFinal, mentionsUnreadFinal, processMessages, isTopic, loaderLogger);
          //}
      }
-@@ -15088,14 +15102,19 @@ public class MessagesStorage extends BaseController {
+@@ -15837,14 +15850,19 @@ public class MessagesStorage extends BaseController {
                      state.step();
                      state.dispose();
                      state = null;
@@ -214,7 +214,7 @@ index 6e080ea..9d3fe73 100644
                  for (int a = 0; a < dialogsToUpdate.size(); a++) {
                      long did = dialogsToUpdate.keyAt(a);
                      Integer[] counts = dialogsToUpdate.valueAt(a);
-@@ -15110,11 +15129,15 @@ public class MessagesStorage extends BaseController {
+@@ -15859,11 +15877,15 @@ public class MessagesStorage extends BaseController {
                      cursor.dispose();
                      cursor = null;
  
@@ -232,7 +232,7 @@ index 6e080ea..9d3fe73 100644
                      state.bindLong(3, did);
                      state.step();
                      state.dispose();
-@@ -15142,6 +15165,7 @@ public class MessagesStorage extends BaseController {
+@@ -15891,6 +15913,7 @@ public class MessagesStorage extends BaseController {
                          int newUnreadCount = Math.max(0, old_unread_count - counts[0]);
                          int newUnreadMentionsCount = Math.max(0, old_mentions_count - counts[1]);
                          int newTotalCount = Math.max(0, old_total_count - counts[2]);
@@ -240,7 +240,7 @@ index 6e080ea..9d3fe73 100644
                          if (BuildVars.DEBUG_PRIVATE_VERSION && newUnreadMentionsCount > 0) {
                              FileLog.d("(markMessagesAsDeletedInternal) new unread mentions " + newUnreadMentionsCount + " for dialog_id=" + topicKey.dialogId + " topic_id=" + topicKey.topicId);
                          }
-@@ -15394,8 +15418,28 @@ public class MessagesStorage extends BaseController {
+@@ -16143,8 +16166,28 @@ public class MessagesStorage extends BaseController {
                  }
                  getMediaDataController().clearBotKeyboard(null, messages);
  
@@ -271,7 +271,7 @@ index 6e080ea..9d3fe73 100644
                  }
                  updateWidgets(dialogsIds);
  
-@@ -15433,8 +15477,23 @@ public class MessagesStorage extends BaseController {
+@@ -16182,8 +16225,23 @@ public class MessagesStorage extends BaseController {
          try {
              ArrayList<Long> dialogsToUpdate = new ArrayList<>();
              if (!messages.isEmpty()) {
@@ -296,7 +296,7 @@ index 6e080ea..9d3fe73 100644
                      state = database.executeFast("UPDATE dialogs SET (last_mid, last_mid_group) = (SELECT mid, group_id FROM messages_v2 WHERE uid = ? AND date = (SELECT MAX(date) FROM messages_v2 WHERE uid = ?)) WHERE did = ?");
                  } else {
                      if (originalDialogId == 0) {
-@@ -15445,8 +15504,6 @@ public class MessagesStorage extends BaseController {
+@@ -16194,8 +16252,6 @@ public class MessagesStorage extends BaseController {
                          }
                          cursor.dispose();
                          cursor = null;
@@ -305,7 +305,7 @@ index 6e080ea..9d3fe73 100644
                      }
                      state = database.executeFast("UPDATE dialogs SET (last_mid, last_mid_group) = (SELECT mid, group_id FROM messages_v2 WHERE uid = ? AND date = (SELECT MAX(date) FROM messages_v2 WHERE uid = ? AND date != 0)) WHERE did = ?");
                  }
-@@ -15473,6 +15530,10 @@ public class MessagesStorage extends BaseController {
+@@ -16222,6 +16278,10 @@ public class MessagesStorage extends BaseController {
                      }
                  }
              }
@@ -315,10 +315,10 @@ index 6e080ea..9d3fe73 100644
 +            }
              String ids = TextUtils.join(",", dialogsToUpdate);
  
-             TLRPC.messages_Dialogs dialogs = new TLRPC.TL_messages_dialogs();
+             TLGen_messages_Dialogs dialogs = new TLGen_messages_Dialogs_dialogs();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoDownloadStall.java b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoDownloadStall.java
 new file mode 100644
-index 0000000..ca94cfe
+index 000000000..ca94cfee4
 --- /dev/null
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoDownloadStall.java
 @@ -0,0 +1,93 @@
@@ -417,7 +417,7 @@ index 0000000..ca94cfe
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoUnreadCounterChats.java b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoUnreadCounterChats.java
 new file mode 100644
-index 0000000..eb9781b
+index 000000000..eb9781bd4
 --- /dev/null
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoUnreadCounterChats.java
 @@ -0,0 +1,42 @@
@@ -464,10 +464,10 @@ index 0000000..eb9781b
 +    }
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 07760d2..e09082d 100644
+index 558399b8e..6c5e7ddc5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3701,7 +3701,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3690,7 +3690,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          unreadOnlyFilter = getMessagesController().canFilterBeUnreadOnly(filter) ? filter : null;
                      }
                      final boolean unreadOnly = unreadOnlyFilter != null && getMessagesController().filterHidesRead(unreadOnlyFilter);
@@ -480,7 +480,7 @@ index 07760d2..e09082d 100644
                          if (dialogs.get(i).unread_mark || dialogs.get(i).unread_count > 0) {
                              hasUnread = true;
                          }
-@@ -3758,7 +3763,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3747,7 +3752,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                  BulletinFactory.createMuteBulletin(DialogsActivity.this, finalMuteAll, count, null).show();
                              })
                              .addIf(hasUnread, R.drawable.msg_markread, LocaleController.getString(R.string.MarkAllAsRead), () -> {
@@ -489,24 +489,24 @@ index 07760d2..e09082d 100644
                              })
                              .addIf(unreadOnlyFilter != null, unreadOnly ? R.drawable.msg_discussion : R.drawable.msg_markunread, LocaleController.getString(unreadOnly ? R.string.FilterShowAllChats : R.string.FilterShowUnread), () -> {
                                  getMessagesController().setFilterUnreadOnly(unreadOnlyFilter, !unreadOnly);
-@@ -9751,7 +9756,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9743,7 +9748,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          getMessagesController().markDialogAsUnread(did, null, 0);
      }
  
--    private void markDialogsAsRead(ArrayList<TLRPC.Dialog> dialogs) {
+-    private void markDialogsAsRead(ArrayList<TLGen_Dialog> dialogs) {
 +    // BorneoGram: what Telegram Desktop skips in "Mark all as read" when muted chats are not counted
-+    private boolean isMutedWithoutMentions(TLRPC.Dialog dialog) {
++    private boolean isMutedWithoutMentions(TLGen_Dialog dialog) {
 +        return dialog.unread_mentions_count == 0 && getMessagesController().isDialogMuted(dialog.id, 0);
 +    }
 +
-+    private void markDialogsAsRead(ArrayList<TLRPC.Dialog> dialogs, boolean skipMuted) {
++    private void markDialogsAsRead(ArrayList<TLGen_Dialog> dialogs, boolean skipMuted) {
          debugLastUpdateAction = 2;
          // a list hiding read dialogs empties: the rows go away from the frozen list (no animation), the read state lands later
          final boolean dropRows = pageHidesRead(viewPages[0]) && !dialogsListFrozen;
-@@ -9778,11 +9788,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9770,11 +9780,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          for (int i = 0; i < dialogs.size(); i++) {
              long did = dialogs.get(i).id;
-             TLRPC.Dialog dialog = dialogs.get(i);
+             TLGen_Dialog dialog = dialogs.get(i);
 +            if (skipMuted && isMutedWithoutMentions(dialog)) {
 +                continue;
 +            }

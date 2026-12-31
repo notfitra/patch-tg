@@ -2,7 +2,7 @@ Subject: [PATCH] BorneoGram: delete a sent message after the server accepts it
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index c137b9f6a..20e05c23e 100644
+index 35f52052a..73cc9afd7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -127,6 +127,7 @@ import java.util.concurrent.CountDownLatch;
@@ -13,7 +13,7 @@ index c137b9f6a..20e05c23e 100644
  import java.util.zip.ZipEntry;
  import java.util.zip.ZipInputStream;
  
-@@ -5359,6 +5360,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -5353,6 +5354,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  }
                  MessagesStorage.getInstance(currentAccount).putMessages(arr, false, true, false, 0, mode, threadMessageId);
                  MessagesController.getInstance(currentAccount).updateInterfaceWithMessages(peer, objArr, mode);
@@ -23,19 +23,19 @@ index c137b9f6a..20e05c23e 100644
                  if (scheduleDate == 0) {
                      NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.dialogsNeedReload);
                  }
-@@ -12408,6 +12412,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12395,6 +12399,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          public long dice_stake;
          public long ephemeralReceiverBotId;
-         public TL_iv.RichMessage richMessage;
+         public TLGen_RichMessage richMessage;
 +        public java.util.function.Consumer<ArrayList<MessageObject>> messageObjectsListener;
-         public ArrayList<TLRPC.InputUser> richMessageInputUsers;
+         public ArrayList<TLGen_InputUser> richMessageInputUsers;
  
-         public static SendMessageParams ofRichMessage(TL_iv.RichMessage richMessage, long peer, MessageObject replyToMsg, MessageObject replyToTopMsg, TLRPC.ReplyMarkup replyMarkup, HashMap<String, String> params, boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
+         public static SendMessageParams ofRichMessage(TLGen_RichMessage richMessage, long peer, MessageObject replyToMsg, MessageObject replyToTopMsg, TLRPC.ReplyMarkup replyMarkup, HashMap<String, String> params, boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 115a56b16..15f81a2a7 100644
+index 5b8f23ce4..cb8cc5833 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -825,6 +825,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -836,6 +836,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      private boolean allowAnimatedEmoji;
      private boolean allowStickers;
      private boolean allowGifs;
@@ -43,7 +43,7 @@ index 115a56b16..15f81a2a7 100644
  
      private int lastSizeChangeValue1;
      private boolean lastSizeChangeValue2;
-@@ -3962,6 +3963,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4257,6 +4258,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.messagePlayingProgressDidChanged);
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.featuredStickersDidLoad);
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.messageReceivedByServer2);
@@ -51,7 +51,7 @@ index 115a56b16..15f81a2a7 100644
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.sendingMessagesChanged);
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.audioRecordTooShort);
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.updateBotMenuButton);
-@@ -11130,6 +11132,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11704,6 +11706,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.messagePlayingProgressDidChanged);
              NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.featuredStickersDidLoad);
              NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.messageReceivedByServer2);
@@ -59,7 +59,7 @@ index 115a56b16..15f81a2a7 100644
              NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.sendingMessagesChanged);
              NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.audioRecordTooShort);
              NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.updateBotMenuButton);
-@@ -12367,6 +12370,15 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12971,6 +12974,15 @@ public class ChatActivityEnterView extends FrameLayout implements
                      setWebPage(null, true);
                      parentFragment.fallbackFieldPanel();
                  }
@@ -75,7 +75,7 @@ index 115a56b16..15f81a2a7 100644
                  SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
                  start = end + 1;
              } while (end != text.length());
-@@ -18376,6 +18388,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20083,6 +20095,12 @@ public class ChatActivityEnterView extends FrameLayout implements
              }
              long did = (Long) args[3];
              Integer newMsgId = (Integer) args[1];
@@ -86,9 +86,9 @@ index 115a56b16..15f81a2a7 100644
 +                accountInstance.getMessagesController().deleteMessages(ids, null, null, dialog_id, getThreadMessageId(), true, 0);
 +            }
              if (did == dialog_id && info != null && info.slowmode_seconds != 0 && !MessageObject.isEphemeralMessageId(newMsgId)) {
-                 TLRPC.Chat chat = accountInstance.getMessagesController().getChat(info.id);
+                 TLGen_Chat chat = accountInstance.getMessagesController().getChat(info.id);
                  if (chat != null && !ChatObject.hasAdminRights(chat) && !ChatObject.isIgnoredChatRestrictionsForBoosters(chat)) {
-@@ -18384,6 +18402,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20091,6 +20109,11 @@ public class ChatActivityEnterView extends FrameLayout implements
                      setSlowModeTimer(info.slowmode_next_send_date);
                  }
              }

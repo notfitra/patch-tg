@@ -13,7 +13,7 @@ Patch set and analysis for BorneoGram. Patch files here are prepared for review;
 - [`tools/check_batch.js`](tools/check_batch.js) — batch conflict test in a scratch copy (Node, no dependencies; the primary tool). Target stays read-only.
 - [`tools/check_batch.py`](tools/check_batch.py) — the same test in Python, kept for reference until the JS port is removed.
 
-All 77 patches across the three waves are prepared for review; on BorneoGram 13.5.0 (`6121048fa`) Wave A stacks `4/4` and Wave M `11/11`, while Wave BM is adapted patch-by-patch: `37/62` stack and the rest are documented gaps (see [`walkthrough.md`](walkthrough.md) and [`patches/borneo/README.md`](patches/borneo/README.md)). Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
+All 77 patches across the three waves are prepared for review; on BorneoGram 13.5.0 (`6121048fa20114a8a44534ffad0758a5587be63d`) Wave A stacks `4/4` and Wave M `11/11`, while Wave BM is adapted patch-by-patch: `37/62` stack and the rest are documented gaps (see [`walkthrough.md`](walkthrough.md) and [`patches/borneo/README.md`](patches/borneo/README.md)). Scope: patch preparation only — BorneoGram is kept read-only here, and the Android build, device tests, and heap profiling happen on your machine.
 
 ```sh
 cd /path/to/patch-tg
@@ -83,9 +83,9 @@ Notes:
 
 ## Repositories
 
-- [BorneoGram](https://github.com/notfitra/BorneoGram) — the base client these patches target (kept read-only here); current HEAD `7606ec2c4`, Telegram 13.4.4
-- [Mercurygram](https://github.com/Mercurygram/Mercurygram) — Wave M donor, rebased onto Telegram 13.4.3; local HEAD `2374ce85c` sits on `ac44f6f26`, one release behind BorneoGram, and its patches still stack
-- [Momogram](https://github.com/im030/Momogram) — idea donor for Waves BM 17 and 20–24; local HEAD `0e5480992`, still based on its own 13.2.2 fork
-- [Inugram](https://github.com/teidesu/inugram) — Wave A donor and patch-set reference; local HEAD `db745ba8`, `upstream-commit` = BorneoGram's `7606ec2c4` (13.4.4)
+- [BorneoGram](https://github.com/notfitra/BorneoGram) — the base client these patches target (kept read-only here); current HEAD `6121048fa20114a8a44534ffad0758a5587be63d`, Telegram 13.5.0 (7494)
+- [Mercurygram](https://github.com/Mercurygram/Mercurygram) — Wave M donor; local HEAD `7d6969498` (`[MG] add Simplified Chinese translation`), clean, and its 11 commits still stack 11/11
+- [Momogram](https://github.com/im030/Momogram) — idea donor for Waves BM 17 and 20–24; local HEAD `dfb0c8f1e` (`misc: relicense`), clean
+- [Inugram](https://github.com/teidesu/inugram) — Wave A donor and patch-set reference; local HEAD `4a379d80` (`changelog and strings`), clean; Wave A stacks 4/4 on 13.5.0
 - [Telegram X](https://github.com/TGX-Android/Telegram-X) — reference only (Kotlin/TDLib client; local HEAD `85316ba2`). Its per-account theme and wallpaper keying informed patches 61–62; no X code can be applied to BorneoGram
 - [patch-tg](https://github.com/notfitra/patch-tg) — this repository

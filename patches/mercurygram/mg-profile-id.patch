@@ -1,4 +1,4 @@
-From 618f4f497f1d822423093a9376f2e32d276d1470 Mon Sep 17 00:00:00 2001
+From e73ab7323713338ec5238a15520e375141ee44da Mon Sep 17 00:00:00 2001
 From: Timothy Redaelli <timothy@fsfe.org>
 Date: Thu, 9 Apr 2026 20:49:06 +0200
 Subject: [PATCH] [MG] show user ID in Profile
@@ -8,10 +8,10 @@ Subject: [PATCH] [MG] show user ID in Profile
  1 file changed, 37 insertions(+), 2 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 243c319a6..2262a68d6 100644
+index a39aab904..8be63b5ef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -673,6 +673,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -676,6 +676,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private int userInfoRow;
      private int channelInfoRow;
      private int usernameRow;
@@ -19,11 +19,11 @@ index 243c319a6..2262a68d6 100644
      private int notificationsDividerRow;
      private int notificationsRow;
      private int bizHoursRow;
-@@ -4312,7 +4313,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4424,7 +4425,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  return;
              }
              listView.stopScroll();
--            if (position == affiliateRow) {
+-            if (position >= agentProvidersStartRow && position < agentProvidersEndRow) {
 +            if (position == idRow && did != 0) {
 +                final long cdid = mgDialogIdForProfile();
 +                try {
@@ -35,11 +35,11 @@ index 243c319a6..2262a68d6 100644
 +                    FileLog.e(e);
 +                }
 +                return;
-+            } else if (position == affiliateRow) {
-                 TLRPC.User user = getMessagesController().getUser(userId);
-                 if (userInfo != null && userInfo.starref_program != null) {
-                     final long selfId = getUserConfig().getClientUserId();
-@@ -10910,6 +10922,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
++            } else if (position >= agentProvidersStartRow && position < agentProvidersEndRow) {
+                 final AgentController agentController = getMessagesController().getAgentController();
+                 final int index = position - agentProvidersStartRow;
+                 if (agentController.settings != null && index < agentController.settings.keys.size()) {
+@@ -11284,6 +11296,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          locationRow = -1;
          channelInfoRow = -1;
          usernameRow = -1;
@@ -47,7 +47,7 @@ index 243c319a6..2262a68d6 100644
          settingsTimerRow = -1;
          settingsKeyRow = -1;
          notificationsDividerRow = -1;
-@@ -11014,6 +11027,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11388,6 +11401,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  numberSectionRow = rowCount++;
                  numberRow = rowCount++;
                  setUsernameRow = rowCount++;
@@ -55,7 +55,7 @@ index 243c319a6..2262a68d6 100644
                  bioRow = rowCount++;
  
                  settingsSectionRow = rowCount++;
-@@ -11106,6 +11120,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11480,6 +11494,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (user != null && username != null) {
                      usernameRow = rowCount++;
                  }
@@ -63,7 +63,7 @@ index 243c319a6..2262a68d6 100644
                  if (userInfo != null) {
                      if (userInfo.birthday != null) {
                          birthdayRow = rowCount++;
-@@ -11235,6 +11250,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11621,6 +11636,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
              }
              usernameRow = rowCount++;
@@ -71,7 +71,7 @@ index 243c319a6..2262a68d6 100644
              if (actionsView == null) {
                  notificationsSimpleRow = rowCount++;
              }
-@@ -11270,6 +11286,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11656,6 +11672,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      usernameRow = rowCount++;
                  }
              }
@@ -79,7 +79,7 @@ index 243c319a6..2262a68d6 100644
              if (emptyRow < 0 && emptyRow2 < 0) {
                  if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
                      emptyRow2 = rowCount++;
-@@ -11647,6 +11664,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12033,6 +12050,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
      private MessagesController.PeerColor peerColor;
  
@@ -99,7 +99,7 @@ index 243c319a6..2262a68d6 100644
      private void updateProfileData(boolean reload) {
          if (avatarContainer == null || nameTextView == null || getParentActivity() == null) {
              return;
-@@ -13702,6 +13732,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14107,6 +14137,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          }
                          isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
                          detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), false);
@@ -109,9 +109,9 @@ index 243c319a6..2262a68d6 100644
 +                            detailCell.setTextAndValue(did + "", "ID", false);
 +                        }
                      } else if (position == noteRow) {
-                         final TLRPC.UserFull userInfo = getMessagesController().getUserFull(userId);
+                         final TLGen_UserFull userInfo = getMessagesController().getUserFull(userId);
                          if (userInfo == null) return;
-@@ -14550,7 +14585,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14977,7 +15012,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                      position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                  return VIEW_TYPE_HEADER;
