@@ -1154,7 +1154,7 @@ Perubahan angka ini dari adaptasi patch di [`941f3c7`](https://github.com/notfit
 
 ### Tindakan
 
-1. Setiap keterangan hash commit di 12 berkas *.md kini tautan ke commit yang benar: patch-set dan walkthrough → `github.com/notfitra/patch-tg/commit/...`, target BorneoGram → `github.com/notfitra/BorneoGram/commit/...`, donor Inugram → `github.com/teidesu/inugram/commit/...`, donor Mercurygram → `github.com/Mercurygram/Mercurygram/commit/...`, donor Momogram → `github.com/im030/Momogram/commit/...`, dan Telegram X → `github.com/TGX-Android/Telegram-X/commit/...`. Total 294 tautan commit baru (510 tautan commit di seluruh tree setelah perubahan).
+1. Setiap keterangan hash commit di 12 berkas *.md kini tautan ke commit yang benar: patch-set dan walkthrough → `github.com/notfitra/patch-tg/commit/...`, target BorneoGram → `github.com/notfitra/BorneoGram/commit/...`, donor Inugram → `github.com/teidesu/inugram/commit/...`, donor Mercurygram → `github.com/Mercurygram/Mercurygram/commit/...`, donor Momogram → `github.com/im030/Momogram/commit/...`, dan Telegram X → `github.com/TGX-Android/Telegram-X/commit/...`. Total 295 tautan commit baru (511 tautan commit di seluruh tree setelah perubahan).
 2. Memperbaiki empat tautan yang salah repo di `docs/en/feature-client.md` dan `docs/id/feature-client.md` (tabel "done"): [`d79a61003`](https://github.com/im030/Momogram/commit/d79a61003), [`0217a8a68`](https://github.com/im030/Momogram/commit/0217a8a68), [`d8de1e078`](https://github.com/im030/Momogram/commit/d8de1e078), dan [`582c27783`](https://github.com/im030/Momogram/commit/582c27783) menunjuk Mercurygram padahal commit-nya ada di Momogram; kini menunjuk `github.com/im030/Momogram/commit/...`.
 3. Menautkan dua commit Mercurygram yang tidak ada di clone lokal ([`2374ce85c`](https://github.com/Mercurygram/Mercurygram/commit/2374ce85c) dan [`1d552ad02`](https://github.com/Mercurygram/Mercurygram/commit/1d552ad02)) ke URL GitHub, karena keduanya ada di remote.
 4. Token yang bukan commit sengaja tidak ditegakkan: versi Android SDK/NDK (`12479018`, `15859902`), nama algoritma `ed25519`, ID task (`t_...`), checksum SHA-256 isi patch, dan hash blob patch (`d0af5a46...`, `c2afcb6a...`).
@@ -1162,10 +1162,18 @@ Perubahan angka ini dari adaptasi patch di [`941f3c7`](https://github.com/notfit
 ### Verifikasi
 
 - Done-when check: `git grep` untuk URL commit patch-63 di `README.md` → exit 0.
-- Pemeriksaan tautan commit: 510 tautan `/commit/<sha>` di semua *.md; semua SHA ada di repo sasaran (0 tautan rusak, 0 hash commit tanpa tautan).
+- Pemeriksaan tautan commit: 511 tautan `/commit/<sha>` di semua *.md; semua SHA ada di repo sasaran (0 tautan rusak, 0 hash commit tanpa tautan).
 - Perbandingan isi: setiap baris yang berubah berbeda hanya pada sintaksis tautan (dan backtick); tidak ada kata, angka, atau isi patch yang diubah. Hanya file *.md yang berubah; patch, donor, dan remote tidak disentuh.
 - Tidak ada build Gradle/Android dijalankan; ini perubahan dokumentasi.
 
 ### Catatan
 
 - Tanpa amend, tanpa force push, tanpa rewrite commit; entri ini ditambahkan di commit lanjutan supaya log append-only.
+
+
+### Tambahan — commit dan verify-task
+
+- Commit: [`05f58e3b2a59`](https://github.com/notfitra/patch-tg/commit/05f58e3b2a59) ("docs: link commit hashes in all markdown files").
+- `omh coding verify-task --board default --task-id t_f1deb70d` → PASSED untuk commit di atas.
+- Done-when check: `git grep` untuk URL commit patch-63 di `README.md` → exit 0.
+- Entri ini ditambahkan di commit lanjutan supaya log tetap append-only; tanpa amend dan tanpa force push.
