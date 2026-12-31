@@ -3,7 +3,7 @@ Subject: [PATCH] BorneoGram: one theme per account
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoThemeStore.java b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoThemeStore.java
 new file mode 100644
-index 000000000..0188ce0fb
+index 0000000..0188ce0
 --- /dev/null
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/borneo/BorneoThemeStore.java
 @@ -0,0 +1,45 @@
@@ -53,10 +53,10 @@ index 000000000..0188ce0fb
 +    }
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 43d062e3a..91f245ba9 100644
+index 4f999e0..d40e370 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -3842,6 +3842,13 @@ public class Theme {
+@@ -3850,6 +3850,13 @@ public class Theme {
              final ThemeInfo themeDarkBlue = themesDict.get("Dark Blue");
  
              String theme = preferences.getString("theme", null);
@@ -70,7 +70,7 @@ index 43d062e3a..91f245ba9 100644
              if ("Default".equals(theme)) {
                  applyingTheme = themesDict.get("Blue");
                  applyingTheme.currentAccentId = DEFALT_THEME_ACCENT_ID;
-@@ -3858,6 +3865,12 @@ public class Theme {
+@@ -3866,6 +3873,12 @@ public class Theme {
              }
  
              theme = preferences.getString("nighttheme", null);
@@ -83,7 +83,7 @@ index 43d062e3a..91f245ba9 100644
              if ("Default".equals(theme)) {
                  applyingTheme = themesDict.get("Blue");
                  applyingTheme.currentAccentId = DEFALT_THEME_ACCENT_ID;
-@@ -4153,6 +4166,9 @@ public class Theme {
+@@ -4161,6 +4174,9 @@ public class Theme {
          editor.putInt("autoNightLastSunCheckDay", autoNightLastSunCheckDay);
          if (currentNightTheme != null) {
              editor.putString("nighttheme", currentNightTheme.getKey());
@@ -93,7 +93,7 @@ index 43d062e3a..91f245ba9 100644
          } else {
              editor.remove("nighttheme");
          }
-@@ -5425,6 +5441,9 @@ public class Theme {
+@@ -5423,6 +5439,9 @@ public class Theme {
                      SharedPreferences preferences = MessagesController.getGlobalMainSettings();
                      SharedPreferences.Editor editor = preferences.edit();
                      editor.putString("theme", themeInfo.getKey());
@@ -103,7 +103,7 @@ index 43d062e3a..91f245ba9 100644
                      editor.apply();
                  }
                  String[] wallpaperLink = new String[1];
-@@ -5553,6 +5572,9 @@ public class Theme {
+@@ -5550,6 +5569,9 @@ public class Theme {
                      SharedPreferences preferences = MessagesController.getGlobalMainSettings();
                      SharedPreferences.Editor editor = preferences.edit();
                      editor.putString("theme", themeInfo.getKey());
@@ -114,7 +114,7 @@ index 43d062e3a..91f245ba9 100644
                  }
                  String[] wallpaperLink = new String[1];
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
-index f41456ffb..d3f5dd5da 100644
+index a7e9a03..6179299 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 @@ -59,6 +59,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
@@ -125,28 +125,28 @@ index f41456ffb..d3f5dd5da 100644
  
      @Override
      protected CharSequence getTitle() {
-@@ -83,6 +84,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+@@ -165,6 +166,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
                  .setChecked(BorneoSettings.hideProfileRating.get()));
          items.add(UItem.asCheck(ID_NOBLUR, "No blur behind the profile photo")
                  .setChecked(BorneoSettings.disableProfileBlur.get()));
-+        items.add(UItem.asCheck(ID_PERACCOUNTTHEME, "Different theme per account")
++        items.add(UItem.asCheck(ID_PERACCOUNTTHEME, "Theme and wallpaper per account")
 +                .setChecked(BorneoSettings.perAccountTheme.get()));
-         items.add(UItem.asCheck(ID_HIDENEWS, "Hide News tab")
-                 .setChecked(BorneoSettings.hideNewsFeed.get()));
-         items.add(UItem.asCheck(ID_FORCENEWS, "Show News anyway (experimental)")
-@@ -190,6 +193,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+         items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
+ 
+         items.add(UItem.asHeader("Secret chats"));
+@@ -225,6 +228,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
              case ID_HIDEPHONE: BorneoSettings.hidePhoneNumber.toggle(); break;
              case ID_HIDERATING: BorneoSettings.hideProfileRating.toggle(); break;
              case ID_NOBLUR: BorneoSettings.disableProfileBlur.toggle(); break;
 +            case ID_PERACCOUNTTHEME: BorneoSettings.perAccountTheme.toggle(); break;
-             case ID_HIDENEWS:
-                 BorneoSettings.hideNewsFeed.toggle();
-                 org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
+             default: return;
+         }
+         listView.adapter.update(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 51e93eda2..486632eb6 100644
+index 5c41341..9d0c74c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1238,6 +1238,17 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1237,6 +1237,17 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
          UserConfig.selectedAccount = account;
          UserConfig.getInstance(0).saveConfig(false);
  
@@ -165,17 +165,16 @@ index 51e93eda2..486632eb6 100644
          NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.activeAccountChanged, account);
          if (AndroidUtilities.isTablet()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-index 38c85d290..38ad25704 100644
+index 74d39c9..03aee2f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-@@ -210,6 +210,11 @@ public final class BorneoSettings {
-     public static final org.telegram.utils.settings.BorneoSetting disableProfileBlur =
-             new org.telegram.utils.settings.BorneoSetting("borneo_profile_no_blur", false);
+@@ -197,6 +197,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting disableProfileBlur =
+             BooleanSetting.of("borneo_profile_no_blur", false);
  
-+
-+    /** Lets each account keep the theme it picked instead of one theme for the app. */
-+    public static final org.telegram.utils.settings.BorneoSetting perAccountTheme =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_per_account_theme", false);
++    /** Theme and wallpaper per account */
++    public static final BooleanSetting perAccountTheme =
++            BooleanSetting.of("borneo_per_account_theme", false);
 +
      private BorneoSettings() {
      }

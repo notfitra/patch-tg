@@ -1,0 +1,70 @@
+Wave BM stacking report — BorneoGram 13.5.0
+===========================================
+
+Generated: 2027-01-01 (WIB)
+Target: /home/fitra/BorneoGram @ 6121048fa (13.5.0, "update to 13.5.0 (7494)")
+Donors: inugram 4a379d80, Momogram dfb0c8f1e, Mercurygram 7d6969498
+Command: python3 tools/check_batch.py --target /home/fitra/BorneoGram \
+           --patch-dir patches/borneo --list waves/wave-bm.txt --work /tmp/final-bm
+
+RESULT
+------
+62/62 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches
+exit 0
+
+Wave A (patches/inugram, waves/wave-a.txt):
+4/4 stacked, 0 conflict, 0 external refs, 0 depend on earlier patches
+exit 0
+
+Wave M (patches/mercurygram, waves/wave-m.txt):
+11/11 stacked, 0 conflict, 0 external refs, 0 depend on earlier patches
+exit 0
+
+The 23 conflicts from the 39/62 measurement are gone:
+16, 18, 20, 21, 22, 23, 25, 26, 28, 38, 45, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 61, 62.
+
+What changed in this pass (19 patch files rewritten)
+----------------------------------------------------
+16-disable-ai-features.patch        re-anchored hunks; AI editor guard uses the 13.5 BorneoSettings toggle
+18-split-sticker-permissions.patch  keeps ChatObject/SendMessagesHelper/MentionsAdapter; drops the shared
+                                   BorneoSettingsActivity block (7->3 hunks) and the duplicate settings block
+25-unlock-eight-accounts.patch     keeps ConnectionsManager/Defines/UserConfig/Logout/MainTabs/UserInfo and the
+                                   setting; drops the shared UI block (6-3) and duplicate settings block (2-1)
+26-per-account-settings.patch       per-account call sites for keepDraftsLocal/splitStickerPermissions/disableAiSummary
+                                   (.get(currentAccount)); the old UI/settings block is owned by the patches that add
+                                   each switch
+28-more-settings.patch              re-anchored settings-screen/settings hunks
+38-more-settings.patch              re-anchored settings-screen/settings hunks
+45-block-widgets.patch              keeps MessageObject/WidgetMedia logic; drops the shared UI block (5-3)
+49-system-font.patch                re-anchored Theme/BorneoSettingsActivity hunks
+50-no-link-previews.patch           keeps BorneoLinkPreview helper, UI row and setting; restores the ChatActivity
+                                   suppression before TLMethod_messages_getWebPagePreview is created. The 13.4
+                                   WebPageLoader/BotShareSheet sites are obsolete: those classes no longer exist in
+                                   13.5.0.
+52-long-tap-mention.patch           re-anchored hunks
+53-show-seconds.patch               re-anchored hunks
+54-hide-sticker-time.patch          re-anchored hunks
+55-hide-news-tab.patch              re-anchored hunks
+56-force-news-tab.patch             re-anchored hunks
+57-hide-phone-number.patch          re-anchored hunks
+58-hide-profile-rating.patch        re-anchored hunks
+59-no-profile-blur.patch            re-anchored hunks
+61-per-account-theme.patch          re-anchored Theme/BorneoSettingsActivity hunks
+62-per-account-wallpaper.patch      re-anchored Theme/LaunchActivity hunks (per-account wallpaper key is perAccountTheme)
+
+20-group-thousands, 21-hide-chatlist-fab, 22-hide-message-side-buttons and 23-share-without-caption are not
+modified: their conflicts were the shared settings-screen block that 18/25/26 no longer carry. Each of those
+patches still adds its own switch, case and settings key.
+
+How the stack was checked
+------------------------
+check_batch copies only the files the batch touches from the read-only target into a scratch directory and
+applies the patches in manifest order with git apply. It reports both standalone applicability and sequential
+stacking. The target repository was never written. The final stack contains all 48 BorneoSettings keys, 48
+BorneoSettingsActivity IDs and 48 case handlers, with no duplicate ID numbers.
+
+Limits
+------
+check_batch is a textual stacking test, not a compiler: no Gradle/Android build was run for this card (the
+repository scope is patch preparation). inventory.py was not changed and inventory.json was not regenerated.
+Donor working trees and the remote were not modified; no amend, no force-push, no patch deleted.

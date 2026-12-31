@@ -2,7 +2,7 @@ Subject: [PATCH] BorneoGram: hide the time on stickers
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
-index d7a86d0eb..1893253fe 100644
+index 44d929a..a275e8d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 @@ -53,6 +53,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
@@ -19,22 +19,22 @@ index d7a86d0eb..1893253fe 100644
                  .setChecked(BorneoSettings.showSeconds.get()));
 +        items.add(UItem.asCheck(ID_HIDESTICKERTIME, "Hide time on stickers")
 +                .setChecked(BorneoSettings.hideStickerTime.get()));
- 
          items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
  
-@@ -200,6 +203,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+         items.add(UItem.asHeader("Secret chats"));
+@@ -201,6 +204,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
              case ID_NOLINKPREVIEWS: BorneoSettings.disableLinkPreviews.toggle(); break;
              case ID_LONGTAPMENTION: BorneoSettings.longTapMention.toggle(); break;
              case ID_SHOWSECONDS: BorneoSettings.showSeconds.toggle(); break;
 +            case ID_HIDESTICKERTIME: BorneoSettings.hideStickerTime.toggle(); break;
-             case ID_SYSTEMFONT:
-                 BorneoSettings.systemFont.toggle();
-                 org.telegram.messenger.AndroidUtilities.clearTypefaceCache();
+             default: return;
+         }
+         listView.adapter.update(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index efe19c5bf..6618ddb6e 100644
+index 5259c56..0961f84 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -17689,7 +17689,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -18625,7 +18625,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if ((!autoPlayingMedia || !MediaController.getInstance().isPlayingMessageAndReadyToDraw(currentMessageObject) || isRoundVideo) && !transitionParams.animateBackgroundBoundsInner && !(currentMessageObject != null && currentMessageObject.preview)) {
              drawOverlays(canvas);
          }
@@ -44,17 +44,16 @@ index efe19c5bf..6618ddb6e 100644
          }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-index 2759f8c36..64bec9cac 100644
+index 87dd0bf..9af876f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-@@ -180,6 +180,11 @@ public final class BorneoSettings {
-     public static final org.telegram.utils.settings.BorneoSetting showSeconds =
-             new org.telegram.utils.settings.BorneoSetting("borneo_show_seconds", false);
+@@ -173,6 +173,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting showSeconds =
+             BooleanSetting.of("borneo_show_seconds", false);
  
-+
-+    /** Keeps the timestamp off stickers. */
-+    public static final org.telegram.utils.settings.BorneoSetting hideStickerTime =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_hide_sticker_time", false);
++    /** Hide time on stickers */
++    public static final BooleanSetting hideStickerTime =
++            BooleanSetting.of("borneo_hide_sticker_time", false);
 +
      private BorneoSettings() {
      }

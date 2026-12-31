@@ -2,7 +2,7 @@ Subject: [PATCH] BorneoGram: settings: five more switches
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
-index 95d9449f4..7f7966733 100644
+index 24bf597..f6f9174 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 @@ -43,6 +43,11 @@ public class BorneoSettingsActivity extends UniversalFragment {
@@ -17,7 +17,7 @@ index 95d9449f4..7f7966733 100644
  
      @Override
      protected CharSequence getTitle() {
-@@ -117,6 +122,17 @@ public class BorneoSettingsActivity extends UniversalFragment {
+@@ -116,6 +121,17 @@ public class BorneoSettingsActivity extends UniversalFragment {
                  .setChecked(BorneoSettings.userDeeplink.get()));
          items.add(UItem.asCheck(ID_SELECTFAILEDMESSAGES, "Select failed messages")
                  .setChecked(BorneoSettings.selectFailedMessages.get()));
@@ -36,33 +36,32 @@ index 95d9449f4..7f7966733 100644
  
          items.add(UItem.asHeader("Secret chats"));
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-index 509048392..77f2ba66b 100644
+index 5560131..177ce5c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-@@ -134,6 +134,27 @@ public final class BorneoSettings {
-     public static final org.telegram.utils.settings.BorneoSetting selectFailedMessages =
-             new org.telegram.utils.settings.BorneoSetting("borneo_select_failed", true);
+@@ -133,6 +133,26 @@ public final class BorneoSettings {
+     public static final BooleanSetting selectFailedMessages =
+             BooleanSetting.of("borneo_select_failed", true);
  
-+
 +    /** Saves media to Downloads instead of Pictures, Movies and Music. */
-+    public static final org.telegram.utils.settings.BorneoSetting saveToDownloads =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_save_to_downloads", false);
++    public static final BooleanSetting saveToDownloads =
++            BooleanSetting.of("borneo_save_to_downloads", false);
 +
 +    /** Wraps the folder swipe around at the first and last folder. */
-+    public static final org.telegram.utils.settings.BorneoSetting loopFolders =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_loop_folders", false);
++    public static final BooleanSetting loopFolders =
++            BooleanSetting.of("borneo_loop_folders", false);
 +
 +    /** Lists other accounts in the chat-list menu. */
-+    public static final org.telegram.utils.settings.BorneoSetting switchAccountMenu =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_switch_account_menu", false);
++    public static final BooleanSetting switchAccountMenu =
++            BooleanSetting.of("borneo_switch_account_menu", false);
 +
 +    /** Hides the bottom navigation bar on the main screen. */
-+    public static final org.telegram.utils.settings.BorneoSetting hideBottomTabs =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_hide_bottom_tabs", false);
++    public static final BooleanSetting hideBottomTabs =
++            BooleanSetting.of("borneo_hide_bottom_tabs", false);
 +
 +    /** Lets you post in a group's discussion without joining the group. */
-+    public static final org.telegram.utils.settings.BorneoSetting noJoinDiscuss =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_no_join_discuss", false);
++    public static final BooleanSetting noJoinDiscuss =
++            BooleanSetting.of("borneo_no_join_discuss", false);
 +
      private BorneoSettings() {
      }

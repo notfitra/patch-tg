@@ -2,10 +2,10 @@ Subject: [PATCH] BorneoGram: hide the News tab
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 414d86f29..2956125c0 100644
+index 3e0a2c1..d83ccf1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22021,6 +22021,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22249,6 +22249,9 @@ public class MessagesController extends BaseController implements NotificationCe
  
      /** The news_feed app config: the News main tab offered to this user (else Contacts, and the optional Calls tab, as before it). */
      public boolean newsFeedAllowed() {
@@ -16,7 +16,7 @@ index 414d86f29..2956125c0 100644
          if (v == null) return false;
          switch (v) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
-index 1893253fe..4dafd62ff 100644
+index a275e8d..e79480a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 @@ -54,6 +54,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
@@ -27,38 +27,34 @@ index 1893253fe..4dafd62ff 100644
  
      @Override
      protected CharSequence getTitle() {
-@@ -72,6 +73,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
-                 .setChecked(BorneoSettings.hideTranslateBar.get()));
-         items.add(UItem.asCheck(ID_HIDE_STORIES, "Hide stories")
-                 .setChecked(BorneoSettings.hideStories.get()));
+@@ -150,6 +151,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.showSeconds.get()));
+         items.add(UItem.asCheck(ID_HIDESTICKERTIME, "Hide time on stickers")
+                 .setChecked(BorneoSettings.hideStickerTime.get()));
 +        items.add(UItem.asCheck(ID_HIDENEWS, "Hide News tab")
 +                .setChecked(BorneoSettings.hideNewsFeed.get()));
-         items.add(UItem.asCheck(ID_DISABLE_MOTION_PHOTOS, "Disable motion photos")
-                 .setChecked(BorneoSettings.disableMotionPhotos.get()));
-         items.add(UItem.asCheck(ID_DISABLE_AI_EDITOR, "Disable AI text editor")
-@@ -168,6 +171,10 @@ public class BorneoSettingsActivity extends UniversalFragment {
-             case ID_CHAR_COUNTER: BorneoSettings.showCharCounter.toggle(); break;
-             case ID_HIDE_TRANSLATE_BAR: BorneoSettings.hideTranslateBar.toggle(); break;
-             case ID_HIDE_STORIES: BorneoSettings.hideStories.toggle(); break;
-+            case ID_HIDENEWS:
-+                BorneoSettings.hideNewsFeed.toggle();
-+                org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
-+                break;
-             case ID_DISABLE_MOTION_PHOTOS: BorneoSettings.disableMotionPhotos.toggle(); break;
-             case ID_DISABLE_GLOBAL_SEARCH: BorneoSettings.disableGlobalSearch.toggle(); break;
-             case ID_DISABLE_PROXIMITY: BorneoSettings.disableProximitySensor.toggle(); break;
+         items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
+ 
+         items.add(UItem.asHeader("Secret chats"));
+@@ -205,6 +208,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_LONGTAPMENTION: BorneoSettings.longTapMention.toggle(); break;
+             case ID_SHOWSECONDS: BorneoSettings.showSeconds.toggle(); break;
+             case ID_HIDESTICKERTIME: BorneoSettings.hideStickerTime.toggle(); break;
++            case ID_HIDENEWS: BorneoSettings.hideNewsFeed.toggle(); break;
+             default: return;
+         }
+         listView.adapter.update(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-index 64bec9cac..5c5e79f96 100644
+index 9af876f..35058d1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-@@ -185,6 +185,11 @@ public final class BorneoSettings {
-     public static final org.telegram.utils.settings.BorneoSetting hideStickerTime =
-             new org.telegram.utils.settings.BorneoSetting("borneo_hide_sticker_time", false);
+@@ -177,6 +177,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting hideStickerTime =
+             BooleanSetting.of("borneo_hide_sticker_time", false);
  
-+
-+    /** Hides the News tab and everything it opens. */
-+    public static final org.telegram.utils.settings.BorneoSetting hideNewsFeed =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_hide_news", false);
++    /** Hide News tab */
++    public static final BooleanSetting hideNewsFeed =
++            BooleanSetting.of("borneo_hide_news", false);
 +
      private BorneoSettings() {
      }

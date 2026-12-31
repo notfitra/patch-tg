@@ -2,10 +2,10 @@ Subject: [PATCH] BorneoGram: disable the AI text editor and AI summaries
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java b/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
-index fb9c337..590c96d 100644
+index 2859eb9ac..cf62fb1f3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
-@@ -137,6 +137,9 @@ public class TranslateController extends BaseController {
+@@ -144,6 +144,9 @@ public class TranslateController extends BaseController {
      }
  
      public static boolean isSummarizable(MessageObject messageObject) {
@@ -15,7 +15,7 @@ index fb9c337..590c96d 100644
          return (
              messageObject != null &&
              messageObject.messageOwner != null &&
-@@ -591,7 +594,7 @@ public class TranslateController extends BaseController {
+@@ -703,7 +706,7 @@ public class TranslateController extends BaseController {
  
          final long dialogId = messageObject.getDialogId();
  
@@ -24,7 +24,7 @@ index fb9c337..590c96d 100644
              final MessageObject finalMessageObject = messageObject;
              pushToSummarize(finalMessageObject, null, (text) -> {
                  finalMessageObject.messageOwner.summaryText = text;
-@@ -677,7 +680,7 @@ public class TranslateController extends BaseController {
+@@ -789,7 +792,7 @@ public class TranslateController extends BaseController {
                          }
                      });
                  }
@@ -34,7 +34,7 @@ index fb9c337..590c96d 100644
                      pushToSummarize(finalMessageObject, language, text -> {
                          finalMessageObject.messageOwner.translatedSummaryLanguage = text != null ? language : null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
-index de969ed..366344e 100644
+index de969edd8..366344ecf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 @@ -25,6 +25,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
@@ -67,7 +67,7 @@ index de969ed..366344e 100644
              case ID_CONFIRM_INTERNAL_LINKS: BorneoSettings.confirmInternalLinks.toggle(); break;
              case ID_OPEN_LINKS_IN_BROWSER: BorneoSettings.openLinksInBrowser.toggle(); break;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
-index 46f6f86..4eda77e 100644
+index 46f6f866b..4eda77e48 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
 @@ -529,7 +529,7 @@ public class CaptionPhotoViewer extends CaptionContainerView {
@@ -80,10 +80,10 @@ index 46f6f86..4eda77e 100644
          if (shownAiButton == show) return;
          if (show) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 3402c39..115a56b 100644
+index 97523cf3e..6907cb50c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7640,7 +7640,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8019,7 +8019,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
              });
              aiItem = true;
@@ -92,20 +92,20 @@ index 3402c39..115a56b 100644
              options.add(0, menuAiIcon(), getString(R.string.AIRewriteWithAI), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
                  if (messageSendPreview != null) {
                      messageSendPreview.dismiss(false);
-@@ -8801,7 +8801,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9188,7 +9188,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
--        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()); // [DICTATION] the styles island replaces it
-+        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) && !org.telegram.utils.settings.BorneoSettings.disableAiEditor.get(); // [DICTATION] the styles island replaces it
+-        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) // [DICTATION] the styles island replaces it
++        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) && !org.telegram.utils.settings.BorneoSettings.disableAiEditor.get() // [DICTATION] the styles island replaces it
+             && !isAgentModelBarShown(); // [AGENT-MODEL] the text goes over the whole field
  
          if (shownAiButton == show) return;
-         if (show) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index d0026c5..dba6c33 100644
+index 67ca0f1aa..aad4e9451 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -6555,7 +6555,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -8235,7 +8235,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
@@ -115,7 +115,7 @@ index d0026c5..dba6c33 100644
          if (shownAiButton == show) return;
          if (show) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-index ff77a5a..c57aeaa 100644
+index ff77a5ad2..c57aeaa8b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
 @@ -37,6 +37,14 @@ public final class BorneoSettings {

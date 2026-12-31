@@ -987,3 +987,29 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 ### Catatan push
 
 - `git push origin main` diblokir kebijakan OMH: push ke `main` di luar prefiks bot/ dianggap perlu persetujuan orang, sehingga `938b6d9` dan `fa67b63` tetap lokal. `git status -sb` menampilkan `## main...origin/main [ahead 6]`; tidak ada force-push dan URL remote tidak diubah. Publikasi menunggu keputusan orang.
+
+
+## 2027-01-01 — perbaiki 23 konflik Wave BM dan rapikan patch/dokumentasi
+
+### Tindakan
+
+1. Mengukur ulang wave-a/m/bm di BorneoGram `6121048fa` dengan donor terkini (inugram `4a379d80`, Momogram `dfb0c8f1e`, Mercurygram `7d6969498`) sebelum dan sesudah perubahan: awal `39/62` dengan 23 konflik, akhir `62/62` dengan 0 konflik.
+2. Meninjau diff 19 patch yang berubah di working tree (`16`, `18`, `25`, `26`, `28`, `38`, `45`, `49`, `50`, `52`–`59`, `61`, `62`). Pola perbaikan: hunk logika per file dipertahankan, blok UI `BorneoSettingsActivity`/`BorneoSettings` yang dipakai bersama dipindah kepunyaan patch masing-masing setting, dan hunk di-anchor ulang ke 13.5.0.
+3. Memverifikasi stack akhir: 48 setting, 48 ID dan 48 case handler di `BorneoSettingsActivity`, tanpa duplikat nomor ID; patch `20`–`23` tidak perlu diubah karena konfliknya hilang bersama blok bersama yang tidak lagi dibawa `18`/`25`/`26`.
+4. Memulihkan regresi di patch `50`: versi working tree kehilangan call site link-preview di `ChatActivity`, `WebPageLoader` dan `BotShareSheet`. `WebPageLoader`/`BotShareSheet` sudah tidak ada di 13.5.0, jadi dipulihkan call site `ChatActivity` sebelum `TLMethod_messages_getWebPagePreview` dibuat; helper `BorneoLinkPreview`, baris UI dan setting tetap ada. `check_batch` tetap `62/62`.
+5. Menulis `tools/wave-bm-report.txt` dari output check_batch yang sebenarnya (termasuk daftar patch yang diadaptasi/dibalik dan catatan `20`–`23`), memperbarui `README.md` dan bagian Adaptasi `patches/borneo/README.md`, lalu menambahkan entri ini.
+
+### Verifikasi
+
+- Wave A: `4/4 stacked, 0 conflict, 0 external refs, 0 depend`, exit 0.
+- Wave M: `11/11 stacked, 0 conflict, 0 external refs, 0 depend`, exit 0.
+- Wave BM: `62/62 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches`, exit 0.
+- `git grep -q "62/62 stacked, 0 conflict" tools/wave-bm-report.txt` → cocok.
+- Stack akhir: 48 setting/ID/case, tidak ada duplikat; `patch 50` punya call site `BorneoLinkPreview.suppressed` di `ChatActivity`.
+- BorneoGram dan donor tetap bersih; `remote.origin.url` tidak diubah; tidak ada amend, force-push, patch yang dihapus, atau perubahan `inventory.py`.
+
+### Catatan
+
+- `check_batch` adalah uji tumpukan teks, bukan compiler: tidak ada build Gradle/Android dijalankan untuk kartu ini (lingkup kartu adalah preparasi patch). Kalau butuh bukti kompilasi, itu langkah terpisah di mesin dengan Android SDK.
+- `18`/`25`/`45` kehilangan blok UI bersama, bukan logika; `26` kehilangan blok UI/settings yang kini dimiliki patch lain. Tidak ada patch yang dihapus dan tidak ada patch valid yang dibatalkan.
+- Push tetap terkekang kebijakan OMH (push `main` di luar prefiks bot butuh persetujuan orang), seperti catatan `7d7e8d0`; publikasi menunggu keputusan orang.

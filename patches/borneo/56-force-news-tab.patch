@@ -2,10 +2,10 @@ Subject: [PATCH] BorneoGram: show the News tab without server support (experimen
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 2956125c0..4a379752c 100644
+index d83ccf1..fa4f437 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22024,6 +22024,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22252,6 +22252,9 @@ public class MessagesController extends BaseController implements NotificationCe
          if (org.telegram.utils.settings.BorneoSettings.hideNewsFeed.get(currentAccount)) {
              return false;
          }
@@ -16,7 +16,7 @@ index 2956125c0..4a379752c 100644
          if (v == null) return false;
          switch (v) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
-index 4dafd62ff..c0fc788b5 100644
+index e79480a..fb116b8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 @@ -55,6 +55,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
@@ -27,38 +27,34 @@ index 4dafd62ff..c0fc788b5 100644
  
      @Override
      protected CharSequence getTitle() {
-@@ -75,6 +76,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
-                 .setChecked(BorneoSettings.hideStories.get()));
+@@ -153,6 +154,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+                 .setChecked(BorneoSettings.hideStickerTime.get()));
          items.add(UItem.asCheck(ID_HIDENEWS, "Hide News tab")
                  .setChecked(BorneoSettings.hideNewsFeed.get()));
 +        items.add(UItem.asCheck(ID_FORCENEWS, "Show News anyway (experimental)")
 +                .setChecked(BorneoSettings.forceNewsFeed.get()));
-         items.add(UItem.asCheck(ID_DISABLE_MOTION_PHOTOS, "Disable motion photos")
-                 .setChecked(BorneoSettings.disableMotionPhotos.get()));
-         items.add(UItem.asCheck(ID_DISABLE_AI_EDITOR, "Disable AI text editor")
-@@ -171,6 +174,10 @@ public class BorneoSettingsActivity extends UniversalFragment {
-             case ID_CHAR_COUNTER: BorneoSettings.showCharCounter.toggle(); break;
-             case ID_HIDE_TRANSLATE_BAR: BorneoSettings.hideTranslateBar.toggle(); break;
-             case ID_HIDE_STORIES: BorneoSettings.hideStories.toggle(); break;
-+            case ID_FORCENEWS:
-+                BorneoSettings.forceNewsFeed.toggle();
-+                org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
-+                break;
-             case ID_HIDENEWS:
-                 BorneoSettings.hideNewsFeed.toggle();
-                 org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
+         items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
+ 
+         items.add(UItem.asHeader("Secret chats"));
+@@ -209,6 +212,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_SHOWSECONDS: BorneoSettings.showSeconds.toggle(); break;
+             case ID_HIDESTICKERTIME: BorneoSettings.hideStickerTime.toggle(); break;
+             case ID_HIDENEWS: BorneoSettings.hideNewsFeed.toggle(); break;
++            case ID_FORCENEWS: BorneoSettings.forceNewsFeed.toggle(); break;
+             default: return;
+         }
+         listView.adapter.update(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-index 5c5e79f96..fdef29d1d 100644
+index 35058d1..c1b0b2b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-@@ -190,6 +190,11 @@ public final class BorneoSettings {
-     public static final org.telegram.utils.settings.BorneoSetting hideNewsFeed =
-             new org.telegram.utils.settings.BorneoSetting("borneo_hide_news", false);
+@@ -181,6 +181,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting hideNewsFeed =
+             BooleanSetting.of("borneo_hide_news", false);
  
-+
-+    /** Shows the News tab even when the server config does not offer it. Experimental. */
-+    public static final org.telegram.utils.settings.BorneoSetting forceNewsFeed =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_force_news", false);
++    /** Show News anyway (experimental) */
++    public static final BooleanSetting forceNewsFeed =
++            BooleanSetting.of("borneo_force_news", false);
 +
      private BorneoSettings() {
      }

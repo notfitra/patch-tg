@@ -2,7 +2,7 @@ Subject: [PATCH] BorneoGram: settings: nine chat switches
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
-index 5231b43b1..95d9449f4 100644
+index 928afee..24bf597 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 @@ -34,6 +34,15 @@ public class BorneoSettingsActivity extends UniversalFragment {
@@ -21,7 +21,7 @@ index 5231b43b1..95d9449f4 100644
  
      @Override
      protected CharSequence getTitle() {
-@@ -89,6 +98,27 @@ public class BorneoSettingsActivity extends UniversalFragment {
+@@ -88,6 +97,27 @@ public class BorneoSettingsActivity extends UniversalFragment {
                  .setChecked(BorneoSettings.stripTrackingParams.get()));
          items.add(UItem.asShadow("Drafts stop syncing to other devices; t.me and tg:// links ask before opening; pages open in your browser instead of Telegram's Instant View. The Instant View button on a preview still works."));
  
@@ -50,49 +50,48 @@ index 5231b43b1..95d9449f4 100644
          items.add(UItem.asCheck(ID_PREFER_SECRET_CHATS, "Start new chats as secret")
                  .setChecked(BorneoSettings.preferSecretChats.get()));
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-index 20c7027d2..509048392 100644
+index e2196b2..5560131 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-@@ -97,6 +97,43 @@ public final class BorneoSettings {
-     public static final org.telegram.utils.settings.BorneoSetting hideTranslateBar =
-             new org.telegram.utils.settings.BorneoSetting("borneo_hide_translate_bar", false);
+@@ -97,6 +97,42 @@ public final class BorneoSettings {
+     public static final BooleanSetting hideTranslateBar =
+             BooleanSetting.of("borneo_hide_translate_bar", false);
  
-+
 +    /** Copies the display name when the name in a profile is long-pressed. */
-+    public static final org.telegram.utils.settings.BorneoSetting copyProfileName =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_copy_profile_name", true);
++    public static final BooleanSetting copyProfileName =
++            BooleanSetting.of("borneo_copy_profile_name", true);
 +
 +    /** Adds "Select all" to the chat-list selection menu. */
-+    public static final org.telegram.utils.settings.BorneoSetting selectAllDialogs =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_select_all_dialogs", true);
++    public static final BooleanSetting selectAllDialogs =
++            BooleanSetting.of("borneo_select_all_dialogs", true);
 +
 +    /** Sends hashtag search straight to the channel's own results tab. */
-+    public static final org.telegram.utils.settings.BorneoSetting hashtagChannelTab =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_hashtag_channel_tab", false);
++    public static final BooleanSetting hashtagChannelTab =
++            BooleanSetting.of("borneo_hashtag_channel_tab", false);
 +
 +    /** Keeps the filter text when a contact is picked in the peer picker. */
-+    public static final org.telegram.utils.settings.BorneoSetting keepPeerSearch =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_keep_peer_search", true);
++    public static final BooleanSetting keepPeerSearch =
++            BooleanSetting.of("borneo_keep_peer_search", true);
 +
 +    /** Shows the member count on the join-request sheet. */
-+    public static final org.telegram.utils.settings.BorneoSetting joinRequestCount =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_join_request_count", true);
++    public static final BooleanSetting joinRequestCount =
++            BooleanSetting.of("borneo_join_request_count", true);
 +
 +    /** Long-pressing a message inside the replies list replies to it. */
-+    public static final org.telegram.utils.settings.BorneoSetting replyLongPress =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_reply_long_press", true);
++    public static final BooleanSetting replyLongPress =
++            BooleanSetting.of("borneo_reply_long_press", true);
 +
 +    /** Previews stickers at full quality over Wi-Fi or when already cached. */
-+    public static final org.telegram.utils.settings.BorneoSetting hqStickers =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_hq_stickers", true);
++    public static final BooleanSetting hqStickers =
++            BooleanSetting.of("borneo_hq_stickers", true);
 +
 +    /** Opens tg:user links as profiles. */
-+    public static final org.telegram.utils.settings.BorneoSetting userDeeplink =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_user_deeplink", true);
++    public static final BooleanSetting userDeeplink =
++            BooleanSetting.of("borneo_user_deeplink", true);
 +
 +    /** Lets failed messages be selected, saved and deleted together. */
-+    public static final org.telegram.utils.settings.BorneoSetting selectFailedMessages =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_select_failed", true);
++    public static final BooleanSetting selectFailedMessages =
++            BooleanSetting.of("borneo_select_failed", true);
 +
      private BorneoSettings() {
      }

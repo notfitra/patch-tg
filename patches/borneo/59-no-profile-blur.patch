@@ -2,7 +2,7 @@ Subject: [PATCH] BorneoGram: profiles: no blur behind the photo
 
 ---
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
-index db628a901..f41456ffb 100644
+index 99dc8c5..a7e9a03 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BorneoSettingsActivity.java
 @@ -58,6 +58,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
@@ -13,28 +13,28 @@ index db628a901..f41456ffb 100644
  
      @Override
      protected CharSequence getTitle() {
-@@ -80,6 +81,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
+@@ -162,6 +163,8 @@ public class BorneoSettingsActivity extends UniversalFragment {
                  .setChecked(BorneoSettings.hidePhoneNumber.get()));
          items.add(UItem.asCheck(ID_HIDERATING, "Hide profile rating")
                  .setChecked(BorneoSettings.hideProfileRating.get()));
 +        items.add(UItem.asCheck(ID_NOBLUR, "No blur behind the profile photo")
 +                .setChecked(BorneoSettings.disableProfileBlur.get()));
-         items.add(UItem.asCheck(ID_HIDENEWS, "Hide News tab")
-                 .setChecked(BorneoSettings.hideNewsFeed.get()));
-         items.add(UItem.asCheck(ID_FORCENEWS, "Show News anyway (experimental)")
-@@ -186,6 +189,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
-                 break;
+         items.add(UItem.asShadow("Small behaviour switches: copy a profile name by long-pressing it, select the whole chat list at once, keep the filter while picking a contact, see the group size before approving a join request, reply from inside the replies list, preview stickers at full quality, open tg:user links as profiles, and treat failed messages as selectable."));
+ 
+         items.add(UItem.asHeader("Secret chats"));
+@@ -221,6 +224,7 @@ public class BorneoSettingsActivity extends UniversalFragment {
+             case ID_FORCENEWS: BorneoSettings.forceNewsFeed.toggle(); break;
              case ID_HIDEPHONE: BorneoSettings.hidePhoneNumber.toggle(); break;
              case ID_HIDERATING: BorneoSettings.hideProfileRating.toggle(); break;
 +            case ID_NOBLUR: BorneoSettings.disableProfileBlur.toggle(); break;
-             case ID_HIDENEWS:
-                 BorneoSettings.hideNewsFeed.toggle();
-                 org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.appConfigUpdated);
+             default: return;
+         }
+         listView.adapter.update(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 9ad745fb9..aebf06ebd 100644
+index 274e2f8..d6570a4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -943,7 +943,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -951,7 +951,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          public void createBlurEffect(int actionsSize) {
              this.actionsSize = actionsSize;
@@ -44,17 +44,16 @@ index 9ad745fb9..aebf06ebd 100644
  
          public AvatarImageView(Context context) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-index 2808f357c..38c85d290 100644
+index 22185bf..74d39c9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/BorneoSettings.java
-@@ -205,6 +205,11 @@ public final class BorneoSettings {
-     public static final org.telegram.utils.settings.BorneoSetting hideProfileRating =
-             new org.telegram.utils.settings.BorneoSetting("borneo_hide_rating", false);
+@@ -193,6 +193,10 @@ public final class BorneoSettings {
+     public static final BooleanSetting hideProfileRating =
+             BooleanSetting.of("borneo_hide_rating", false);
  
-+
-+    /** Drops the blurred backdrop behind the profile photo. */
-+    public static final org.telegram.utils.settings.BorneoSetting disableProfileBlur =
-+            new org.telegram.utils.settings.BorneoSetting("borneo_profile_no_blur", false);
++    /** No blur behind the profile photo */
++    public static final BooleanSetting disableProfileBlur =
++            BooleanSetting.of("borneo_profile_no_blur", false);
 +
      private BorneoSettings() {
      }
