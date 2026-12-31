@@ -1091,3 +1091,32 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 
 - Nama image hanya ditampilkan di dokumen; Dockerfile tidak memakai nama image tersebut, sehingga tidak ada file Dockerfile yang perlu diubah. Patch, donor, dan remote tidak disentuh; tidak ada force push dan tidak ada amend.
 - Commit kartu ini: `98126c7` (hanya dokumen + entri walkthrough ini).
+
+
+## 2027-01-01 — patch 64: membangun build tanpa Huawei
+
+### Tindakan
+
+1. Membuat `patches/borneo/64-no-huawei.patch` dari clone scratch BorneoGram @ `6121048fa` (13.5.0), bukan dari donor. Patch hanya mengubah tiga berkas build graph:
+   - `settings.gradle`: menghapus `include ':TMessagesProj_AppHuawei'`.
+   - `build.gradle` root: menghapus `maven { url 'https://developer.huawei.com/repo/' }` dan classpath `com.huawei.agconnect:agcp:1.9.6.301` (tidak ada modul lain yang memakai keduanya).
+   - `Dockerfile`: menghapus task `:TMessagesProj_AppHuawei:assembleAfatRelease`, copy APK Huawei, copy mapping Huawei, dan entri mapping Huawei di `mkdir`.
+2. Tidak ada file modul Huawei lain yang diubah; direktori `TMessagesProj_AppHuawei` tetap ada di repo tapi tidak di-include, jadi tidak dibangun.
+3. Menambah `64-no-huawei.patch` di akhir `waves/wave-bm.txt` (64 entri), memperbarui tabel dan verifikasi `patches/borneo/README.md`, root README, `feature-client.md` (64/64 dan 79/79), `docs/build-universal.md` (Huawei jadi kondisional), `tools/wave-bm-report.txt`, dan entri walkthrough ini.
+4. Tidak ada perubahan donor, remote, patch valid lain, force push, atau amend.
+
+### Verifikasi
+
+- `test -f patches/borneo/64-no-huawei.patch` → ada.
+- `git -C /home/fitra/BorneoGram apply --check patches/borneo/64-no-huawei.patch` → pass; `git status --porcelain` BorneoGram tetap kosong.
+- Clone scratch `6121048fa`: `01`–`63` diterapkan berurutan dengan `git apply`, lalu `git apply --check` 64 → pass; 64 diterapkan. Hasil tidak lagi memuat teks `AppHuawei` di `settings.gradle`, `build.gradle`, atau `Dockerfile`, sedangkan include `App`/`AppHockeyApp`/`AppStandalone`/`AppTests` dan task `bundleBundleAfatRelease`/`assembleAfatStandalone` tetap ada.
+- `python3 tools/check_batch.py --target /home/fitra/BorneoGram --patch-dir patches/borneo --list waves/wave-bm.txt` → `64/64 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches`, exit 0.
+- Daftar 63 entri tanpa 64 → `63/63 stacked, 0 conflict, 0 external refs, 36 depend`, exit 0 (hasil lama tetap bersih).
+- Ukuran standalone 64 patch: 34 lolos `apply --check`, 30 butuh patch sebelumnya (64 termasuk yang lolos).
+- `omh coding verify-task --board default --task-id t_753cac5c` → lihat hasil di kartu.
+
+### Catatan
+
+- Patch 64 hanya mematikan jalur build Huawei; build non-Huawei tidak diubah secara semantik. Tidak ada build Gradle/Android dijalankan di lingkungan ini (tidak ada JDK/Gradle/SDK), jadi "build non-Huawei tersedia" dibuktikan secara struktural: patch tidak menyentuh file non-Huawei dan task/include non-Huawei tetap ada. Build penuh tetap perlu mesin dengan Android SDK.
+- Modul Huawei masih ada di tree sebagai sumber, tapi tidak ter-include dan tidak dibangun Dockerfile. Bila Huawei perlu dibangun lagi, jangan terapkan 64 (atau revert-nya).
+- Push masih terkekang kebijakan OMH seperti catatan `7d7e8d0`; commit dibuat lokal dan publikasi menunggu keputusan orang.

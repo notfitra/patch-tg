@@ -9,7 +9,7 @@ Command: python3 tools/check_batch.py --target /home/fitra/BorneoGram \
 
 RESULT
 ------
-63/63 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches
+64/64 stacked, 0 conflict, 0 external refs, 36 depend on earlier patches
 exit 0
 
 Wave A (patches/inugram, waves/wave-a.txt):
@@ -80,3 +80,22 @@ waves/wave-bm.txt now has 63 entries and still stacks `63/63` with 0 conflict,
 0 external refs and 36 dependencies; the 62 entries before it stack `62/62` with
 the same result. 33 of the 63 patches apply standalone, 30 need earlier patches
 (patch 63 is one of the 33).
+
+Patch 64 — no Huawei build
+-------------------------
+`git apply --check` against clean BorneoGram 13.5.0 (`6121048fa`) passes.
+Patch 64 removes only Huawei references: the `:TMessagesProj_AppHuawei`
+include in settings.gradle, the Huawei maven repository and agcp classpath
+in the root build.gradle, and the Huawei Gradle task plus APK/mapping copies
+in the Dockerfile. It touches no non-Huawei file.
+
+Sequential check: a clone of 6121048fa had 01-63 applied with git apply;
+`git apply --check` of 64 then passed and 64 applied. The result has no
+AppHuawei text in settings.gradle/build.gradle/Dockerfile, while the
+App/AppHockeyApp/AppStandalone/AppTests includes and the
+bundleBundleAfatRelease/assembleAfatStandalone tasks remain.
+
+waves/wave-bm.txt now has 64 entries and stacks `64/64` with 0 conflict, 0
+external refs and 36 dependencies; the first 63 entries stack `63/63` with
+the same result. 34 of the 64 patches apply standalone, 30 need earlier
+patches (patch 64 is one of the 34).

@@ -28,7 +28,7 @@ Konsekuensi praktis:
 - `bundleBundleAfatRelease` menghasilkan **AAB**, bukan APK universal. AAB untuk Google Play dibedakan per perangkat di sisi Play; untuk sideload pakai APK, bukan AAB.
 - `assembleAfatRelease` untuk modul `:TMessagesProj_App` memakai nama output `app.apk` (`telegramApp { apkName = "app.apk" }`).
 - `assembleAfatStandalone` (modul `:TMessagesProj_AppStandalone`, build type `standalone` + flavor `afat`) juga output `app.apk`, dengan `applicationIdSuffix ".web"`, `minifyEnabled true`, dan `shrinkResources true`.
-- `assembleAfatRelease` untuk `:TMessagesProj_AppHuawei` output `app-huawei.apk`; build type release `minifyEnabled true` tetapi `shrinkResources false`.
+- `assembleAfatRelease` untuk `:TMessagesProj_AppHuawei` output `app-huawei.apk` (modul ini hanya dipakai bila patch 64 tidak dipakai); build type release `minifyEnabled true` tetapi `shrinkResources false`.
 - Versi code tiap flavor ditambahkan digit oleh `TelegramBuildAppPlugin`: `afat` → `9`, `bundleAfat` → `1`. Dengan `APP_VERSION_CODE=7494`, hasilnya `74949` (afat) dan `74941` (bundleAfat).
 
 - Jangan aktifkan `splits { abi { enable = true } }` hanya untuk "membuat universal": split per-ABI menghasilkan beberapa output, sedangkan proyek ini mengasumsikan satu APK per variant (`app.apk`) dengan digit version code per flavor. Universal yang diminta di sini adalah satu APK multi-ABI, bukan split.
@@ -71,15 +71,15 @@ Dockerfile ada di root BorneoGram (`/path/to/BorneoGram/Dockerfile`). Isinya:
 
 - `FROM gradle:9.9.2-jdk17`
 - memasang command-line tools 15859902, platform `android-36`, build-tools `36.0.0`, NDK `27.2.12479018`, dan CMake `3.22.1` lewat `sdkmanager`
-- `CMD` menyalin `/home/source` ke `/home/gradle`, lalu menjalankan tiga task, lalu menyalin output kembali ke `/home/source`:
+- `CMD` menyalin `/home/source` ke `/home/gradle`, lalu menjalankan tugas build, lalu menyalin output kembali ke `/home/source`. Dengan `64-no-huawei.patch` terpakai, ada dua tugas (tanpa Huawei); tanpa patch itu, ada tiga (termasuk Huawei):
 
 ```
 :TMessagesProj_App:bundleBundleAfatRelease
 :TMessagesProj_AppStandalone:assembleAfatStandalone
-:TMessagesProj_AppHuawei:assembleAfatRelease
+:TMessagesProj_AppHuawei:assembleAfatRelease   # hanya bila patch 64 tidak dipakai
 ```
 
-Perhatikan cakupan itu: Dockerfile **tidak** membangun `:TMessagesProj_App:assembleAfatRelease` (APK regular). Ia membangun AAB `bundleAfat`, APK standalone, dan APK Huawei. Untuk APK regular universal, jalankan Gradle (bagian 4) atau tambah task tersebut ke `CMD`.
+Perhatikan cakupan itu: Dockerfile **tidak** membangun `:TMessagesProj_App:assembleAfatRelease` (APK regular). Ia membangun AAB `bundleAfat` dan APK standalone; APK Huawei hanya muncul bila patch 64 tidak dipakai. Dengan `64`, `settings.gradle` tidak memuat modul Huawei, jadi task Huawei tidak tersedia. Untuk APK regular universal, jalankan Gradle (bagian 4) atau tambah task tersebut ke `CMD`.
 
 Langkah:
 
@@ -97,12 +97,12 @@ docker run --rm -v "$PWD":/home/source borneogram-build
 Setelah selesai, output di staging di dalam checkout:
 
 ```
-TMessagesProj/build/outputs/apk/          # APK standalone dan Huawei (disalin Dockerfile)
+TMessagesProj/build/outputs/apk/          # APK standalone (dan Huawei bila patch 64 tidak dipakai; disalin Dockerfile)
 TMessagesProj/build/outputs/bundle/       # AAB bundleAfat
-TMessagesProj/build/outputs/mapping/...   # mapping untuk tiga modul
+TMessagesProj/build/outputs/mapping/...   # mapping untuk dua modul (tiga tanpa patch 64)
 ```
 
-`TMessagesProj/build/outputs/apk` adalah direktori staging yang dibuat Dockerfile, bukan output modul app biasa. Nama file mengikuti `apkName` masing-masing modul: `app.apk` (standalone) dan `app-huawei.apk`. Cek dengan `ls -l`, jangan mengasumsikan urutan.
+`TMessagesProj/build/outputs/apk` adalah direktori staging yang dibuat Dockerfile, bukan output modul app biasa. Nama file mengikuti `apkName` masing-masing modul: `app.apk` (standalone) dan, bila patch 64 tidak dipakai, `app-huawei.apk` (Huawei). Cek dengan `ls -l`, jangan mengasumsikan urutan.
 
 Kalau Anda butuh APK regular lewat Docker tanpa mengubah Dockerfile, jalankan task yang sama di dalam image dan salin outputnya kembali:
 
@@ -165,7 +165,7 @@ cd /path/to/BorneoGram
 # APK standalone (.web, minify + shrink)
 ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone
 
-# APK Huawei (minify, tanpa resource shrink)
+# APK Huawei (minify, tanpa resource shrink; hanya bila patch 64 tidak dipakai — modulnya tidak di-include oleh settings.gradle)
 ./gradlew :TMessagesProj_AppHuawei:assembleAfatRelease
 ```
 
@@ -234,17 +234,17 @@ Yang sudah aktif di build files (jangan dianggap otomatis berlaku untuk semua mo
 
 - R8 full mode, optimized resource shrinking, dan resource optimizations (`gradle.properties`).
 - `minifyEnabled true` + `shrinkResources true` untuk `:TMessagesProj_App` release dan `:TMessagesProj_AppStandalone` standalone.
-- `:TMessagesProj_AppHuawei` release: `minifyEnabled true` tetapi `shrinkResources false` — ijin/resource shrink tidak aktif untuk modul ini.
+- `:TMessagesProj_AppHuawei` release (tanpa patch 64): `minifyEnabled true` tetapi `shrinkResources false` — ijin/resource shrink tidak aktif untuk modul ini.
 - Root `build.gradle` membuang font JLatexMath yang tidak dikirim (total ~764 KB di `assets/org/scilab/forge/jlatexmath/fonts/`, dengan ~290 KB dibuang untuk `latin/optional/` dan `maths/optional/`).
 
 Sumber ukuran yang biasanya paling dominan adalah library native (`libtd`, `libtgnet`, `libtwidget`, dll.) dan simbol debug. Beberapa pegangan, berurut dari yang paling perlu diukur:
 
 1. **Simbol debug native.** Semua build type app menetapkan `ndk.debugSymbolLevel = 'FULL'`, termasuk release. Untuk APK sideload, pertimbangkan `NO_SYMBOLS` (atau `SYMBOLS`) di build type release/standalone. Ini sering menghapus bagian terbesar dari `.so`. Trade-off: crash native kehilangan simbol di build tersebut; pertahankan `FULL` untuk build CI/debug atau simpan symbol terpisah. Ini perubahan build file — uji setelahnya, jangan asumsikan pengurangannya.
 2. **Satu APK multi-ABI vs per-ABI.** Universal memuat empat set `.so`, jadi lebih besar. APK per-ABI jauh lebih kecil, tapi tidak universal. Pilih berdasarkan kebutuhan distribusi, bukan sekadar ukuran.
-3. **`packaging.jniLibs.useLegacyPackaging`.** App/Standalone/Huawei menetapkan `true` (packing legacy: `.so` tidak ter-compress di APK, dipaketkan dan diekstrak saat instal). Mematikannya membuat `.so` ter-compress — APK lebih kecil, instal/first launch bisa lebih lambat. Ukur di perangkat yang sama sebelum mengadopsinya.
+3. **`packaging.jniLibs.useLegacyPackaging`.** App/Standalone menetapkan `true` (packing legacy: `.so` tidak ter-compress di APK, dipaketkan dan diekstrak saat instal). Mematikannya membuat `.so` ter-compress — APK lebih kecil, instal/first launch bisa lebih lambat. Ukur di perangkat yang sama sebelum mengadopsinya.
 4. **Resource dan asset yang tidak dipakai.** `shrinkResources` hanya bekerja bersama R8/minify. `androidResources.localeFilters += ["zz"]` dan `noCompress += "pack"` sudah ada; cek apakah direktori `assets/pack` memang harus tanpa kompresi. Kalau tidak, menghapus entri `noCompress` itu bisa mengurangi ukuran, tetapi jangan dilakukan tanpa tahu isi `pack`.
 5. **AAB untuk Play.** `bundleBundleAfatRelease` memberi pengiriman per perangkat dari Play (download lebih kecil di perangkat), tetapi bukan APK universal untuk sideload.
-6. **Modul Huawei.** Karena `shrinkResources false`, mengaktifkannya bisa mengurangi ukuran, tetapi risiko hilang resource spesifik Huawei; uji fitur Huawei setelahnya.
+6. **Modul Huawei (tanpa patch 64).** Karena `shrinkResources false`, mengaktifkannya bisa mengurangi ukuran, tetapi risiko hilang resource spesifik Huawei; uji fitur Huawei setelahnya. Dengan patch 64, modul ini tidak dibangun sama sekali.
 
 Ukur, jangan menebak:
 

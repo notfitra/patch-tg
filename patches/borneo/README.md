@@ -1,6 +1,6 @@
 # Borneo-ported patches with in-app toggles
 
-Sixty-three patches: forty-eight switches under **Settings → BorneoGram**, per account, one performance backport, two per-chat actions, and the app label set to **BorneoGram**. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
+Sixty-four patches: forty-eight switches under **Settings → BorneoGram**, per account, one performance backport, two per-chat actions, the app label set to **BorneoGram**, and `64-no-huawei.patch` removing the Huawei module and its build targets. Written against BorneoGram 13.4.0 source; the Mercurygram, Inugram and Momogram commits they derive from cannot be applied directly on this base.
 
 Apply in order — `03` onwards read settings registered by `01`, and `11`–`17` edit files created or changed earlier in the series.
 
@@ -69,8 +69,9 @@ Apply in order — `03` onwards read settings registered by `01`, and `11`–`17
 | 61 | `61-per-account-theme.patch` | 5 | Each account keeps its own theme, applied on start and on account switch |
 | 62 | [`62-per-account-wallpaper.patch`](62-per-account-wallpaper.patch) | 3 | Wallpapers are stored per account (`<theme>_owp_a<N>`) and reloaded on switch |
 | 63 | [`63-app-name.patch`](63-app-name.patch) | 5 manifests | Sets the launcher label to **BorneoGram** in the release, debug, SDK23 and standalone config manifests (literal, no new string resource, no assets) |
+| 64 | [`64-no-huawei.patch`](64-no-huawei.patch) | `settings.gradle`, root `build.gradle`, `Dockerfile` | Removes `include ':TMessagesProj_AppHuawei'`, the Huawei buildscript repository/classpath, and the Dockerfile's Huawei Gradle task and APK/mapping copies; non-Huawei modules and tasks stay |
 
-Verified against BorneoGram **13.5.0 (`6121048fa`)**: `63/63 stacked, 0 conflict, 0 external refs`; with Wave A (4) and Wave M (11), **78/78 patches stack with 0 conflict**. Against 13.4.4 (7407, `7606ec2c4`) the same series was `62/62` and `77/77`; 13.4.4 moved `MessageObject.isDocument()` to `getDocumentFast()`, so patch `12` was regenerated against it and no longer applies to 13.4.0–13.4.3. Thirty patches (`11`–`16`, `18`, `20`–`23`, `25`, `26`, `28`, `38`, `44`, `45`, `48`–`50`, `52`–`59`, `61`, `62`) cannot be checked standalone — they fail `apply --check` on the pristine tree and stack only after earlier patches; the other 33, including `63`, apply alone and are verified by the sequential stack only.
+Verified against BorneoGram **13.5.0 (`6121048fa`)**: `64/64 stacked, 0 conflict, 0 external refs`; with Wave A (4) and Wave M (11), **79/79 patches stack with 0 conflict**. Against 13.4.4 (7407, `7606ec2c4`) the same series was `62/62` and `77/77`; 13.4.4 moved `MessageObject.isDocument()` to `getDocumentFast()`, so patch `12` was regenerated against it and no longer applies to 13.4.0–13.4.3. Thirty patches (`11`–`16`, `18`, `20`–`23`, `25`, `26`, `28`, `38`, `44`, `45`, `48`–`50`, `52`–`59`, `61`, `62`) cannot be checked standalone — they fail `apply --check` on the pristine tree and stack only after earlier patches; the other 34, including `63` and `64`, apply alone and are verified by the sequential stack only.
 
 ## Adaptation to BorneoGram 13.5.0 (`6121048fa`)
 
@@ -200,6 +201,7 @@ Commits that need more than a mechanical port, with the reason each was left out
 - `apply --check` and sequential stacking are proven; **compilation is not**. No JDK, Gradle, or Android SDK here.
 - Applied-result inspection in scratch confirmed every hook: drafts 1, open-links 4, accessibility 4 plus helper, translate 2 plus controller method, secret compose 1, internal links 2 files, stories 3, motion photos 4, global search 1, proximity 1, URL cleaner 5 call sites plus the 323-line class, AI editor 3 buttons and 3 summary branches, Instant View summary 1, 15 check rows, 15 settings.
 - Patch `63` inspection: exactly five `android:label` lines changed (`debug/AndroidManifest.xml`, `debug/AndroidManifest_SDK23.xml`, `release/AndroidManifest.xml`, `release/AndroidManifest_SDK23.xml`, `release/AndroidManifest_standalone.xml`); no other line in those manifests, and no asset or string resource.
+- Patch `64` inspection: touches only `settings.gradle`, root `build.gradle` and `Dockerfile`, and removes only Huawei references (the module include, the Huawei buildscript repository/classpath, and the Dockerfile Huawei task plus APK/mapping copies). In a clone with `01`–`63` applied, `git apply --check` of `64` passes and applying it leaves no `AppHuawei` text in those three files, while the `App`, `AppHockeyApp`, `AppStandalone` and `AppTests` includes and the `bundleBundleAfatRelease`/`assembleAfatStandalone` tasks remain.
 - Runtime still needs a device: counter/limit overlap, draft sync across two devices, TalkBack on a secret chat, translate-bar return mid-translation, stories bar with folders, motion-photo upload, and proximity during voice playback.
 
 ## Commands

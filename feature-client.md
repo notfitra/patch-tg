@@ -501,8 +501,8 @@ Dua fitur unggulan BorneoGram aktif secara bawaan; semua yang mengubah privasi a
 ### 11.2 Verifikasi
 
 - `apply --check` kesepuluh patch berurutan: lolos.
-- Wave BM: `63/63 stacked, 0 conflict, 0 external refs`; tiga puluh patch di antaranya hanya bisa diperiksa berurutan (gagal `apply --check` pada tree bersih dan hanya tertumpuk di atas patch sebelumnya).
-- Ketiga wave (4 + 11 + 63 = 78 patch): `78/78 stacked, 0 conflict` pada 13.5.0; versi 13.4.4 adalah `77/77`, dan patch `12` kini khusus 13.4.4 karena `isDocument()` di sana memakai `getDocumentFast()`.
+- Wave BM: `64/64 stacked, 0 conflict, 0 external refs`; tiga puluh patch di antaranya hanya bisa diperiksa berurutan (gagal `apply --check` pada tree bersih dan hanya tertumpuk di atas patch sebelumnya).
+- Ketiga wave (4 + 11 + 64 = 79 patch): `79/79 stacked, 0 conflict` pada 13.5.0; versi 13.4.4 adalah `77/77`, dan patch `12` kini khusus 13.4.4 karena `isDocument()` di sana memakai `getDocumentFast()`.
 - Isi hasil terapan diperiksa di scratch: draft 1, open-links 4, accessibility 4 + helper, translate 2 + metode controller, secret compose 1, internal links 2 berkas, stories 3, motion photos 4, global search 1, proximity 1, URL cleaner 5 titik + kelas 323 baris, tombol AI 3 + cabang ringkasan 3, ringkasan Instant View 1, 15 baris centang, 15 setting.
 - **Kompilasi belum dijalankan**; tidak ada JDK/Gradle/SDK. Uji perangkat masih perlu untuk sinkronisasi draft dua perangkat, TalkBack pada secret chat, dan perilaku bar terjemahan.
 

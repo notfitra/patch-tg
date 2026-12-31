@@ -62,3 +62,4 @@
 61-per-account-theme.patch
 62-per-account-wallpaper.patch
 63-app-name.patch
+64-no-huawei.patch
