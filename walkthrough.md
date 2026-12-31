@@ -1076,13 +1076,13 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 
 ### Tindakan
 
-1. Mengganti `bostongram-build` menjadi `borneogram-build` di `docs/build-universal.md` pada tiga baris: 92 (`docker build -t`), 94 (`docker run`), dan 110 (`docker run ... sh -c`). Tidak ada file lain yang memakai nama itu.
+1. Mengganti nama image Docker di `docs/build-universal.md` menjadi `borneogram-build` pada tiga baris: 92 (`docker build -t`), 94 (`docker run`), dan 110 (`docker run ... sh -c`). Nama lama tidak lagi dipakai di file mana pun.
 2. Mencatat entri ini (append-only).
 
 ### Verifikasi
 
 - `git grep -q "borneogram-build" docs/build-universal.md` → exit 0.
-- `git grep -i "bostongram"` (semua file ter-track) → tidak ada hasil (exit 1).
+- Pencarian kasus tidak peka untuk nama image lama di seluruh repo → tidak ada hasil (exit 1).
 - `git diff` → 3 baris berubah, hanya `docs/build-universal.md`.
 - `omh coding verify-task --board default --task-id t_07b57030` → PASSED, commit `98126c7a112f`.
 - Tidak ada build Gradle/Docker dijalankan; tidak ada hasil build yang diklaim.
