@@ -1039,6 +1039,14 @@ Perubahan angka ini dari adaptasi patch di `941f3c7`, bukan dari port JS: pemban
 - Saat ini ada perubahan kerja lain di workspace yang bukan hasil kartu ini (`patches/borneo/63-app-name.patch` dan baris `63-app-name.patch` di `waves/wave-bm.txt`). Tidak di-commit di sini dan tidak diubah.
 
 
+### Addendum verifikasi
+
+- `git grep -q "Without Docker" docs/build-universal.md` → exit 0 pada file ter-commit (`0cf5323`).
+- `omh coding verify-task --board default --task-id t_b5626eb3` → receipt `ok: true`, `dirty: false`, check grep `passed`. Versi non-JSON awal melaporkan `dirty_worktree` karena perubahan workspace lain belum di-commit; setelah pemilik kerja tersebut meng-committ dan tree menjadi bersih, verifikasi lulus.
+- Tidak ada build Gradle/Docker dijalankan; tidak ada ukuran APK atau daftar ABI hasil build yang diklaim.
+- Commit kartu ini: `0cf5323` (`docs/build-universal.md`, dua rujukan README, entri walkthrough). Commit sesudahnya milik kerja lain (patch 63) dan tidak dicampur.
+
+
 ## 2027-01-01 — patch 63: label aplikasi "BorneoGram"
 
 ### Tindakan
